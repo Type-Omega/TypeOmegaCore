@@ -1,7 +1,6 @@
 package com.typeomega.core.mega.matrioshka;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
-import com.lowdragmc.lowdraglib.gui.util.ClickData;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,57 +9,115 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Theme;
+import com.typeomega.core.mega.common.MegaScreen;
+import com.typeomega.core.mega.common.client.MegaArt;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Matrioshka Brain screen, on the GTNA originals' window: the star with its five shells coloured by temperature,
- * CWU, coolant, hottest shell and Ψ; clock buttons; a shell table and a field manual with the formulas.
+ * Matrioshka Brain screen (D-450 {@link ToolWindow}): five tilted concentric shells coloured by temperature, CWU/t,
+ * coolant and hottest-shell bars, explicit clock +/- controls, shell breakdown tab and integrated manual.
  */
 public final class MatrioshkaScreen {
 
-    /**
-     * Its own art (assets/gtna/textures/gui/originals_v2/typeomega_matrioshka, the GTNA kit's folder): dark warm grey
-     * with
-     * amber accents and circuit traces on the display.
-     */
-    private static final Theme T = new Theme("typeomega_matrioshka", 0xFFFFB347, 0xFFFFE6B0, 0xFF16130F, 0xFF5A4A34,
-            0xFFB0A088);
-    /** Ring tilts of the display, one per phase (the build's ±15°, 0°, 90°, ±30°, ±4°). */
+    static final String P = "typeomega.matrioshka";
+    static final ToolTheme THEME = MegaToolScreen.theme("matrioshka", 0xFFFFB347, 0xFFFFE6B0, 0xFF16130F, 0xFF5A4A34);
     private static final double[] TILT = { 15, 0, 90, 30, 4 };
-    private static final int MANUAL_LINES = 20;
+    private static final int MANUAL_LINES = 20, PAGE_LINES = 5;
 
     private MatrioshkaScreen() {}
 
     public static ModularUI create(MatrioshkaBrainMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = window(T, m, player, (g, x, y) -> display(g, m, x, y), (g, x, y) -> {
-            chip(g, T, x, y, 52, tr("star"), m.inNexusSystem() ? 0xFFFFD27A : RED);
-            var tier = m.coolantTier();
-            chip(g, T, x + 56, y, 52, tier == MatrioshkaShells.Coolant.NONE ? tr("cool") : tr("coolant_short." +
-                    tier.name().toLowerCase(java.util.Locale.ROOT)),
-                    tier == MatrioshkaShells.Coolant.NONE ? T.dim() : m.coolant() > 0.99 ? GREEN : YELLOW);
-        });
-        root.addWidget(gridButton(T, 0, "minus", "mb_clock_down", () -> false, c -> act(m, "clock_down", c)));
-        root.addWidget(gridButton(T, 1, "plus", "mb_clock_up", () -> false, c -> act(m, "clock_up", c)));
-        root.addWidget(gridButton(T, 2, "chart", "mb_shells", () -> "shells".equals(nav.open),
-                c -> nav.toggle("shells")));
-        root.addWidget(gridButton(T, 6, "info", "mb_manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(powerButton(T, 7, m));
-        root.addWidget(shells(m, nav));
-        root.addWidget(manual(nav));
-        return ui(root, m, player);
+        var window = MegaToolScreen.window(THEME, m,
+                () -> tr("phases", m.phases(), MatrioshkaShells.PHASES) + " · " + tr("clock", m.clockPct()),
+                () -> MegaToolScreen.statusBadge(m, m.isRunning()),
+                () -> !m.isFormed() || !m.inNexusSystem() || v(m, 5) != 0 || v(m, 6) != 0);
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
     }
 
-    private static void act(MatrioshkaBrainMachine m, String data, ClickData click) {
-        if (!click.isRemote) m.handleDisplayClick(data, click);
+    private static WidgetGroup operationTab(ToolWindow window, MatrioshkaBrainMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 148, 152,
+                Component.literal(tr("phases", m.phases(), MatrioshkaShells.PHASES)),
+                () -> tr("clock", m.clockPct()), () -> m.clockPct() > 100 ? 0xFFFACC15 : THEME.textDim());
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 140, 126,
+                (g, x, y) -> shellsArt(g, m, x + 70, y + 60)));
+        page.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 153, 0, 221, 152, Component.literal(tr("cwu")),
+                () -> sci(m.usedCwut()) + " / " + sci(m.maxCwut()), () -> THEME.accent());
+        right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 209, 92,
+                (g, x, y) -> bars(g, m, x, y, 209)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 122, 42, 18, Component.literal("-"),
+                c -> MegaScreen.act(m, "clock_down", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 52, 122, 117, 18, Component.literal("Clock"),
+                () -> m.clockPct() + "%", () -> m.clockPct() > 100 ? 0xFFFACC15 : THEME.accentBright()));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 173, 122, 42, 18, Component.literal("+"),
+                c -> MegaScreen.act(m, "clock_up", c)));
+        page.addWidget(right);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.literal("Ψ"),
+                () -> sci(m.psi()), () -> 0xFFC78CFF));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.literal("dΨ/dt"),
+                () -> tr("psi_rate", sci(v(m, 7))), () -> THEME.text()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> statusText(m),
+                () -> !m.inNexusSystem() || v(m, 5) != 0 || v(m, 6) != 0 ? 0xFFFCA5A5 : THEME.accentBright(),
+                () -> String.format("%.0f mB/s", v(m, 8))));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, MatrioshkaBrainMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.literal(tr("mb_shells_title")),
+                () -> m.phases() + "/" + MatrioshkaShells.PHASES, () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, pw - 12, ph - 26, (g, x, y) -> {
+            int[] col = { 4, 54, 112, 176, 238, 294 };
+            String[] head = { "col_shell", "col_radius", "col_temp", "col_cwu", "col_integrity", "col_state" };
+            for (int c = 0; c < col.length; c++) text(g, tr(head[c]), x + col[c], y, THEME.accent(), true);
+            g.fill(x, y + 11, x + pw - 12, y + 12, THEME.border());
+            var shape = m.shape();
+            double lim = limit(m);
+            for (int p = 1; p <= MatrioshkaShells.PHASES; p++) {
+                int ry = y + 6 + p * 18;
+                boolean built = p <= m.phases();
+                double r = shape == null ? 0 : shape.radius[p - 1];
+                double t = built ? temp(m, p) : MatrioshkaShells.target(r, m.clockPct(), m.coolantTier(), m.coolant());
+                boolean off = built && (hot(m, p) || fractured(m, p));
+                long cwu = off ? 0 : MatrioshkaShells.shellCwut(p, t, m.clockPct());
+                int c = built ? THEME.text() : THEME.textDim();
+                text(g, String.valueOf(p), x + col[0] + 4, ry, c, true);
+                text(g, String.format("%.0f", r), x + col[1], ry, c, true);
+                text(g, String.format("%.0f K", t), x + col[2], ry, heat(t * MatrioshkaShells.T_LIMIT / lim), true);
+                text(g, built ? sci(cwu) : "-", x + col[3], ry, c, true);
+                double integ = v(m, 8 + p) / 10;
+                text(g, built ? String.format("%.0f%%", integ) : "-", x + col[4], ry,
+                        !built ? THEME.textDim() : integ < 25 ? RED : integ < 75 ? YELLOW : GREEN, true);
+                String state = !built ? tr("not_built") : fractured(m, p) ? tr("fractured") :
+                        hot(m, p) ? tr("overheat") : tr("ok");
+                text(g, state, x + col[5], ry, !built ? THEME.textDim() : off ? RED : GREEN, true);
+            }
+            text(g, tr("shells_hint"), x + 4, y + 124, THEME.textDim(), true);
+            text(g, tr("limit_hint", String.format("%.0f", lim)), x + 4, y + 136, THEME.textDim(), true);
+        }));
+        page.addWidget(pane);
+        return page;
     }
 
     static String tr(String key, Object... args) {
-        return Component.translatable("typeomega.matrioshka.ui." + key, args).getString();
+        return Component.translatable(P + ".ui." + key, args).getString();
     }
 
     private static double temp(MatrioshkaBrainMachine m, int phase) {
@@ -86,7 +143,6 @@ public final class MatrioshkaScreen {
         return l > 0 ? l : MatrioshkaShells.T_LIMIT;
     }
 
-    /** Blue at 200 K, amber halfway, red at the limit. */
     static int heat(double t) {
         double f = Math.max(0, Math.min(1, (t - 200) / (MatrioshkaShells.T_LIMIT - 200)));
         int r = (int) (80 + 175 * f), gr = (int) (170 + 40 * Math.sin(Math.PI * f) - 120 * f),
@@ -94,14 +150,18 @@ public final class MatrioshkaScreen {
         return 0xFF000000 | r << 16 | Math.max(0, gr) << 8 | Math.max(0, b);
     }
 
-    // ------------------------------------------------------------------ display
+    private static String statusText(MatrioshkaBrainMachine m) {
+        if (!m.inNexusSystem()) return tr("no_star");
+        int broken = (int) v(m, 6), overheated = (int) v(m, 5);
+        if (broken != 0) return tr("fracture_warning", Integer.bitCount(broken));
+        if (overheated != 0) return tr("overheat_warning", Integer.bitCount(overheated));
+        return tr("psi", sci(m.psi())) + " · " + tr("psi_rate", sci(v(m, 7)));
+    }
 
     @OnlyIn(Dist.CLIENT)
-    private static void display(GuiGraphics g, MatrioshkaBrainMachine m, int x, int y) {
-        int cx = x + 58, cy = y + 54;
-        double time = (net.minecraft.Util.getMillis() % 3_600_000L) / 1000.0;
-        boolean star = m.inNexusSystem();
-        if (star) com.typeomega.core.mega.common.client.MegaArt.star(g, cx, cy, 7, 5800);
+    private static void shellsArt(GuiGraphics g, MatrioshkaBrainMachine m, int cx, int cy) {
+        double time = MegaArt.time();
+        if (m.inNexusSystem()) MegaArt.star(g, cx, cy, 7, 5800);
         else disc(g, cx, cy, 6, 0xFF4A4050);
         for (int p = 1; p <= MatrioshkaShells.PHASES; p++) {
             boolean built = p <= m.phases();
@@ -111,35 +171,36 @@ public final class MatrioshkaScreen {
             double spin = m.isRunning() ? time * (0.25 + 0.12 * p) * (p % 2 == 0 ? -1 : 1) : 0;
             ring(g, cx, cy, r, TILT[p - 1], spin, colour, built ? 0 : 3);
         }
-        int x0 = x + 122, w = 164;
-        text(g, tr("phases", m.phases(), MatrioshkaShells.PHASES), x0, y + 4, T.glow(), true);
-        right(g, tr("clock", m.clockPct()), x + 286, y + 4, m.clockPct() > 100 ? YELLOW : T.dim());
-        if (!star) {
-            text(g, tr("no_star"), x0, y + 18, RED, false);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private static void bars(GuiGraphics g, MatrioshkaBrainMachine m, int x, int y, int w) {
+        if (!m.inNexusSystem()) {
+            text(g, tr("no_star"), x, y + 8, RED, true);
             return;
         }
         double max = m.maxCwut();
-        bar(g, T, x0, y + 16, w, tr("cwu"), sci(m.usedCwut()) + " / " + sci(max),
-                max > 0 ? m.usedCwut() / max : 0, T.accent());
+        text(g, tr("cwu"), x, y, THEME.textDim(), true);
+        right(g, sci(m.usedCwut()) + " / " + sci(max), x + w, y, THEME.accent());
+        MegaToolScreen.bar(g, THEME, x, y + 10, w, 9, max > 0 ? m.usedCwut() / max : 0, THEME.accent(), -1, 0);
+
         var tier = m.coolantTier();
         String coolantLabel = tier == MatrioshkaShells.Coolant.NONE ? tr("coolant") :
                 tr("coolant_name." + tier.name().toLowerCase(java.util.Locale.ROOT));
-        bar(g, T, x0, y + 33, w, coolantLabel, String.format("%.0f%% · %.0f mB/s", m.coolant() * 100, v(m, 8)),
-                m.coolant(), 0xFF7ED8FF);
+        text(g, coolantLabel, x, y + 28, THEME.textDim(), true);
+        right(g, String.format("%.0f%% · %.0f mB/s", m.coolant() * 100, v(m, 8)), x + w, y + 28, 0xFF7ED8FF);
+        MegaToolScreen.bar(g, THEME, x, y + 38, w, 9, m.coolant(), 0xFF7ED8FF, -1, 0);
+
         double hottest = 0;
         for (int p = 1; p <= m.phases(); p++) hottest = Math.max(hottest, temp(m, p));
         double lim = limit(m);
-        bar(g, T, x0, y + 50, w, tr("hottest"), String.format("%.0f / %.0f K", hottest, lim), hottest / lim,
+        text(g, tr("hottest"), x, y + 56, THEME.textDim(), true);
+        right(g, String.format("%.0f / %.0f K", hottest, lim), x + w, y + 56,
                 heat(hottest * MatrioshkaShells.T_LIMIT / lim));
-        text(g, tr("psi", sci(m.psi())), x0, y + 70, VIOLET, false);
-        text(g, tr("psi_rate", sci(v(m, 7))), x0, y + 81, T.dim(), false);
-        int broken = (int) v(m, 6), overheated = (int) v(m, 5);
-        if (broken != 0) text(g, tr("fracture_warning", Integer.bitCount(broken)), x0, y + 94, RED, false);
-        else if (overheated != 0)
-            text(g, tr("overheat_warning", Integer.bitCount(overheated)), x0, y + 94, RED, false);
+        MegaToolScreen.bar(g, THEME, x, y + 66, w, 9, hottest / lim,
+                heat(hottest * MatrioshkaShells.T_LIMIT / lim), -1, 0);
     }
 
-    /** A ring seen from the side: an ellipse tilted by {@code tilt}, with a marker turning along it. */
     @OnlyIn(Dist.CLIENT)
     private static void ring(GuiGraphics g, int cx, int cy, int r, double tilt, double spin, int colour, int dotted) {
         double t = Math.toRadians(tilt);
@@ -157,68 +218,5 @@ public final class MatrioshkaScreen {
         int mx = (int) Math.round(cx + ex * Math.cos(t) - ey * Math.sin(t));
         int my = (int) Math.round(cy + ex * Math.sin(t) + ey * Math.cos(t));
         g.fill(mx - 1, my - 1, mx + 2, my + 2, lighter(colour));
-    }
-
-    // ------------------------------------------------------------------ panels
-
-    private static WidgetGroup shells(MatrioshkaBrainMachine m, Nav nav) {
-        return panel(T, nav, "shells", "mb_shells_title", (g, x, y) -> {
-            int[] col = { 10, 50, 98, 150, 200, 240 };
-            String[] head = { "col_shell", "col_radius", "col_temp", "col_cwu", "col_integrity", "col_state" };
-            for (int c = 0; c < col.length; c++) text(g, tr(head[c]), x + col[c], y + 20, T.accent(), false);
-            g.fill(x + 8, y + 30, x + 284, y + 31, T.line());
-            var shape = m.shape();
-            double lim = limit(m);
-            for (int p = 1; p <= MatrioshkaShells.PHASES; p++) {
-                int ry = y + 22 + p * 14;
-                boolean built = p <= m.phases();
-                double r = shape == null ? 0 : shape.radius[p - 1];
-                double t = built ? temp(m, p) : MatrioshkaShells.target(r, m.clockPct(), m.coolantTier(), m.coolant());
-                boolean off = built && (hot(m, p) || fractured(m, p));
-                long cwu = off ? 0 : MatrioshkaShells.shellCwut(p, t, m.clockPct());
-                int c = built ? 0xFFE0E0E4 : T.dim();
-                text(g, String.valueOf(p), x + col[0] + 4, ry, c, false);
-                text(g, String.format("%.0f", r), x + col[1], ry, c, false);
-                text(g, String.format("%.0f K", t), x + col[2], ry, heat(t * MatrioshkaShells.T_LIMIT / lim), false);
-                text(g, built ? sci(cwu) : "-", x + col[3], ry, c, false);
-                double integ = v(m, 8 + p) / 10;
-                text(g, built ? String.format("%.0f%%", integ) : "-", x + col[4], ry,
-                        !built ? T.dim() : integ < 25 ? RED : integ < 75 ? YELLOW : GREEN, false);
-                String state = !built ? tr("not_built") : fractured(m, p) ? tr("fractured") :
-                        hot(m, p) ? tr("overheat") : tr("ok");
-                text(g, state, x + col[5], ry, !built ? T.dim() : off ? RED : GREEN, false);
-            }
-            text(g, tr("shells_hint"), x + 10, y + 112, T.dim(), false);
-            text(g, tr("limit_hint", String.format("%.0f", lim)), x + 10, y + 124, T.dim(), false);
-        });
-    }
-
-    /** Manual lines per page: four pages of five. */
-    private static final int PAGE_LINES = 5;
-
-    private static WidgetGroup manual(Nav nav) {
-        int pages = (MANUAL_LINES + PAGE_LINES - 1) / PAGE_LINES;
-        var group = panel(T, nav, "manual", "mb_manual_title", 292, 200, "slate", (g, x, y) -> {
-            var font = net.minecraft.client.Minecraft.getInstance().font;
-            int page = Math.min(nav.page, pages - 1);
-            int ly = y + 20;
-            for (int i = page * PAGE_LINES; i < Math.min(MANUAL_LINES, (page + 1) * PAGE_LINES); i++) {
-                String s = Component.translatable("typeomega.matrioshka.ui.manual." + i).getString();
-                boolean formula = s.startsWith("=");
-                if (formula) s = s.substring(1).trim();
-                var lines = font.split(Component.literal(s), 272);
-                if (formula) g.fill(x + 8, ly - 2, x + 284, ly + lines.size() * 10, 0xFF0A1A0E);
-                for (var l : lines) {
-                    if (ly > y + 176) break;
-                    g.drawString(font, l, x + 10, ly, formula ? GREEN : 0xFFE0E0E4, false);
-                    ly += 10;
-                }
-                ly += 3;
-            }
-            centre(g, "< " + (page + 1) + " / " + pages + " >", x + 146, y + 186, T.accent());
-        });
-        group.addWidget(hit(110, 182, 22, 14, c -> nav.page = Math.max(0, nav.page - 1)));
-        group.addWidget(hit(160, 182, 22, 14, c -> nav.page = Math.min(pages - 1, nav.page + 1)));
-        return group;
     }
 }
