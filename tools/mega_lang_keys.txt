@@ -200,6 +200,7 @@ typeomega.environment.star
 typeomega.environment.tooltip
 typeomega.equatorial_shipyard.state
 typeomega.equatorial_shipyard.ui.crafted
+typeomega.equatorial_shipyard.ui.crafted_lbl
 typeomega.equatorial_shipyard.ui.crafts
 typeomega.equatorial_shipyard.ui.idle.inner_ring
 typeomega.equatorial_shipyard.ui.idle.inputs
@@ -218,9 +219,12 @@ typeomega.equatorial_shipyard.ui.manual.5
 typeomega.equatorial_shipyard.ui.manual.tip
 typeomega.equatorial_shipyard.ui.manual_title
 typeomega.equatorial_shipyard.ui.parallel
+typeomega.equatorial_shipyard.ui.phases
+typeomega.equatorial_shipyard.ui.radar_pane
 typeomega.equatorial_shipyard.ui.rush
 typeomega.equatorial_shipyard.ui.rush_off
 typeomega.equatorial_shipyard.ui.rush_on
+typeomega.equatorial_shipyard.ui.slipway_pane
 typeomega.equatorial_shipyard.ui.slipways
 typeomega.equatorial_shipyard.ui.speed
 typeomega.equatorial_shipyard.ui.starlight

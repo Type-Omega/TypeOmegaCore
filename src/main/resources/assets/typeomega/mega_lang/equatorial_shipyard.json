@@ -49,6 +49,26 @@
   "Montado: %s",
   "已装配：%s"
  ],
+ "typeomega.equatorial_shipyard.ui.crafted_lbl": [
+  "Assembled",
+  "Montado",
+  "已装配"
+ ],
+ "typeomega.equatorial_shipyard.ui.radar_pane": [
+  "Twin-Ring Radar",
+  "Radar de Anéis",
+  "双环雷达"
+ ],
+ "typeomega.equatorial_shipyard.ui.slipway_pane": [
+  "Slipways & Shift",
+  "Rampas e Turno",
+  "船台与班次"
+ ],
+ "typeomega.equatorial_shipyard.ui.phases": [
+  "Phases built",
+  "Fases construídas",
+  "已建造阶段"
+ ],
  "typeomega.equatorial_shipyard.ui.starlight": [
   "Starlight",
   "Luz da estrela",

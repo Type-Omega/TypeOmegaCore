@@ -1,53 +1,105 @@
 package com.typeomega.core.mega.shipyard;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Equatorial Shipyard screen: twin-ring radar (inner harvesting ring + outer assembly ring with 6 radial gantries),
- * slipway lever, build counters, starlight readout, recipe ticker, and rush-shift switch.
+ * Equatorial Shipyard screen (D-450 {@link ToolWindow}): twin-ring radar (inner harvesting ring + outer assembly ring
+ * with 6 radial gantries), explicit slipway +/- controls, rush-shift toggle, starlight telemetry and integrated manual.
  */
 public final class EquatorialShipyardScreen {
 
     static final String P = "typeomega.equatorial_shipyard";
-    static final Look L = new Look("equatorial_shipyard", 0xFF7FC4FF, 0xFFE0F0FF, 0xFF0F1620, 0xFF2E4A66,
-            0xFF8FA8C0, MegaUI.Shape.CHEVRON);
+    static final ToolTheme THEME = MegaToolScreen.theme("equatorial_shipyard", 0xFF7FC4FF, 0xFFE0F0FF, 0xFF0F1620,
+            0xFF2E4A66);
     private static final int MANUAL_LINES = 6, PAGE_LINES = 3;
 
     private EquatorialShipyardScreen() {}
 
     public static ModularUI create(EquatorialShipyardMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 312, 204, 106, 7);
-        root.addWidget(MegaUI.paint(18, 32, 124, 124, (g, x, y) -> radar(g, m, x + 62, y + 62)));
-        root.addWidget(MegaUI.lever(L, 152, 22, 128,
-                () -> m.active() / (double) EquatorialShipyardPhysics.SLIPWAYS_PHASE_3,
-                c -> MegaScreen.act(m, "open", c), c -> MegaScreen.act(m, "close", c), P + ".ui.lever.tip"));
-        root.addWidget(MegaUI.paint(180, 22, 108, 56, (g, x, y) -> counters(g, m, x, y)));
-        root.addWidget(MegaUI.paint(180, 84, 108, 66, (g, x, y) -> starlight(g, m, x, y)));
-        root.addWidget(MegaUI.paint(14, 160, 274, 14, (g, x, y) -> MegaUI.ticker(g, L, x + 3, y + 3, 268,
-                ticker(m), 0xFFBFE0FF)));
-        root.addWidget(MegaUI.button(L, 14, 182, 84, 14, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 108, 182, 84, 14, P + ".ui.rush", m::rush,
-                c -> MegaScreen.act(m, "rush", c)));
-        root.addWidget(MegaUI.button(L, 202, 182, 84, 14, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
-        }));
-        root.addWidget(MegaUI.manual(L, 14, 20, 284, 156, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        var window = MegaToolScreen.window(THEME, m,
+                () -> String.format("L %s L☉ · %s", sci(v(m, 6)),
+                        MegaScreen.tr(P, "slipways", (int) v(m, 2), (int) v(m, 3))),
+                () -> MegaToolScreen.statusBadge(m, v(m, 8) > 0),
+                () -> !m.isFormed() || m.isWorkingEnabled() && m.recipe().isEmpty());
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow window, EquatorialShipyardMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 152, 152, Component.translatable(P + ".ui.radar_pane"),
+                () -> ((int) v(m, 2)) + "/" + ((int) v(m, 3)), () -> THEME.accent());
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 144, 126,
+                (g, x, y) -> radar(g, m, x + 72, y + 60)));
+        page.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 157, 0, 217, 152, Component.translatable(P + ".ui.slipway_pane"),
+                () -> String.format("x%.1f", v(m, 1)), () -> THEME.accentBright());
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, ToolControls.PANE_TOP + 2, 42, 18,
+                Component.literal("-2"), c -> MegaScreen.act(m, "close", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 52, ToolControls.PANE_TOP + 2, 113, 18,
+                Component.literal("Slipways"), () -> m.active() + " / " + ((int) v(m, 3)), () -> THEME.accentBright()));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 169, ToolControls.PANE_TOP + 2, 42, 18,
+                Component.literal("+2"), c -> MegaScreen.act(m, "open", c)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 48, 205, 18,
+                Component.translatable(P + ".ui.rush"), c -> MegaScreen.act(m, "rush", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 72, 205, 20, Component.translatable(P + ".ui.starlight"),
+                () -> MegaScreen.tr(P, m.rush() ? "rush_on" : "rush_off"),
+                () -> m.rush() ? 0xFFFFB040 : THEME.textDim()));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 96, 205, 20, Component.literal("L☉"),
+                () -> sci(v(m, 6)) + " L☉", () -> 0xFFFFD080));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 120, 205, 20, Component.literal("T"),
+                () -> String.format("%.0f K", v(m, 7)), () -> THEME.text()));
+        page.addWidget(right);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.parallel"),
+                () -> String.format("%.0f", v(m, 0)), () -> THEME.accent()));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.translatable(P + ".ui.crafted_lbl"),
+                () -> String.valueOf(m.crafted()), () -> THEME.text()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> ticker(m),
+                () -> m.recipe().isEmpty() ? 0xFFFCA5A5 : THEME.accentBright(),
+                () -> sci(v(m, 5)) + " EU/s"));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, EquatorialShipyardMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.starlight"),
+                () -> m.phases() + "/3", () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 24, pw - 16, 22, Component.translatable(P + ".ui.phases"),
+                () -> m.phases() + " / 3", () -> THEME.accentBright()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 50, pw - 16, 22, Component.translatable(P + ".ui.parallel"),
+                () -> String.format("%.0f", v(m, 0)), () -> THEME.accent()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 76, pw - 16, 22, Component.literal("L☉"),
+                () -> sci(v(m, 6)) + " L☉", () -> 0xFFFFD080));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 102, pw - 16, 22, Component.literal("T"),
+                () -> String.format("%.0f K", v(m, 7)), () -> THEME.text()));
+        page.addWidget(pane);
+        return page;
     }
 
     private static double v(EquatorialShipyardMachine m, int i) {
@@ -58,7 +110,7 @@ public final class EquatorialShipyardScreen {
     private static String ticker(EquatorialShipyardMachine m) {
         if (m.recipe().isEmpty())
             return MegaScreen.tr(P, "idle." + (m.blocked().isEmpty() ? "no_recipe" : m.blocked()));
-        return m.recipe().substring(m.recipe().indexOf(':') + 1) + "  ·  " +
+        return m.recipe().substring(m.recipe().indexOf(':') + 1) + " · " +
                 MegaScreen.tr(P, "crafts", String.format("%.0f", v(m, 4)), sci(v(m, 5)));
     }
 
@@ -80,28 +132,10 @@ public final class EquatorialShipyardScreen {
         for (int i = 0; i < total; i++) {
             double a = 2 * Math.PI * i / total - Math.PI / 2;
             int px = cx + (int) Math.round(Math.cos(a) * 44), py = cy + (int) Math.round(Math.sin(a) * 44);
-            int colour = i >= built ? 0xFF1A2430 : i >= open ? 0xFF3A5068 : L.accent();
+            int colour = i >= built ? 0xFF1A2430 : i >= open ? 0xFF3A5068 : THEME.accent();
             if (on && i < open && Math.abs(i - sweep) < 2) colour = 0xFFFFFFFF;
             g.fill(px - 1, py - 1, px + 2, py + 2, colour);
         }
         MegaArt.star(g, cx, cy, 7, Math.max(3000, v(m, 7)));
-        centre(g, MegaScreen.tr(P, "slipways", open, built), cx, cy + 55, L.dim());
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void counters(GuiGraphics g, EquatorialShipyardMachine m, int x, int y) {
-        text(g, MegaScreen.tr(P, "parallel"), x + 4, y + 3, L.dim(), false);
-        text(g, String.format("%.0f", v(m, 0)), x + 4, y + 13, L.glow(), false);
-        text(g, MegaScreen.tr(P, "speed", String.format("%.1f", v(m, 1))), x + 4, y + 28, L.accent(), false);
-        text(g, MegaScreen.tr(P, "crafted", m.crafted()), x + 4, y + 40, L.dim(), false);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void starlight(GuiGraphics g, EquatorialShipyardMachine m, int x, int y) {
-        text(g, MegaScreen.tr(P, "starlight"), x + 4, y + 3, L.dim(), false);
-        text(g, MegaScreen.tr(P, "luminosity", sci(v(m, 6))), x + 4, y + 16, 0xFFFFD080, false);
-        text(g, MegaScreen.tr(P, "temperature", String.format("%.0f", v(m, 7))), x + 4, y + 28, L.dim(), false);
-        text(g, MegaScreen.tr(P, m.rush() ? "rush_on" : "rush_off"), x + 4, y + 42,
-                m.rush() ? 0xFFFFB040 : L.dim(), false);
     }
 }
