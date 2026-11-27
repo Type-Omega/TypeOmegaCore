@@ -58,4 +58,23 @@ public final class OverworldVeinGameTests {
         h.assertTrue(NetherGate.opened(player), "landing on Mars opens Type I and the Nether");
         h.succeed();
     }
+
+    @GameTest(template = "qa_empty_5x5", batch = "veins", timeoutTicks = 20)
+    public static void netherTimeByImplantTier(GameTestHelper h) {
+        h.assertTrue(NetherGate.limitSeconds(0) == 0, "no implant set: the Nether is off limits");
+        h.assertTrue(NetherGate.limitSeconds(1) == 30 * 60, "tier 1 set: 30 minutes");
+        h.assertTrue(NetherGate.limitSeconds(2) < 0 && NetherGate.limitSeconds(4) < 0, "tier 2 and up: no limit");
+        var player = h.makeMockPlayer();
+        NetherGate.second(player, true, 1);
+        NetherGate.second(player, true, 1);
+        h.assertTrue(NetherGate.heat(player) == 2, "heat builds up in the Nether: " + NetherGate.heat(player));
+        NetherGate.second(player, false, 1);
+        h.assertTrue(NetherGate.heat(player) == 1, "heat drains outside at the same rate");
+        NetherGate.second(player, true, 2);
+        h.assertTrue(NetherGate.heat(player) == 1, "a tier 2 set builds no heat");
+        player.getPersistentData().putInt(NetherGate.HEAT, NetherGate.TIER_ONE_SECONDS);
+        h.assertTrue(NetherGate.second(player, true, 1) == 0, "past the limit the heat burns");
+        h.assertTrue(NetherGate.second(player, true, 0) == 0, "a set of tier 0 burns at once");
+        h.succeed();
+    }
 }

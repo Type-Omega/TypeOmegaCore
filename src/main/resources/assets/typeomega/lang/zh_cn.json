@@ -1507,5 +1507,13 @@
   "typeomega.environment.channel_hint": "同频道 = 同一恒星",
   "typeomega:certus_quartz_vein_ow": "赛特斯石英矿脉",
   "typeomega:sphalerite_stibnite_vein_ow": "闪锌矿与辉锑矿矿脉",
-  "typeomega.nether_gate.closed": "在你登陆火星之前，下界保持封闭。"
+  "typeomega.nether_gate.closed": "在你登陆火星之前，下界保持封闭。",
+  "typeomega.nether_gate.no_implants": "下界的高温会要了你的命：请先安装 1 级植入体套装。",
+  "typeomega.nether_gate.burning": "过热！请离开下界。",
+  "typeomega.nether_gate.warning": "你的植入体还能承受 %s 分钟的高温。",
+  "typeomega.nether_gate.heat": "热量 %s %s",
+  "typeomega.equatorial_shipyard.ui.crafted_lbl": "已装配",
+  "typeomega.equatorial_shipyard.ui.radar_pane": "双环雷达",
+  "typeomega.equatorial_shipyard.ui.slipway_pane": "船台与班次",
+  "typeomega.equatorial_shipyard.ui.phases": "已建造阶段"
 }

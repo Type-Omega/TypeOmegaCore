@@ -43,6 +43,7 @@ public final class TypeOmegaMod {
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onClone);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onTravel);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onPortalSpawn);
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onPlayerTick);
         com.typeomega.core.station.TypeOmegaStation.init();
         com.typeomega.core.kardashev.KardashevMeter.init();
         com.typeomega.core.decor.TypeOmegaPlushies.init();
