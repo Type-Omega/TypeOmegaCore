@@ -125,9 +125,9 @@
   "质量：%s M☉"
  ],
  "typeomega.environment.channel": [
-  "Channel: %s (same channel shares the star)",
-  "Canal: %s (mesmo canal divide a estrela)",
-  "频道：%s（同频道共享恒星）"
+  "Channel: %s",
+  "Canal: %s",
+  "频道：%s"
  ],
  "typeomega.environment.power": [
   "Free power, no Nexus network needed",
@@ -213,5 +213,10 @@
   "UNFORMED",
   "NÃO FORMADA",
   "未成型"
+ ],
+ "typeomega.environment.channel_hint": [
+  "Same channel = same star",
+  "Mesmo canal = mesma estrela",
+  "同频道 = 同一恒星"
  ]
 }

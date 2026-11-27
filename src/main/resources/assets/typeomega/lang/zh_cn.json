@@ -1459,7 +1459,7 @@
   "typeomega.environment.tooltip": "仅开发：让巨构在任意位置围绕模拟恒星成型并运行，能量免费",
   "typeomega.environment.star": "恒星：%s",
   "typeomega.environment.mass": "质量：%s M☉",
-  "typeomega.environment.channel": "频道：%s（同频道共享恒星）",
+  "typeomega.environment.channel": "频道：%s",
   "typeomega.environment.power": "免费能量，无需 Nexus 网络",
   "typeomega.environment.kind.yellow_dwarf": "黄矮星",
   "typeomega.environment.kind.red_dwarf": "红矮星",
@@ -1503,5 +1503,6 @@
   "typeomega.yggdrasil.ui.light": "恒星光照",
   "typeomega.yggdrasil.ui.co2": "CO₂ 浓度",
   "typeomega.yggdrasil.ui.efficiency": "净生长率",
-  "typeomega.yggdrasil.ui.go_best": "跳至最佳深度"
+  "typeomega.yggdrasil.ui.go_best": "跳至最佳深度",
+  "typeomega.environment.channel_hint": "同频道 = 同一恒星"
 }

@@ -1459,7 +1459,7 @@
   "typeomega.environment.tooltip": "Só dev: deixa uma mega formar e rodar em qualquer lugar, em volta de uma estrela simulada, com energia grátis",
   "typeomega.environment.star": "Estrela: %s",
   "typeomega.environment.mass": "Massa: %s M☉",
-  "typeomega.environment.channel": "Canal: %s (mesmo canal divide a estrela)",
+  "typeomega.environment.channel": "Canal: %s",
   "typeomega.environment.power": "Energia grátis, sem rede Nexus",
   "typeomega.environment.kind.yellow_dwarf": "Anã amarela",
   "typeomega.environment.kind.red_dwarf": "Anã vermelha",
@@ -1503,5 +1503,6 @@
   "typeomega.yggdrasil.ui.light": "Luz Estelar",
   "typeomega.yggdrasil.ui.co2": "Concentração CO₂",
   "typeomega.yggdrasil.ui.efficiency": "Crescimento Líquido",
-  "typeomega.yggdrasil.ui.go_best": "Ir para Profundidade Ótima"
+  "typeomega.yggdrasil.ui.go_best": "Ir para Profundidade Ótima",
+  "typeomega.environment.channel_hint": "Mesmo canal = mesma estrela"
 }

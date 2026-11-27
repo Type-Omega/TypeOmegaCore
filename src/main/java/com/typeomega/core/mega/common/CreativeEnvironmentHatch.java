@@ -80,7 +80,7 @@ public class CreativeEnvironmentHatch extends MultiblockPartMachine implements M
 
     @Override
     public ModularUI createUI(Player player) {
-        var ui = new ModularUI(176, 112, this, player).background(GuiTextures.BACKGROUND);
+        var ui = new ModularUI(176, 114, this, player).background(GuiTextures.BACKGROUND);
         ui.widget(new LabelWidget(8, 6, Component.translatable("block.typeomega." + ID).getString()));
         ui.widget(new LabelWidget(8, 24, () -> Component.translatable("typeomega.environment.star",
                 Component.translatable("typeomega.environment.kind." + starKind().name().toLowerCase())).getString()));
@@ -96,7 +96,8 @@ public class CreativeEnvironmentHatch extends MultiblockPartMachine implements M
                 .getString()));
         ui.widget(button(124, 64, "-", () -> channel = Math.max(0, channel - 1)));
         ui.widget(button(148, 64, "+", () -> channel = Math.min(99, channel + 1)));
-        ui.widget(new LabelWidget(8, 90, Component.translatable("typeomega.environment.power").getString()));
+        ui.widget(new LabelWidget(8, 80, Component.translatable("typeomega.environment.channel_hint").getString()));
+        ui.widget(new LabelWidget(8, 96, Component.translatable("typeomega.environment.power").getString()));
         return ui;
     }
 

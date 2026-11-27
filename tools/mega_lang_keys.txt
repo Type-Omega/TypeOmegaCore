@@ -186,6 +186,7 @@ typeomega.disintegrator.ui.stop
 typeomega.disintegrator.ui.target
 typeomega.disintegrator.ui.until
 typeomega.environment.channel
+typeomega.environment.channel_hint
 typeomega.environment.kind.black_hole
 typeomega.environment.kind.blue_giant
 typeomega.environment.kind.neutron_star
