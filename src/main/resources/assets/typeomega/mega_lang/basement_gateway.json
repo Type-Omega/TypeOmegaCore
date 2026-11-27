@@ -59,6 +59,26 @@
   "Fases %s/%s",
   "阶段 %s/%s"
  ],
+ "typeomega.basement_gateway.ui.rig_pane": [
+  "Wormhole Core",
+  "Núcleo do Buraco de Minhoca",
+  "虫洞核心"
+ ],
+ "typeomega.basement_gateway.ui.aperture_pane": [
+  "Aperture & Yield",
+  "Abertura e Rendimento",
+  "孔径与产出"
+ ],
+ "typeomega.basement_gateway.ui.dust_lbl": [
+  "Total Dust",
+  "Pó Total",
+  "总粉尘"
+ ],
+ "typeomega.basement_gateway.ui.gas_lbl": [
+  "Total Gas",
+  "Gás Total",
+  "总气体"
+ ],
  "typeomega.basement_gateway.ui.idle.no_star": [
   "Waiting: requires a star system",
   "Esperando: exige um sistema estelar",

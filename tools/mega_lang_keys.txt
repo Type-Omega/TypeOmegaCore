@@ -101,7 +101,10 @@ typeomega.assembly_yard.ui.temperature
 typeomega.basement_gateway.needs_star
 typeomega.basement_gateway.state
 typeomega.basement_gateway.ui.aperture
+typeomega.basement_gateway.ui.aperture_pane
 typeomega.basement_gateway.ui.aperture_tip
+typeomega.basement_gateway.ui.dust_lbl
+typeomega.basement_gateway.ui.gas_lbl
 typeomega.basement_gateway.ui.idle.disabled
 typeomega.basement_gateway.ui.idle.no_disintegrator
 typeomega.basement_gateway.ui.idle.no_star
@@ -117,6 +120,7 @@ typeomega.basement_gateway.ui.manual.tip
 typeomega.basement_gateway.ui.manual_title
 typeomega.basement_gateway.ui.no_star
 typeomega.basement_gateway.ui.phases
+typeomega.basement_gateway.ui.rig_pane
 typeomega.basement_gateway.ui.running
 typeomega.basement_gateway.ui.star_ok
 typeomega.basement_gateway.ui.totals
