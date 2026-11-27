@@ -1,58 +1,95 @@
 package com.typeomega.core.mega.hraemc;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * HRAE-MC screen, a round Kerr console: the hole with its disk, the innermost stable orbit (it shrinks as the hole
- * spins faster) and the ergosphere; spin and efficiency dials; the three power streams against the Eddington limit;
- * the Penrose share switch.
+ * HRAE-MC screen (D-450 {@link ToolWindow}): Kerr black hole with ISCO and ergosphere, accretion/Penrose/jets power
+ * streams against the Eddington limit, explicit Penrose share controls, telemetry tab and integrated manual.
  */
 public final class HraeScreen {
 
     static final String P = "typeomega.hraemc";
-    static final Look L = new Look("hraemc", 0xFFFFB070, 0xFFFFE8D0, 0xFF120D18, 0xFF5A3A2E, 0xFFB09A88,
-            MegaUI.Shape.CAPSULE);
+    static final ToolTheme THEME = MegaToolScreen.theme("hraemc", 0xFFFFB070, 0xFFFFE8D0, 0xFF120D18, 0xFF5A3A2E);
     private static final int MANUAL_LINES = 15, PAGE_LINES = 5;
 
     private HraeScreen() {}
 
     public static ModularUI create(HraeMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 268, 232, 90, 14);
-        root.addWidget(MegaUI.paint(82, 40, 104, 104, (g, x, y) -> kerr(g, m, x + 52, y + 52)));
-        root.addWidget(MegaUI.paint(18, 66, 52, 60, (g, x, y) -> MegaUI.ring(g, L, x + 26, y + 26, 18,
-                v(m, 1) / HraePhysics.MAX_SPIN, 0xFFC78CFF, MegaScreen.tr(P, "spin"),
-                String.format("%.3f", v(m, 1)))));
-        root.addWidget(MegaUI.paint(198, 66, 52, 60, (g, x, y) -> MegaUI.ring(g, L, x + 26, y + 26, 18,
-                v(m, 2) / 0.33, L.accent(), "η", String.format("%.1f%%", v(m, 2) * 100))));
-        root.addWidget(MegaUI.paint(56, 156, 156, 40, (g, x, y) -> streams(g, m, x, y)));
-        root.addWidget(MegaUI.knob(L, 30, 180, 12, () -> m.penrosePct() / HraePhysics.SHARE_STEP, 11,
-                () -> new String[] { "0", "", "", "", "", "", "", "", "", "", "100" },
-                c -> MegaScreen.act(m, c.button == 1 ? "less" : "more", c), P + ".ui.penrose.tip"));
-        root.addWidget(MegaUI.paint(90, 200, 88, 14, (g, x, y) -> {
-            text(g, MegaScreen.tr(P, "research"), x + 3, y + 3, L.dim(), false);
-            right(g, String.valueOf(m.research()), x + 85, y + 3, L.glow());
-        }));
-        root.addWidget(MegaUI.button(L, 214, 160, 44, 14, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 214, 178, 44, 14, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
-        }));
-        root.addWidget(MegaUI.manual(L, 14, 28, 240, 180, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        var window = MegaToolScreen.window(THEME, m,
+                () -> m.inPlace() ? String.format("a = %.3f · η %.1f%%", v(m, 1), v(m, 2) * 100) :
+                        MegaScreen.tr(P, "no_hole"),
+                () -> totalEut(m) > 0 ? sci(totalEut(m)) + " EU/t" : MegaToolScreen.statusBadge(m, false),
+                () -> !m.isFormed() || !m.inPlace());
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow window, HraeMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 146, 152, Component.translatable(P + ".ui.horizon"),
+                () -> String.format("a=%.3f", v(m, 1)), () -> 0xFFC78CFF);
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 138, 126,
+                (g, x, y) -> kerr(g, m, x + 69, y + 54)));
+        page.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 151, 0, 223, 152, Component.translatable(P + ".ui.streams"),
+                () -> String.format("Edd. %.0f%%", 100 * totalEut(m) / Math.max(1, v(m, 7))),
+                () -> THEME.accent());
+        right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 211, 90, (g, x, y) -> streams(g, m, x, y)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 122, 46, 18, Component.literal("-10%"),
+                c -> MegaScreen.act(m, "less", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 56, 122, 111, 18,
+                Component.translatable(P + ".ui.penrose_share"), () -> m.penrosePct() + "%", () -> 0xFFC78CFF));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 171, 122, 46, 18, Component.literal("+10%"),
+                c -> MegaScreen.act(m, "more", c)));
+        page.addWidget(right);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.spin"),
+                () -> String.format("%.3f", v(m, 1)), () -> 0xFFC78CFF));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.translatable(P + ".ui.research"),
+                () -> String.valueOf(m.research()), () -> THEME.text()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> statusText(m),
+                () -> !m.inPlace() ? 0xFFFCA5A5 : v(m, 8) > 0 ? 0xFF4ADE80 : THEME.textDim(),
+                () -> MegaScreen.tr(P, "eddington") + ": " + sci(v(m, 7))));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, HraeMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.kerr_details"),
+                () -> String.format("η %.1f%%", v(m, 2) * 100), () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 24, pw - 16, 22, Component.translatable(P + ".ui.mass"),
+                () -> String.format("%.2f M☉", v(m, 0)), () -> THEME.text()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 50, pw - 16, 22, Component.translatable(P + ".ui.eddington"),
+                () -> sci(v(m, 7)) + " EU/t", () -> 0xFFFCA5A5));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 76, pw - 16, 22, Component.translatable(P + ".ui.total_out"),
+                () -> sci(totalEut(m)) + " EU/t", () -> 0xFF4ADE80));
+        page.addWidget(pane);
+        return page;
     }
 
     private static double v(HraeMachine m, int i) {
@@ -60,7 +97,16 @@ public final class HraeScreen {
         return i < v.length ? v[i] : 0;
     }
 
-    /** The hole seen from above: disk from the ISCO out, ergosphere outline, spin shown by the disk's swirl. */
+    private static double totalEut(HraeMachine m) {
+        return v(m, 4) + v(m, 5) + v(m, 6);
+    }
+
+    private static String statusText(HraeMachine m) {
+        if (!m.inPlace()) return MegaScreen.tr(P, "no_hole");
+        if (v(m, 8) > 0) return MegaScreen.tr(P, "feeding", String.format("%.1f", v(m, 8)));
+        return MegaScreen.tr(P, "idle_feed");
+    }
+
     @OnlyIn(Dist.CLIENT)
     private static void kerr(GuiGraphics g, HraeMachine m, int cx, int cy) {
         if (!m.inPlace()) {
@@ -68,14 +114,13 @@ public final class HraeScreen {
             return;
         }
         double t = MegaArt.time(), a = v(m, 1);
-        // Gravitational radii to pixels: r = 1 is 4 px; the horizon r+ = 1 + √(1 - a²).
         double scale = 4;
         double rPlus = 1 + Math.sqrt(1 - a * a), isco = Math.max(1, v(m, 3));
         int hole = (int) Math.round(rPlus * scale);
         int inner = (int) Math.round(isco * scale);
         boolean fed = v(m, 4) > 0;
-        for (int k = 0; k < 1400; k++) {
-            double rr = inner + (k % 40) * 1.0;
+        for (int k = 0; k < 1200; k++) {
+            double rr = inner + (k % 36) * 1.0;
             double ang = k * 0.61803 * 2 * Math.PI + t * (1.5 + 2 * a) * Math.pow(inner / rr, 1.5);
             double heat = Math.pow(inner / rr, 0.75);
             int c = MegaArt.rgb(new float[] { 1f, (float) (0.35 + 0.55 * heat), (float) (0.1 + 0.5 * heat) },
@@ -86,22 +131,20 @@ public final class HraeScreen {
         ellipse(g, cx, cy, inner, inner, 0xFFFFE0A0, 3);
         disc(g, cx, cy, hole, 0xFF000000);
         ellipse(g, cx, cy, hole + 1, hole + 1, 0xFFFFD0A0, 0);
-        centre(g, MegaScreen.tr(P, "isco", String.format("%.2f", isco)), cx, cy + 42, L.dim());
+        centre(g, MegaScreen.tr(P, "isco", String.format("%.2f", isco)), cx, cy + 56, THEME.textDim());
     }
 
-    /** Accretion, Penrose and jets as stacked bars against the Eddington limit. */
     @OnlyIn(Dist.CLIENT)
     private static void streams(GuiGraphics g, HraeMachine m, int x, int y) {
         double edd = Math.max(1, v(m, 7));
         String[] names = { MegaScreen.tr(P, "accretion"), MegaScreen.tr(P, "penrose"), MegaScreen.tr(P, "jets") };
         int[] colours = { 0xFFFFB070, 0xFFC78CFF, 0xFF8AD0FF };
         for (int i = 0; i < 3; i++) {
-            int ly = y + 3 + i * 12;
-            text(g, names[i], x + 3, ly, colours[i], false);
+            int ly = y + i * 30;
+            text(g, names[i], x, ly, colours[i], true);
+            right(g, sci(v(m, 4 + i)) + " EU/t", x + 211, ly, THEME.text());
             double f = Math.min(1, v(m, 4 + i) / edd);
-            g.fill(x + 56, ly + 1, x + 56 + (int) Math.round(f * 60), ly + 7, colours[i]);
-            right(g, sci(v(m, 4 + i)), x + 152, ly, L.dim());
+            MegaToolScreen.bar(g, THEME, x, ly + 11, 211, 9, f, colours[i], -1, 0);
         }
-        g.fill(x + 116, y + 2, x + 117, y + 38, RED);
     }
 }

@@ -1,51 +1,99 @@
 package com.typeomega.core.mega.nidavellir;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Nidavellir Hyperforge screen, an anvil: the ring disc turning round the neutron star, the press arm and the pulsar
- * sweep;
- * a compression press; the neutronium hopper against what each batch takes; the recipe and the strike count.
+ * Nidavellir Hyperforge screen (D-450 {@link ToolWindow}): ring forge around the neutron star, explicit compression
+ * controls, neutronium hopper bar with batch threshold, production KPIs, breakdown tab and integrated manual.
  */
 public final class NidavellirScreen {
 
     static final String P = "typeomega.nidavellir";
-    static final Look L = new Look("nidavellir", 0xFFFFB347, 0xFFFFE8C8, 0xFF1C1712, 0xFF6A4A26, 0xFFB09A80,
-            MegaUI.Shape.NOTCH);
+    static final ToolTheme THEME = MegaToolScreen.theme("nidavellir", 0xFFFFB347, 0xFFFFE8C8, 0xFF1C1712, 0xFF6A4A26);
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
 
     private NidavellirScreen() {}
 
     public static ModularUI create(NidavellirMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 300, 208, 96, 9);
-        root.addWidget(MegaUI.paint(28, 22, 178, 96, (g, x, y) -> forge(g, m, x, y)));
-        root.addWidget(MegaUI.lever(L, 214, 22, 96, () -> m.compression() / (double) NidavellirPhysics.COMPRESSION_MAX,
-                c -> MegaScreen.act(m, "press", c), c -> MegaScreen.act(m, "ease", c), "gtna.ui.o.nd_press"));
-        root.addWidget(MegaUI.paint(238, 22, 32, 96, (g, x, y) -> hopper(g, m, x, y)));
-        root.addWidget(MegaUI.paint(28, 124, 242, 14, (g, x, y) -> MegaUI.ticker(g, L, x + 3, y + 3, 236, ticker(m),
-                0xFFFFD8A0)));
-        root.addWidget(MegaUI.paint(28, 144, 242, 28, (g, x, y) -> stats(g, m, x, y)));
-        root.addWidget(MegaUI.button(L, 28, 180, 116, 16, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 154, 180, 116, 16, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
+        var window = MegaToolScreen.window(THEME, m,
+                () -> MegaScreen.tr(P, v(m, 6) > 0 ? "magnetar" : "no_magnetar"),
+                () -> MegaToolScreen.statusBadge(m, v(m, 8) > 0),
+                () -> !m.isFormed() || m.isWorkingEnabled() && m.recipe().isEmpty());
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow window, NidavellirMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 166, 152, Component.translatable(P + ".ui.rings"),
+                () -> MegaScreen.tr(P, "speed", String.format("%.0f", v(m, 1))), () -> 0xFFBFE0FF);
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 158, 102, (g, x, y) -> forge(g, m, x, y)));
+        left.addWidget(MegaToolScreen.kpiCard(THEME, 6, 126, 154, 20, Component.translatable(P + ".ui.parallel"),
+                () -> String.format("%.0f×", v(m, 0)), () -> THEME.accent()));
+        page.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 171, 0, 203, 152, Component.translatable(P + ".ui.press_pane"),
+                () -> MegaScreen.tr(P, "per_batch", String.format("%.0f", v(m, 2))), () -> THEME.textDim());
+        right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 191, 14, (g, x, y) -> {
+            text(g, MegaScreen.tr(P, "compression"), x, y, THEME.textDim(), true);
+            right(g, m.compression() + " / " + NidavellirPhysics.COMPRESSION_MAX, x + 191, y, THEME.accent());
         }));
-        root.addWidget(MegaUI.manual(L, 26, 20, 248, 156, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 38, 42, 18, Component.literal("-"),
+                c -> MegaScreen.act(m, "ease", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 52, 38, 99, 18, Component.literal("Lv."),
+                () -> String.valueOf(m.compression()), () -> THEME.accentBright()));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 155, 38, 42, 18, Component.literal("+"),
+                c -> MegaScreen.act(m, "press", c)));
+
+        right.addWidget(MegaToolScreen.paint(6, 66, 191, 78, (g, x, y) -> hopper(g, m, x, y)));
+        page.addWidget(right);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.forged_lbl"),
+                () -> String.valueOf(m.crafted()), () -> THEME.text()));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.translatable(P + ".ui.spent_lbl"),
+                () -> String.valueOf(m.neutroniumUsed()), () -> THEME.textDim()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> statusText(m),
+                () -> m.recipe().isEmpty() ? 0xFFFCA5A5 : THEME.accentBright(),
+                () -> sci(v(m, 5)) + " EU/s"));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, NidavellirMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.details"),
+                () -> m.phases() + "/5", () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 24, pw - 16, 22, Component.translatable(P + ".ui.phases"),
+                () -> m.phases() + " / 5", () -> THEME.accentBright()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 50, pw - 16, 22, Component.translatable(P + ".ui.parallel"),
+                () -> String.format("%.0f", v(m, 0)), () -> THEME.accent()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 76, pw - 16, 22, Component.translatable(P + ".ui.batches_left"),
+                () -> String.format("%.0f", Math.floor(v(m, 3) / Math.max(1, v(m, 2)))), () -> 0xFF4ADE80));
+        page.addWidget(pane);
+        return page;
     }
 
     private static double v(NidavellirMachine m, int i) {
@@ -53,20 +101,19 @@ public final class NidavellirScreen {
         return i < v.length ? v[i] : 0;
     }
 
-    private static String ticker(NidavellirMachine m) {
+    private static String statusText(NidavellirMachine m) {
         if (m.recipe().isEmpty())
             return MegaScreen.tr(P, "idle." + (m.blocked().isEmpty() ? "no_recipe" : m.blocked()));
-        return m.recipe().substring(m.recipe().indexOf(':') + 1) + "  ·  " +
+        return m.recipe().substring(m.recipe().indexOf(':') + 1) + " · " +
                 MegaScreen.tr(P, "crafts", String.format("%.0f", v(m, 4)), sci(v(m, 5)));
     }
 
-    /** The disc seen from above: five rings turning at their own pace, the press arm glowing as it strikes. */
     @OnlyIn(Dist.CLIENT)
     private static void forge(GuiGraphics g, NidavellirMachine m, int x, int y) {
-        int cx = x + 89, cy = y + 48;
+        int cx = x + 79, cy = y + 48;
         double t = MegaArt.time();
         boolean on = v(m, 8) > 0, magnetar = v(m, 6) > 0;
-        int[] radii = { 9, 16, 24, 32, 41 };
+        int[] radii = { 8, 15, 23, 31, 40 };
         double[] periods = { 24, -40, 70, -110, 0 };
         int phases = m.phases();
         for (int i = 0; i < radii.length; i++) {
@@ -84,8 +131,8 @@ public final class NidavellirScreen {
         }
         if (phases >= 3) {
             double ax = Math.cos(Math.toRadians(-35)), ay = Math.sin(Math.toRadians(-35)) * 0.55;
-            line(g, cx + (int) Math.round(ax * 5), cy + (int) Math.round(ay * 5), cx + (int) Math.round(ax * 41),
-                    cy + (int) Math.round(ay * 41), 0xFF9AB8C8);
+            line(g, cx + (int) Math.round(ax * 5), cy + (int) Math.round(ay * 5), cx + (int) Math.round(ax * 40),
+                    cy + (int) Math.round(ay * 40), 0xFF9AB8C8);
             for (int k = 0; k < 4; k++) {
                 double d = 12 + 8 * k, pulse = on ? Math.max(0, Math.sin(t * 4 - k * 0.9)) : 0;
                 int px = cx + (int) Math.round(ax * d), py = cy + (int) Math.round(ay * d);
@@ -95,34 +142,22 @@ public final class NidavellirScreen {
         }
         if (magnetar) {
             double sweep = t * Math.PI;
-            int bx = cx + (int) Math.round(Math.cos(sweep) * 46), by = cy + (int) Math.round(Math.sin(sweep) * 25);
+            int bx = cx + (int) Math.round(Math.cos(sweep) * 44), by = cy + (int) Math.round(Math.sin(sweep) * 24);
             MegaArt.beam(g, cx, cy, bx, by, 0xFFBFE0FF);
             MegaArt.beam(g, cx, cy, 2 * cx - bx, 2 * cy - by, 0xFFBFE0FF);
         }
         MegaArt.star(g, cx, cy, 4, 600000);
-        text(g, MegaScreen.tr(P, magnetar ? "magnetar" : "no_magnetar"), x + 3, y + 3, magnetar ? 0xFFBFE0FF :
-                L.dim(), false);
-        if (v(m, 7) > 0) right(g, MegaScreen.tr(P, "wind"), x + 175, y + 3, GREEN);
+        if (v(m, 7) > 0) right(g, MegaScreen.tr(P, "wind"), x + 154, y + 2, GREEN);
     }
 
-    /** Neutronium in the buses, with the line one batch takes. */
     @OnlyIn(Dist.CLIENT)
     private static void hopper(GuiGraphics g, NidavellirMachine m, int x, int y) {
         double have = v(m, 3), per = Math.max(1, v(m, 2));
         double f = Math.min(1, have / (per * 64));
-        MegaUI.tank(g, L, x + 4, y + 4, 24, 76, f, 0xFFB8C0D0);
-        int line = y + 80 - (int) Math.round(Math.min(1, 1 / 64.0) * 76);
-        g.fill(x + 2, line, x + 30, line + 1, RED);
-        centre(g, String.format("%.0f", have), x + 16, y + 84, L.glow());
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void stats(GuiGraphics g, NidavellirMachine m, int x, int y) {
-        text(g, MegaScreen.tr(P, "parallel"), x + 4, y + 3, L.dim(), false);
-        MegaUI.digits(g, x + 4, y + 14, String.format("%.0f", v(m, 0)), L.accent());
-        text(g, MegaScreen.tr(P, "speed", String.format("%.0f", v(m, 1))), x + 74, y + 3, L.dim(), false);
-        text(g, MegaScreen.tr(P, "per_batch", String.format("%.0f", v(m, 2))), x + 74, y + 15, L.dim(), false);
-        right(g, MegaScreen.tr(P, "crafted", m.crafted()), x + 238, y + 3, L.glow());
-        right(g, MegaScreen.tr(P, "used", m.neutroniumUsed()), x + 238, y + 15, L.dim());
+        text(g, MegaScreen.tr(P, "hopper"), x, y, THEME.textDim(), true);
+        right(g, String.format("%.0f", have), x + 191, y, THEME.text());
+        MegaToolScreen.bar(g, THEME, x, y + 13, 191, 12, f, 0xFFB8C0D0, 1 / 64.0, RED);
+        text(g, MegaScreen.tr(P, "batches_left") + ": " + String.format("%.0f", Math.floor(have / per)),
+                x, y + 32, have >= per ? 0xFF4ADE80 : RED, true);
     }
 }

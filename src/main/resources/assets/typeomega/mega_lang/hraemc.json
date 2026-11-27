@@ -143,5 +143,50 @@
   "Everything swallowed adds to the hole's mass, and with it to the Eddington limit.",
   "Tudo o que é engolido soma na massa do buraco e, com ela, no limite de Eddington.",
   "所有被吞噬的物质都会增加黑洞质量，从而提高爱丁顿极限。"
+ ],
+ "typeomega.hraemc.ui.horizon": [
+  "Event Horizon",
+  "Horizonte de Eventos",
+  "事件视界"
+ ],
+ "typeomega.hraemc.ui.streams": [
+  "Power & Extraction",
+  "Extração & Saída",
+  "提取与输出"
+ ],
+ "typeomega.hraemc.ui.penrose_share": [
+  "Penrose",
+  "Penrose",
+  "彭罗斯"
+ ],
+ "typeomega.hraemc.ui.eddington": [
+  "Eddington Limit",
+  "Limite de Eddington",
+  "爱丁顿极限"
+ ],
+ "typeomega.hraemc.ui.total_out": [
+  "Total Output",
+  "Saída Total",
+  "总输出"
+ ],
+ "typeomega.hraemc.ui.kerr_details": [
+  "Kerr Black Hole Telemetry",
+  "Telemetria do Buraco Negro",
+  "克尔黑洞遥测"
+ ],
+ "typeomega.hraemc.ui.mass": [
+  "Hole Mass",
+  "Massa do Buraco",
+  "黑洞质量"
+ ],
+ "typeomega.hraemc.ui.feeding": [
+  "Feeding disk: %s units/s",
+  "Alimentando disco: %s unid./s",
+  "正在供料：%s 单位/秒"
+ ],
+ "typeomega.hraemc.ui.idle_feed": [
+  "Waiting: feed items or fluids to the hatches",
+  "Esperando: envie itens ou fluidos aos hatches",
+  "等待中：向仓室输入物品或流体"
  ]
 }

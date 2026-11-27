@@ -163,5 +163,50 @@
   "Ease off: fewer parallels, less neutronium a batch.",
   "Aliviar: menos paralelos, menos neutrônio por lote.",
   "减压：更少并行，每批消耗更少中子素。"
+ ],
+ "typeomega.nidavellir.ui.rings": [
+  "Forge Rings",
+  "Anéis da Forja",
+  "熔炉环"
+ ],
+ "typeomega.nidavellir.ui.press_pane": [
+  "Press & Hopper",
+  "Prensa & Funil",
+  "压机与料斗"
+ ],
+ "typeomega.nidavellir.ui.compression": [
+  "Compression",
+  "Compressão",
+  "压缩度"
+ ],
+ "typeomega.nidavellir.ui.hopper": [
+  "Neutronium",
+  "Neutrônio",
+  "中子素"
+ ],
+ "typeomega.nidavellir.ui.forged_lbl": [
+  "Forged",
+  "Forjado",
+  "已锻造"
+ ],
+ "typeomega.nidavellir.ui.spent_lbl": [
+  "Dust Spent",
+  "Pó Gasto",
+  "已耗粉"
+ ],
+ "typeomega.nidavellir.ui.details": [
+  "Forge Breakdown",
+  "Detalhamento da Forja",
+  "熔炉详情"
+ ],
+ "typeomega.nidavellir.ui.phases": [
+  "Built Phases",
+  "Fases Construídas",
+  "已建阶段"
+ ],
+ "typeomega.nidavellir.ui.batches_left": [
+  "Hopper Autonomy",
+  "Autonomia no Funil",
+  "料斗余量"
  ]
 }

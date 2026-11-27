@@ -168,5 +168,50 @@
   "Black hole",
   "Buraco negro",
   "黑洞"
+ ],
+ "typeomega.mega.ui.tab.operation": [
+  "Operation",
+  "Operação",
+  "运行"
+ ],
+ "typeomega.mega.ui.tab.telemetry": [
+  "Telemetry",
+  "Telemetria",
+  "遥测"
+ ],
+ "typeomega.mega.ui.tab.manual": [
+  "Manual",
+  "Manual",
+  "手册"
+ ],
+ "typeomega.mega.ui.power_on": [
+  "Power: ON",
+  "Energia: ON",
+  "电源：开"
+ ],
+ "typeomega.mega.ui.power_off": [
+  "Power: OFF",
+  "Energia: OFF",
+  "电源：关"
+ ],
+ "typeomega.mega.ui.badge.running": [
+  "RUNNING",
+  "RODANDO",
+  "运行中"
+ ],
+ "typeomega.mega.ui.badge.idle": [
+  "WAITING",
+  "ESPERANDO",
+  "等待中"
+ ],
+ "typeomega.mega.ui.badge.paused": [
+  "PAUSED",
+  "PAUSADO",
+  "已暂停"
+ ],
+ "typeomega.mega.ui.badge.unformed": [
+  "UNFORMED",
+  "NÃO FORMADA",
+  "未成型"
  ]
 }

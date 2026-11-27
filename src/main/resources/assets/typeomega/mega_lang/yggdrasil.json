@@ -158,5 +158,50 @@
   "Biomass %s mB",
   "Biomassa %s mB",
   "生物质 %s mB"
+ ],
+ "typeomega.yggdrasil.ui.layer": [
+  "Orbital Layer",
+  "Camada Orbital",
+  "轨道层"
+ ],
+ "typeomega.yggdrasil.ui.gardens": [
+  "Gardens",
+  "Jardins",
+  "花园"
+ ],
+ "typeomega.yggdrasil.ui.harvest_lbl": [
+  "Harvested",
+  "Colhido",
+  "已收获"
+ ],
+ "typeomega.yggdrasil.ui.biomass_lbl": [
+  "Biomass",
+  "Biomassa",
+  "生物质"
+ ],
+ "typeomega.yggdrasil.ui.balance": [
+  "Atmospheric Balance",
+  "Balanço Atmosférico",
+  "大气平衡"
+ ],
+ "typeomega.yggdrasil.ui.light": [
+  "Stellar Light",
+  "Luz Estelar",
+  "恒星光照"
+ ],
+ "typeomega.yggdrasil.ui.co2": [
+  "CO₂ Concentration",
+  "Concentração CO₂",
+  "CO₂ 浓度"
+ ],
+ "typeomega.yggdrasil.ui.efficiency": [
+  "Net Growth",
+  "Crescimento Líquido",
+  "净生长率"
+ ],
+ "typeomega.yggdrasil.ui.go_best": [
+  "Jump to Optimal Depth",
+  "Ir para Profundidade Ótima",
+  "跳至最佳深度"
  ]
 }
