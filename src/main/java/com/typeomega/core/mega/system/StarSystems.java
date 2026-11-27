@@ -51,6 +51,11 @@ public final class StarSystems extends SavedData {
         /** Spin of a black hole, a = Jc / GM² (0 to 0.998). */
         public double spin = 0.6;
 
+        /** A star that belongs to no system (Creative Environment Hatch). */
+        public static Star simulated(Kind kind, double mass) {
+            return new Star(kind, mass, 1.0, null, 0);
+        }
+
         Star(Kind kind, double mass, double fuel, @Nullable UUID owner, long seed) {
             this.kind = kind;
             this.mass = mass;

@@ -89,7 +89,10 @@ public final class MegaUI {
                         p.y + (h - 8) / 2, lit ? l.glow() : over ? l.glow() : l.dim());
             }
         };
-        b.setHoverTooltips(labelKey + ".tip");
+        // EN: Only buttons with a ".tip" key get a hover tooltip; otherwise the raw key would show.
+        // PT: Só botões com chave ".tip" ganham dica ao passar o mouse; senão a chave crua aparece.
+        // ZH: 只有存在 ".tip" 键的按钮才显示悬停提示，否则会显示原始键名。
+        if (net.minecraft.locale.Language.getInstance().has(labelKey + ".tip")) b.setHoverTooltips(labelKey + ".tip");
         return b;
     }
 

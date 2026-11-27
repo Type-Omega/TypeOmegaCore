@@ -75,7 +75,7 @@ public class YggdrasilMachine extends MegaMachine {
 
     @Override
     public boolean inPlace() {
-        return anyDimensionForTests || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
+        return anyDimension() || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
     }
 
     public double depth() {

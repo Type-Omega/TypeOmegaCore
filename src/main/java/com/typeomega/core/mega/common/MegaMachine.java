@@ -90,7 +90,28 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
 
     /** Where it works: the Nexus System unless a megastructure says otherwise. */
     public boolean inPlace() {
-        return anyDimensionForTests || getLevel() != null && getLevel().dimension() == NEXUS_SYSTEM;
+        return anyDimension() || getLevel() != null && getLevel().dimension() == NEXUS_SYSTEM;
+    }
+
+    // EN: A Creative Environment Hatch (dev only) lets the megastructure work outside the star systems,
+    // EN: around a simulated star, with free power. Synced so the client draws it as in place.
+    // PT: Um Creative Environment Hatch (só dev) deixa a mega trabalhar fora dos sistemas estelares,
+    // PT: em volta de uma estrela simulada, com energia grátis. Sincronizado para o cliente desenhá-la no lugar.
+    // ZH: 创造环境仓（仅开发）让巨构在星系之外、围绕模拟恒星以免费能量运行；同步给客户端以便正确渲染。
+    @com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced
+    private boolean simulated;
+
+    /** True in GameTests or with a Creative Environment Hatch in the structure. */
+    public boolean anyDimension() {
+        if (anyDimensionForTests || simulated) return true;
+        return getLevel() != null && !getLevel().isClientSide && environment() != null;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private MegaEnvironment environment() {
+        if (!isFormed()) return null;
+        for (var part : getParts()) if (part instanceof MegaEnvironment env) return env;
+        return null;
     }
 
     /**
@@ -100,6 +121,8 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     @org.jetbrains.annotations.Nullable
     public com.typeomega.core.mega.system.StarSystems.Star star() {
         if (!(getLevel() instanceof ServerLevel level)) return null;
+        var env = environment();
+        if (env != null) return MegaEnvironment.star(level, env);
         var dim = level.dimension();
         if (anyDimensionForTests && !com.typeomega.core.mega.system.StarSystems.isSystem(dim))
             dim = com.typeomega.core.mega.system.StarSystems.NEXUS;
@@ -166,6 +189,7 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     @Override
     protected final void secondTick(ServerLevel level) {
         if (recount || ++sinceCount >= RECOUNT_SECONDS) countPhases(level);
+        simulated = environment() != null;
         if (!inPlace() || phases < 1 || shape() == null) {
             release();
             running = false;
@@ -189,11 +213,13 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
 
     /** Takes {@code eu} from the owner's Nexus network; false (and nothing taken) if it cannot. */
     public boolean pay(ServerLevel level, double eu) {
+        if (environment() != null) return true;
         return consume(level, eu);
     }
 
     /** Gives {@code eu} to the owner's Nexus network. */
     public void payOut(ServerLevel level, double eu) {
+        if (environment() != null) return;
         deliver(level, eu);
     }
 

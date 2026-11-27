@@ -81,7 +81,7 @@ public class StellarHoopMachine extends MegaMachine {
 
     @Override
     public boolean inPlace() {
-        return anyDimensionForTests || getLevel() != null &&
+        return anyDimension() || getLevel() != null &&
                 com.typeomega.core.mega.system.StarSystems.isSystem(getLevel().dimension());
     }
 

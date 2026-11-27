@@ -84,7 +84,7 @@ public class StarLifterMachine extends MegaMachine {
     /** Works around the star of any star system. */
     @Override
     public boolean inPlace() {
-        return anyDimensionForTests || getLevel() != null &&
+        return anyDimension() || getLevel() != null &&
                 com.typeomega.core.mega.system.StarSystems.isSystem(getLevel().dimension());
     }
 

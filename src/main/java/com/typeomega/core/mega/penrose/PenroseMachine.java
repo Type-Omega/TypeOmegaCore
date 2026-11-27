@@ -69,7 +69,7 @@ public class PenroseMachine extends MegaMachine {
     @Override
     public boolean inPlace() {
         if (getLevel() == null) return false;
-        if (!anyDimensionForTests && !StarSystems.isSystem(getLevel().dimension())) return false;
+        if (!anyDimension() && !StarSystems.isSystem(getLevel().dimension())) return false;
         if (getLevel().isClientSide) return view[0] > 0;
         var star = star();
         return star != null && star.kind == Kind.BLACK_HOLE;
@@ -141,7 +141,8 @@ public class PenroseMachine extends MegaMachine {
         double penrose = PenrosePhysics.penroseEut(penrosePct, a, star.mass, phases);
         if (penrose > 0) {
             payOut(level, penrose * 20.0);
-            star.spin = Math.max(0, Math.min(PenrosePhysics.MAX_SPIN, a - PenrosePhysics.spinDrain(penrose, a, star.mass)));
+            star.spin = Math.max(0,
+                    Math.min(PenrosePhysics.MAX_SPIN, a - PenrosePhysics.spinDrain(penrose, a, star.mass)));
             StarSystems.get(level.getServer()).changed();
         }
         ACTIVE_BY_DIM.put(dimKey(level), new ActiveState(level.getGameTime(), penrose, penrosePct));

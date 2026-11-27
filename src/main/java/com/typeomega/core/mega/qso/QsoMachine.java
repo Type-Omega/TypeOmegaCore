@@ -76,7 +76,7 @@ public class QsoMachine extends MegaMachine {
     public boolean inPlace() {
         if (getLevel() != null && getLevel().isClientSide) return view[7] > 0;
         var star = star();
-        return star != null && star.kind == Kind.BLACK_HOLE && (anyDimensionForTests ||
+        return star != null && star.kind == Kind.BLACK_HOLE && (anyDimension() ||
                 StarSystems.isSystem(getLevel().dimension()));
     }
 

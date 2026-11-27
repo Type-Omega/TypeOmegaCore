@@ -103,5 +103,70 @@
   "Draw the 3D model over formed megastructures (pilot: Yggdrasil Orchid). Disable to fall back to the block renderer.",
   "Desenha o modelo 3D por cima das megaestruturas formadas (piloto: Orquídea Yggdrasil). Desligue para voltar ao render de blocos.",
   "在已成型的巨构上方绘制 3D 模型（试点：世界树兰花）。关闭则回退到方块渲染器。"
+ ],
+ "block.typeomega.creative_environment_hatch": [
+  "Creative Environment Hatch",
+  "Hatch de Ambiente Criativo",
+  "创造环境仓"
+ ],
+ "typeomega.environment.tooltip": [
+  "Dev only: lets a megastructure form and run anywhere around a simulated star, with free power",
+  "Só dev: deixa uma mega formar e rodar em qualquer lugar, em volta de uma estrela simulada, com energia grátis",
+  "仅开发：让巨构在任意位置围绕模拟恒星成型并运行，能量免费"
+ ],
+ "typeomega.environment.star": [
+  "Star: %s",
+  "Estrela: %s",
+  "恒星：%s"
+ ],
+ "typeomega.environment.mass": [
+  "Mass: %s M☉",
+  "Massa: %s M☉",
+  "质量：%s M☉"
+ ],
+ "typeomega.environment.channel": [
+  "Channel: %s (same channel shares the star)",
+  "Canal: %s (mesmo canal divide a estrela)",
+  "频道：%s（同频道共享恒星）"
+ ],
+ "typeomega.environment.power": [
+  "Free power, no Nexus network needed",
+  "Energia grátis, sem rede Nexus",
+  "免费能量，无需 Nexus 网络"
+ ],
+ "typeomega.environment.kind.yellow_dwarf": [
+  "Yellow dwarf",
+  "Anã amarela",
+  "黄矮星"
+ ],
+ "typeomega.environment.kind.red_dwarf": [
+  "Red dwarf",
+  "Anã vermelha",
+  "红矮星"
+ ],
+ "typeomega.environment.kind.white_star": [
+  "White star",
+  "Estrela branca",
+  "白星"
+ ],
+ "typeomega.environment.kind.blue_giant": [
+  "Blue giant",
+  "Gigante azul",
+  "蓝巨星"
+ ],
+ "typeomega.environment.kind.white_dwarf": [
+  "White dwarf",
+  "Anã branca",
+  "白矮星"
+ ],
+ "typeomega.environment.kind.neutron_star": [
+  "Neutron star",
+  "Estrela de nêutrons",
+  "中子星"
+ ],
+ "typeomega.environment.kind.black_hole": [
+  "Black hole",
+  "Buraco negro",
+  "黑洞"
  ]
 }

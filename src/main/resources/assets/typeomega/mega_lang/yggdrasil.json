@@ -24,10 +24,20 @@
   "Subir",
   "上浮"
  ],
+ "typeomega.yggdrasil.ui.higher.tip": [
+  "Raise the gardens: more light, less CO₂",
+  "Sobe os jardins: mais luz, menos CO₂",
+  "升高花园：光照更多，CO₂ 更少"
+ ],
  "typeomega.yggdrasil.ui.deeper": [
   "Deeper",
   "Descer",
   "下沉"
+ ],
+ "typeomega.yggdrasil.ui.deeper.tip": [
+  "Lower the gardens: more CO₂, less light",
+  "Desce os jardins: mais CO₂, menos luz",
+  "降低花园：CO₂ 更多，光照更少"
  ],
  "typeomega.yggdrasil.ui.growth": [
   "Growth over depth",

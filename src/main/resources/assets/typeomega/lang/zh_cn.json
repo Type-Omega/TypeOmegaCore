@@ -1452,5 +1452,20 @@
   "typeomega.planetary_seeder_nexus.ui.manual.5": "=播种通量（10%–100%）与恒星光度共同将温室速度提升至 0.5x 到 3.0x。",
   "typeomega.tooltip.type.wormhole_gateway": "虫洞网关",
   "typeomega.basement_gateway.ui.idle.no_star": "等待中：需要恒星系",
-  "typeomega.basement_gateway.ui.idle.no_disintegrator": "等待中：需要本星系中有正在工作的拆解器"
+  "typeomega.basement_gateway.ui.idle.no_disintegrator": "等待中：需要本星系中有正在工作的拆解器",
+  "typeomega.yggdrasil.ui.higher.tip": "升高花园：光照更多，CO₂ 更少",
+  "typeomega.yggdrasil.ui.deeper.tip": "降低花园：CO₂ 更多，光照更少",
+  "block.typeomega.creative_environment_hatch": "创造环境仓",
+  "typeomega.environment.tooltip": "仅开发：让巨构在任意位置围绕模拟恒星成型并运行，能量免费",
+  "typeomega.environment.star": "恒星：%s",
+  "typeomega.environment.mass": "质量：%s M☉",
+  "typeomega.environment.channel": "频道：%s（同频道共享恒星）",
+  "typeomega.environment.power": "免费能量，无需 Nexus 网络",
+  "typeomega.environment.kind.yellow_dwarf": "黄矮星",
+  "typeomega.environment.kind.red_dwarf": "红矮星",
+  "typeomega.environment.kind.white_star": "白星",
+  "typeomega.environment.kind.blue_giant": "蓝巨星",
+  "typeomega.environment.kind.white_dwarf": "白矮星",
+  "typeomega.environment.kind.neutron_star": "中子星",
+  "typeomega.environment.kind.black_hole": "黑洞"
 }

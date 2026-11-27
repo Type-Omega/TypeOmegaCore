@@ -91,7 +91,7 @@ public class FusionSuppressorMachine extends MegaMachine {
 
     @Override
     public boolean inPlace() {
-        return anyDimensionForTests || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
+        return anyDimension() || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
     }
 
     public int suppressionPct() {

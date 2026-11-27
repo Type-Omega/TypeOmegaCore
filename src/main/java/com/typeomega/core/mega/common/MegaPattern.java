@@ -37,7 +37,8 @@ public final class MegaPattern {
             char letter = part.letter();
             // Every predicate is registered with what it accepts, so GTNA's StructureWatch tests single positions.
             if (letter == MegaShape.Part.HATCH)
-                pattern.where(letter, OriginalLayout.register(hatches.apply(blocks(block)),
+                pattern.where(letter, OriginalLayout.register(hatches.apply(blocks(block))
+                        .or(abilities(MegaEnvironment.ABILITY).setMaxGlobalLimited(1).setPreviewCount(0)),
                         new OriginalLayout.Matcher(letter, OriginalLayout.Kind.HATCH, block, null)));
             // Phase 1 is required, except its moving pieces: they are air while the controller holds them.
             else if (part.phase() == 1 && !part.moving())

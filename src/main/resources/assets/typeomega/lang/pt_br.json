@@ -1452,5 +1452,20 @@
   "typeomega.planetary_seeder_nexus.ui.manual.5": "=Fluxo de semeadura (10%–100%) e luminosidade estelar escalam a velocidade da Estufa de 0,5x até 3,0x.",
   "typeomega.tooltip.type.wormhole_gateway": "Portal de Buraco de Minhoca",
   "typeomega.basement_gateway.ui.idle.no_star": "Esperando: exige um sistema estelar",
-  "typeomega.basement_gateway.ui.idle.no_disintegrator": "Esperando: exige um Desintegrador ativo neste sistema"
+  "typeomega.basement_gateway.ui.idle.no_disintegrator": "Esperando: exige um Desintegrador ativo neste sistema",
+  "typeomega.yggdrasil.ui.higher.tip": "Sobe os jardins: mais luz, menos CO₂",
+  "typeomega.yggdrasil.ui.deeper.tip": "Desce os jardins: mais CO₂, menos luz",
+  "block.typeomega.creative_environment_hatch": "Hatch de Ambiente Criativo",
+  "typeomega.environment.tooltip": "Só dev: deixa uma mega formar e rodar em qualquer lugar, em volta de uma estrela simulada, com energia grátis",
+  "typeomega.environment.star": "Estrela: %s",
+  "typeomega.environment.mass": "Massa: %s M☉",
+  "typeomega.environment.channel": "Canal: %s (mesmo canal divide a estrela)",
+  "typeomega.environment.power": "Energia grátis, sem rede Nexus",
+  "typeomega.environment.kind.yellow_dwarf": "Anã amarela",
+  "typeomega.environment.kind.red_dwarf": "Anã vermelha",
+  "typeomega.environment.kind.white_star": "Estrela branca",
+  "typeomega.environment.kind.blue_giant": "Gigante azul",
+  "typeomega.environment.kind.white_dwarf": "Anã branca",
+  "typeomega.environment.kind.neutron_star": "Estrela de nêutrons",
+  "typeomega.environment.kind.black_hole": "Buraco negro"
 }

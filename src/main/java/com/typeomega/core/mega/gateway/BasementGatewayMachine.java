@@ -80,7 +80,7 @@ public class BasementGatewayMachine extends MegaMachine {
     @Override
     public boolean inPlace() {
         if (getLevel() == null) return false;
-        if (!anyDimensionForTests && !StarSystems.isSystem(getLevel().dimension())) return false;
+        if (!anyDimension() && !StarSystems.isSystem(getLevel().dimension())) return false;
         if (getLevel().isClientSide) return view[0] > 0;
         var star = star();
         return star != null && star.kind != Kind.NONE;

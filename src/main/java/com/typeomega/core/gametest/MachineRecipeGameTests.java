@@ -43,6 +43,8 @@ public final class MachineRecipeGameTests {
         }
         Set<String> missing = new TreeSet<>();
         for (var definition : GTRegistries.MACHINES.values()) {
+            // The Creative Environment Hatch is a dev-only tool (D-451): it never gets a recipe.
+            if (definition == com.typeomega.core.mega.common.CreativeEnvironmentHatch.DEFINITION) continue;
             if (TypeOmegaMod.MOD_ID.equals(definition.getId().getNamespace()) && !made.contains(definition.getItem()))
                 missing.add(definition.getId().toString());
         }

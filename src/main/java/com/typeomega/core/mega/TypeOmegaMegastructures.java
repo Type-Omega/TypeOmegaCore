@@ -27,14 +27,16 @@ public final class TypeOmegaMegastructures {
     /** Every megastructure, for the client renderer check. */
     public static final String[] ALL = { MATRIOSHKA, STELLAR_ENGINE, STAR_LIFTER, STELLAR_HOOP, SYSTEM_CREATOR,
             FUSION_SUPPRESSOR, KUGELBLITZ, HRAEMC, PENROSE_SPHERE,
-            NIDAVELLIR, NEUTRONIUM_GIGAFORGE, EQUATORIAL_SHIPYARD, ASSEMBLY_YARD, PLANETARY_SEEDER_NEXUS, YGGDRASIL, STELLAR_HARVESTER,
+            NIDAVELLIR, NEUTRONIUM_GIGAFORGE, EQUATORIAL_SHIPYARD, ASSEMBLY_YARD, PLANETARY_SEEDER_NEXUS, YGGDRASIL,
+            STELLAR_HARVESTER,
             SUPRASHELL, DISINTEGRATOR, BASEMENT_GATEWAY, BIRCH_WORLD, QSO };
 
     @Nullable
     public static MultiblockMachineDefinition MATRIOSHKA_BRAIN, STELLAR_ENGINE_DEF, STAR_LIFTER_DEF,
             STELLAR_HOOP_DEF, SYSTEM_CREATOR_DEF, FUSION_SUPPRESSOR_DEF,
             KUGELBLITZ_DEF, HRAEMC_DEF, PENROSE_SPHERE_DEF, NIDAVELLIR_DEF, NEUTRONIUM_GIGAFORGE_DEF,
-            EQUATORIAL_SHIPYARD_DEF, ASSEMBLY_YARD_DEF, PLANETARY_SEEDER_NEXUS_DEF, YGGDRASIL_DEF, STELLAR_HARVESTER_DEF, SUPRASHELL_DEF,
+            EQUATORIAL_SHIPYARD_DEF, ASSEMBLY_YARD_DEF, PLANETARY_SEEDER_NEXUS_DEF, YGGDRASIL_DEF,
+            STELLAR_HARVESTER_DEF, SUPRASHELL_DEF,
             DISINTEGRATOR_DEF, BASEMENT_GATEWAY_DEF, BIRCH_WORLD_DEF, QSO_DEF;
 
     private TypeOmegaMegastructures() {}
@@ -54,6 +56,7 @@ public final class TypeOmegaMegastructures {
     }
 
     public static void init() {
+        if (available()) com.typeomega.core.mega.common.CreativeEnvironmentHatch.register();
         if (available(MATRIOSHKA))
             MATRIOSHKA_BRAIN = com.typeomega.core.mega.matrioshka.MatrioshkaDefinition.register();
         if (available(STELLAR_ENGINE))

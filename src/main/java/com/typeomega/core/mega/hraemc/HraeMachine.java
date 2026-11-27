@@ -66,7 +66,7 @@ public class HraeMachine extends MegaMachine {
     /** Only around a black hole: a system whose star collapsed or was made as one. */
     @Override
     public boolean inPlace() {
-        if (anyDimensionForTests) return true;
+        if (anyDimension()) return true;
         if (getLevel() == null || !StarSystems.isSystem(getLevel().dimension())) return false;
         // The client cannot read the star: it trusts the synced mass, set only around a hole.
         if (getLevel().isClientSide) return view[0] > 0;

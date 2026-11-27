@@ -79,11 +79,12 @@ public class SeederMachine extends MegaMachine {
     }
 
     // EN: Planetary Seeder Nexus operates in any star system (kilostructure companion to Yggdrasil Orchid, D-446 A6).
-    // PT: O Planetary Seeder Nexus opera em qualquer sistema estelar (kiloestrutura companheira da Yggdrasil, D-446 A6).
+    // PT: O Planetary Seeder Nexus opera em qualquer sistema estelar (kiloestrutura companheira da Yggdrasil, D-446
+    // A6).
     // ZH: 行星播种枢纽可在任意恒星系中运行（世界树兰花的前置伴生千吨级巨构，D-446 A6）。
     @Override
     public boolean inPlace() {
-        return anyDimensionForTests || (getLevel() != null && StarSystems.isSystem(getLevel().dimension()));
+        return anyDimension() || (getLevel() != null && StarSystems.isSystem(getLevel().dimension()));
     }
 
     public int fluxPct() {
