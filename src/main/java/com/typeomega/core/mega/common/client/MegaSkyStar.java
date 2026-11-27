@@ -23,7 +23,10 @@ import static com.typeomega.core.mega.common.client.MegaFxRenderer.set;
 public final class MegaSkyStar {
 
     /** Where the star hangs: high in the south-east, fixed (the systems have no day cycle). */
-    private static final Vector3f DIR = new Vector3f(0.45f, 0.78f, -0.43f).normalize();
+    // EN: In Minecraft, +X is East and +Z is South (-Z was North-East, so looking south-east missed the star).
+    // PT: No Minecraft, +X é Leste e +Z é Sul (-Z ficava a Nordeste, então olhar para sudeste não mostrava a estrela).
+    // ZH: 在 Minecraft 中 +X 为东、+Z 为南（此前 -Z 位于东北方，向东南看会找不到恒星）。
+    private static final Vector3f DIR = new Vector3f(0.45f, 0.78f, 0.43f).normalize();
     private static final float DISTANCE = 120;
 
     private MegaSkyStar() {}
