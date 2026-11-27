@@ -63,6 +63,7 @@ solar_system.typeomega.stellar_system_5
 solar_system.typeomega.stellar_system_6
 typeomega.assembly_yard.state
 typeomega.assembly_yard.ui.crafted
+typeomega.assembly_yard.ui.crafted_lbl
 typeomega.assembly_yard.ui.crafts
 typeomega.assembly_yard.ui.idle.inputs
 typeomega.assembly_yard.ui.idle.no_recipe
@@ -87,9 +88,12 @@ typeomega.assembly_yard.ui.manual.9
 typeomega.assembly_yard.ui.manual.tip
 typeomega.assembly_yard.ui.manual_title
 typeomega.assembly_yard.ui.parallel
+typeomega.assembly_yard.ui.phases
+typeomega.assembly_yard.ui.radar_pane
 typeomega.assembly_yard.ui.rush
 typeomega.assembly_yard.ui.rush_off
 typeomega.assembly_yard.ui.rush_on
+typeomega.assembly_yard.ui.slipway_pane
 typeomega.assembly_yard.ui.slipways
 typeomega.assembly_yard.ui.speed
 typeomega.assembly_yard.ui.starlight
