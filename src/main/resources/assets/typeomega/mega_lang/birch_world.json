@@ -89,6 +89,21 @@
   "%s / %s distritos",
   "%s / %s 分区"
  ],
+ "typeomega.birch_world.ui.loop_pane": [
+  "Time Loop & Repay",
+  "Laço Temporal e Pagamento",
+  "时间回路与偿还"
+ ],
+ "typeomega.birch_world.ui.habitat_pane": [
+  "Habitat Shells",
+  "Camadas do Habitat",
+  "栖息地壳层"
+ ],
+ "typeomega.birch_world.ui.districts_lbl": [
+  "Districts",
+  "Distritos",
+  "分区"
+ ],
  "typeomega.birch_world.ui.frozen": [
   "Paradox: the loops reopen in %s s",
   "Paradoxo: os laços reabrem em %s s",

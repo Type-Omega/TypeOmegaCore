@@ -1,54 +1,97 @@
 package com.typeomega.core.mega.birch;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Birch World screen, a lemniscate and habitat layers: on the left the causal debt against the credit the shells hold;
- * on the right the time loop's clock running backwards round the repayment dial; below, the concentric habitat layers,
- * population, district modules and hosted work.
+ * Birch World screen (D-450 {@link ToolWindow}): causal debt gauge, backwards time-loop clock with explicit +/-
+ * repayment controls, concentric habitat layers, population/districts KPIs, telemetry tab and integrated manual.
  */
 public final class BirchWorldScreen {
 
     static final String P = "typeomega.birch_world";
-    static final Look L = new Look("birch_world", 0xFF7FA8FF, 0xFFE0EAFF, 0xFF0A0E1C, 0xFF2A3A66, 0xFF98A8C8,
-            MegaUI.Shape.CAPSULE);
+    static final ToolTheme THEME = MegaToolScreen.theme("birch_world", 0xFF7FA8FF, 0xFFE0EAFF, 0xFF0A0E1C, 0xFF2A3A66);
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
 
     private BirchWorldScreen() {}
 
     public static ModularUI create(BirchWorldMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 320, 202, 122, 17);
-        root.addWidget(MegaUI.paint(42, 38, 96, 96, (g, x, y) -> debtGauge(g, m, x + 48, y + 48)));
-        root.addWidget(MegaUI.paint(182, 38, 96, 96, (g, x, y) -> loopClock(g, m, x + 48, y + 48)));
-        root.addWidget(MegaUI.knob(L, 230, 86, 13, m::repay, BirchPhysics.REPAY_MAX + 1,
-                () -> new String[] { "0", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "16" },
-                c -> MegaScreen.act(m, c.button == 1 ? "less" : "more", c), P + ".ui.repay.tip"));
-        root.addWidget(MegaUI.paint(40, 138, 240, 12, (g, x, y) -> habitatBar(g, m, x, y)));
-        root.addWidget(MegaUI.paint(40, 154, 100, 12, (g, x, y) -> MegaUI.ticker(g, L, x + 3, y + 2, 94, ticker(m),
-                0xFFD0DCFF)));
-        root.addWidget(MegaUI.paint(180, 154, 100, 12, (g, x, y) -> centre(g, MegaScreen.tr(P, "hosted",
-                (int) v(m, 0), (int) v(m, 1)), x + 50, y + 2, L.dim())));
-        root.addWidget(MegaUI.button(L, 64, 174, 52, 12, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 204, 174, 52, 12, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
-        }));
-        root.addWidget(MegaUI.manual(L, 40, 32, 240, 136, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        var window = MegaToolScreen.window(THEME, m,
+                () -> MegaScreen.tr(P, "era." + (int) v(m, 10)) + " · " +
+                        MegaScreen.tr(P, "layers", (int) v(m, 11)),
+                () -> v(m, 9) > 0 ? MegaScreen.tr(P, "idle.paradox") : MegaToolScreen.statusBadge(m, v(m, 8) > 0),
+                () -> !m.isFormed() || v(m, 9) > 0 || m.isWorkingEnabled() && m.recipe().isEmpty());
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow window, BirchWorldMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 166, 152, Component.translatable(P + ".ui.debt"),
+                () -> MegaScreen.tr(P, "paradoxes", m.paradoxes()),
+                () -> m.paradoxes() > 0 ? 0xFFFF9A9A : THEME.textDim());
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 158, 126,
+                (g, x, y) -> debtGauge(g, m, x + 79, y + 60)));
+        page.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 171, 0, 203, 152, Component.translatable(P + ".ui.loop_pane"),
+                () -> sci(BirchPhysics.repayment(m.repay())) + " EU/s", () -> THEME.accentBright());
+        right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP, 191, 96,
+                (g, x, y) -> loopClock(g, m, x + 95, y + 48)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 122, 42, 18, Component.literal("-"),
+                c -> MegaScreen.act(m, "less", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 52, 122, 99, 18, Component.translatable(P + ".ui.repay"),
+                () -> m.repay() + " / " + BirchPhysics.REPAY_MAX, () -> THEME.accentBright()));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 155, 122, 42, 18, Component.literal("+"),
+                c -> MegaScreen.act(m, "more", c)));
+        page.addWidget(right);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.habitat_pane"),
+                () -> MegaScreen.tr(P, "layers", (int) v(m, 11)), () -> THEME.accent()));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.translatable(P + ".ui.districts_lbl"),
+                () -> MegaScreen.tr(P, "hosted", (int) v(m, 0), (int) v(m, 1)), () -> THEME.text()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> ticker(m),
+                () -> v(m, 9) > 0 || m.recipe().isEmpty() ? 0xFFFCA5A5 : THEME.accentBright(),
+                () -> MegaScreen.tr(P, "population", sci(v(m, 12)))));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, BirchWorldMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.habitat_pane"),
+                () -> MegaScreen.tr(P, "era." + (int) v(m, 10)), () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.paint(8, 24, pw - 16, 20, (g, x, y) -> habitatBar(g, m, x, y, pw - 16)));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 48, pw - 16, 22, Component.translatable(P + ".ui.debt"),
+                () -> sci(v(m, 3)) + " / " + sci(v(m, 4)), () -> THEME.accentBright()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 74, pw - 16, 22, Component.translatable(P + ".ui.districts_lbl"),
+                () -> MegaScreen.tr(P, "hosted", (int) v(m, 0), (int) v(m, 1)), () -> THEME.text()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 100, pw - 16, 22, Component.translatable(P + ".ui.repay"),
+                () -> sci(BirchPhysics.repayment(m.repay())) + " EU/s", () -> 0xFF4ADE80));
+        page.addWidget(pane);
+        return page;
     }
 
     private static double v(BirchWorldMachine m, int i) {
@@ -60,7 +103,7 @@ public final class BirchWorldScreen {
         if (v(m, 9) > 0) return MegaScreen.tr(P, "frozen", (int) v(m, 9));
         if (m.recipe().isEmpty())
             return MegaScreen.tr(P, "idle." + (m.blocked().isEmpty() ? "no_recipe" : m.blocked()));
-        return m.recipe().substring(m.recipe().indexOf(':') + 1) + "  ·  " +
+        return m.recipe().substring(m.recipe().indexOf(':') + 1) + " · " +
                 MegaScreen.tr(P, "crafts", String.format("%.0f", v(m, 6)), sci(v(m, 7)));
     }
 
@@ -73,15 +116,14 @@ public final class BirchWorldScreen {
             double a = -Math.PI * 1.25 + 1.5 * Math.PI * k / steps;
             boolean lit = (double) k / steps < share;
             double f = (double) k / steps;
-            int colour = !lit ? 0xFF1A2236 : f > 0.85 ? 0xFFFF4A4A : f > 0.6 ? 0xFFFFB050 : L.accent();
-            int x = cx + (int) Math.round(Math.cos(a) * 42), y = cy + (int) Math.round(Math.sin(a) * 42);
+            int colour = !lit ? 0xFF1A2236 : f > 0.85 ? 0xFFFF4A4A : f > 0.6 ? 0xFFFFB050 : THEME.accent();
+            int x = cx + (int) Math.round(Math.cos(a) * 44), y = cy + (int) Math.round(Math.sin(a) * 44);
             g.fill(x - 1, y - 1, x + 2, y + 2, colour);
         }
-        centre(g, MegaScreen.tr(P, "debt"), cx, cy - 22, L.dim());
-        centre(g, sci(v(m, 3)), cx, cy - 11, share > 0.85 ? 0xFFFF6A6A : L.glow());
-        centre(g, MegaScreen.tr(P, "credit", sci(v(m, 4))), cx, cy + 4, L.dim());
-        centre(g, MegaScreen.tr(P, "paradoxes", m.paradoxes()), cx, cy + 16, m.paradoxes() > 0 ? 0xFFFF9A9A : L.dim());
-        centre(g, MegaScreen.tr(P, "era." + (int) v(m, 10)), cx, cy + 28, L.accent());
+        centre(g, MegaScreen.tr(P, "debt"), cx, cy - 22, THEME.textDim());
+        centre(g, sci(v(m, 3)), cx, cy - 11, share > 0.85 ? 0xFFFF6A6A : THEME.text());
+        centre(g, MegaScreen.tr(P, "credit", sci(v(m, 4))), cx, cy + 4, THEME.textDim());
+        centre(g, MegaScreen.tr(P, "era." + (int) v(m, 10)), cx, cy + 20, THEME.accent());
     }
 
     /** The loop's clock: twelve marks, the hand running backwards while work goes round the loop. */
@@ -89,29 +131,27 @@ public final class BirchWorldScreen {
     private static void loopClock(GuiGraphics g, BirchWorldMachine m, int cx, int cy) {
         for (int k = 0; k < 12; k++) {
             double a = 2 * Math.PI * k / 12;
-            int x = cx + (int) Math.round(Math.cos(a) * 40), y = cy + (int) Math.round(Math.sin(a) * 40);
-            g.fill(x - 1, y - 1, x + 2, y + 2, L.dim());
+            int x = cx + (int) Math.round(Math.cos(a) * 38), y = cy + (int) Math.round(Math.sin(a) * 38);
+            g.fill(x - 1, y - 1, x + 2, y + 2, THEME.textDim());
         }
         double t = MegaArt.time() * (v(m, 8) > 0 ? -1.6 : -0.1);
-        int hx = cx + (int) Math.round(Math.cos(t - Math.PI / 2) * 34), hy = cy + (int) Math.round(Math.sin(t -
-                Math.PI / 2) * 34);
-        line(g, cx, cy, hx, hy, L.glow());
-        glow(g, hx, hy, 4, L.accent(), 0.7);
-        centre(g, MegaScreen.tr(P, "repay"), cx, cy - 30, L.dim());
-        centre(g, MegaScreen.tr(P, "per_second", sci(BirchPhysics.repayment(m.repay()))), cx, cy + 20, L.glow());
+        int hx = cx + (int) Math.round(Math.cos(t - Math.PI / 2) * 32),
+                hy = cy + (int) Math.round(Math.sin(t - Math.PI / 2) * 32);
+        line(g, cx, cy, hx, hy, THEME.text());
+        glow(g, hx, hy, 4, THEME.accent(), 0.7);
     }
 
     /** Concentric habitat shell layers and total population housed across them. */
     @OnlyIn(Dist.CLIENT)
-    private static void habitatBar(GuiGraphics g, BirchWorldMachine m, int x, int y) {
+    private static void habitatBar(GuiGraphics g, BirchWorldMachine m, int x, int y, int w) {
         int layers = (int) v(m, 11);
         int builtPhases = Math.max(0, Math.min(5, layers / BirchPhysics.LAYERS_PER_PHASE));
-        text(g, MegaScreen.tr(P, "layers", layers), x + 3, y + 2, L.accent(), false);
-        int barX = x + 76, barW = 88;
+        text(g, MegaScreen.tr(P, "layers", layers), x, y + 2, THEME.accent(), true);
+        int barX = x + 80;
         for (int p = 0; p < 5; p++) {
-            int sx = barX + p * 18;
-            g.fill(sx, y + 4, sx + 15, y + 8, p < builtPhases ? L.accent() : 0xFF1A2236);
+            int sx = barX + p * 22;
+            g.fill(sx, y + 4, sx + 19, y + 9, p < builtPhases ? THEME.accent() : 0xFF1A2236);
         }
-        right(g, MegaScreen.tr(P, "population", sci(v(m, 12))), x + 237, y + 2, L.glow());
+        right(g, MegaScreen.tr(P, "population", sci(v(m, 12))), x + w, y + 2, THEME.text());
     }
 }
