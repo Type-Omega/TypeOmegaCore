@@ -1504,5 +1504,8 @@
   "typeomega.yggdrasil.ui.co2": "CO₂ 浓度",
   "typeomega.yggdrasil.ui.efficiency": "净生长率",
   "typeomega.yggdrasil.ui.go_best": "跳至最佳深度",
-  "typeomega.environment.channel_hint": "同频道 = 同一恒星"
+  "typeomega.environment.channel_hint": "同频道 = 同一恒星",
+  "typeomega:certus_quartz_vein_ow": "赛特斯石英矿脉",
+  "typeomega:sphalerite_stibnite_vein_ow": "闪锌矿与辉锑矿矿脉",
+  "typeomega.nether_gate.closed": "在你登陆火星之前，下界保持封闭。"
 }

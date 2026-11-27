@@ -39,6 +39,10 @@ public final class TypeOmegaMod {
         com.typeomega.core.organ.TypeOmegaOrgans.init();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.balance.ExtraRegeneration::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.SystemWipe::onServerAboutToStart);
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onChangedDimension);
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onClone);
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onTravel);
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onPortalSpawn);
         com.typeomega.core.station.TypeOmegaStation.init();
         com.typeomega.core.kardashev.KardashevMeter.init();
         com.typeomega.core.decor.TypeOmegaPlushies.init();

@@ -969,6 +969,7 @@
   "typeomega.mega.ui.tab.telemetry": "Telemetry",
   "typeomega.mission_control": "Mission Control",
   "typeomega.mutation_chamber": "Mutation Chamber",
+  "typeomega.nether_gate.closed": "The Nether stays sealed until you land on Mars.",
   "typeomega.neutronium_gigaforge.state": "Extracting %s dust/s, total %s",
   "typeomega.neutronium_gigaforge.ui.extracted": "Extracted: %s",
   "typeomega.neutronium_gigaforge.ui.extracting": "%s neutronium dust/s  ·  %s EU/t",
@@ -1504,5 +1505,7 @@
   "typeomega.yggdrasil.ui.manual.tip": "How the gardens grow, with the formulas.",
   "typeomega.yggdrasil.ui.manual_title": "Field manual - Yggdrasil Orchid",
   "typeomega.yggdrasil.ui.speed": "x%s · growth %s",
-  "typeomega:phase_matrix_deposit": "Phase Matrix Deposit"
+  "typeomega:certus_quartz_vein_ow": "Certus Quartz Vein",
+  "typeomega:phase_matrix_deposit": "Phase Matrix Deposit",
+  "typeomega:sphalerite_stibnite_vein_ow": "Sphalerite and Stibnite Vein"
 }

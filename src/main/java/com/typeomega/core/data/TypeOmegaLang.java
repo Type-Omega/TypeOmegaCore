@@ -37,6 +37,10 @@ public final class TypeOmegaLang {
         TypeOmegaMod.REGISTRATE.addRawLang("tagprefix.type_omega_quintuple_plate", "Quintuple %s Plate");
         TypeOmegaMod.REGISTRATE.addRawLang("tagprefix.type_omega_superdense_plate", "Superdense %s Plate");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega:phase_matrix_deposit", "Phase Matrix Deposit");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega:certus_quartz_vein_ow", "Certus Quartz Vein");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega:sphalerite_stibnite_vein_ow", "Sphalerite and Stibnite Vein");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.closed",
+                "The Nether stays sealed until you land on Mars.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.industrial_apiary", "Industrial Apiary");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.seed_analyzer", "Seed Analyzer");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.rocket_assembly", "Rocket Assembly");

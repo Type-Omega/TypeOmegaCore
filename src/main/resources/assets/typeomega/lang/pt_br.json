@@ -1504,5 +1504,8 @@
   "typeomega.yggdrasil.ui.co2": "Concentração CO₂",
   "typeomega.yggdrasil.ui.efficiency": "Crescimento Líquido",
   "typeomega.yggdrasil.ui.go_best": "Ir para Profundidade Ótima",
-  "typeomega.environment.channel_hint": "Mesmo canal = mesma estrela"
+  "typeomega.environment.channel_hint": "Mesmo canal = mesma estrela",
+  "typeomega:certus_quartz_vein_ow": "Veio de Quartzo Certus",
+  "typeomega:sphalerite_stibnite_vein_ow": "Veio de Esfalerita e Estibnita",
+  "typeomega.nether_gate.closed": "O Nether continua selado até você pousar em Marte."
 }

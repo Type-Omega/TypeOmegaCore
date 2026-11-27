@@ -969,6 +969,7 @@
   "typeomega.mega.ui.tab.telemetry": "ʎɹʇǝɯǝןǝ⟘",
   "typeomega.mission_control": "ןoɹʇuoƆ uoıssıW",
   "typeomega.mutation_chamber": "ɹǝqɯɐɥƆ uoıʇɐʇnW",
+  "typeomega.nether_gate.closed": "˙sɹɐW uo puɐן noʎ ןıʇun pǝןɐǝs sʎɐʇs ɹǝɥʇǝN ǝɥ⟘",
   "typeomega.neutronium_gigaforge.state": "%s ןɐʇoʇ 's/ʇsnp %s buıʇɔɐɹʇxƎ",
   "typeomega.neutronium_gigaforge.ui.extracted": "%s :pǝʇɔɐɹʇxƎ",
   "typeomega.neutronium_gigaforge.ui.extracting": "ʇ/∩Ǝ %s  ·  s/ʇsnp ɯnıuoɹʇnǝu %s",
@@ -1504,5 +1505,7 @@
   "typeomega.yggdrasil.ui.manual.tip": "˙sɐןnɯɹoɟ ǝɥʇ ɥʇıʍ 'ʍoɹb suǝpɹɐb ǝɥʇ ʍoH",
   "typeomega.yggdrasil.ui.manual_title": "pıɥɔɹO ןısɐɹpbbʎ - ןɐnuɐɯ pןǝıℲ",
   "typeomega.yggdrasil.ui.speed": "%s ɥʇʍoɹb · %sx",
-  "typeomega:phase_matrix_deposit": "ʇısodǝᗡ xıɹʇɐW ǝsɐɥԀ"
+  "typeomega:certus_quartz_vein_ow": "uıǝΛ zʇɹɐnὉ snʇɹǝƆ",
+  "typeomega:phase_matrix_deposit": "ʇısodǝᗡ xıɹʇɐW ǝsɐɥԀ",
+  "typeomega:sphalerite_stibnite_vein_ow": "uıǝΛ ǝʇıuqıʇS puɐ ǝʇıɹǝןɐɥdS"
 }
