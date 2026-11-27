@@ -94,6 +94,16 @@
   "%s EU/t · %s pós · %s mB de gás a sair",
   "%s EU/t · 待出 %s 粉 · %s mB 气体"
  ],
+ "typeomega.disintegrator.ui.cutaway_pane": [
+  "System Cutaway",
+  "Corte do Sistema",
+  "星系剖面"
+ ],
+ "typeomega.disintegrator.ui.erased_lbl": [
+  "Erased",
+  "Apagados",
+  "已抹除"
+ ],
  "typeomega.disintegrator.ui.manual_title": [
   "Field manual - System Disintegrator",
   "Manual de campo - Desintegrador",

@@ -1,55 +1,110 @@
 package com.typeomega.core.mega.disintegrator;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Disintegrator screen, a shard: the target system cut away, its layers peeled from the outside in as they are taken;
- * the target picker; where to stop; what is still pouring out.
+ * Disintegrator screen (D-450 {@link ToolWindow}): system cutaway with crust/mantle/core/star layers, target picker,
+ * stop-at selector, dismantling KPIs, telemetry tab and integrated manual.
  */
 public final class DisintegratorScreen {
 
     static final String P = "typeomega.disintegrator";
-    static final Look L = new Look("disintegrator", 0xFFE08CFF, 0xFFF6E4FF, 0xFF120A14, 0xFF4E2A5A, 0xFFB898C0,
-            MegaUI.Shape.NOTCH);
+    static final ToolTheme THEME = MegaToolScreen.theme("disintegrator", 0xFFE08CFF, 0xFFF6E4FF, 0xFF120A14,
+            0xFF4E2A5A);
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
     private static final int[] LAYER = { 0xFF8A6A4A, 0xFFD2782E, 0xFFFFD27A, 0xFFFFF4D0 };
 
     private DisintegratorScreen() {}
 
     public static ModularUI create(DisintegratorMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 296, 220, 104, 43);
-        root.addWidget(MegaUI.paint(106, 62, 84, 84, (g, x, y) -> cutaway(g, m, x + 42, y + 42)));
-        root.addWidget(MegaUI.paint(52, 86, 44, 38, (g, x, y) -> targetPanel(g, m, x, y)));
-        root.addWidget(
-                MegaUI.button(L, 52, 128, 20, 12, P + ".ui.prev", () -> false, c -> MegaScreen.act(m, "prev", c)));
-        root.addWidget(
-                MegaUI.button(L, 76, 128, 20, 12, P + ".ui.next", () -> false, c -> MegaScreen.act(m, "next", c)));
-        root.addWidget(MegaUI.paint(200, 86, 44, 38, (g, x, y) -> stopPanel(g, m, x, y)));
-        root.addWidget(MegaUI.button(L, 200, 128, 44, 12, P + ".ui.stop", () -> m.stopAt() == 3,
-                c -> MegaScreen.act(m, "stop", c)));
-        root.addWidget(MegaUI.paint(88, 152, 120, 12, (g, x, y) -> MegaUI.ticker(g, L, x + 3, y + 2, 114, ticker(m),
-                0xFFF0D8FF)));
-        root.addWidget(MegaUI.button(L, 86, 172, 58, 14, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 152, 172, 58, 14, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
-        }));
-        root.addWidget(MegaUI.manual(L, 40, 56, 216, 120, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        var window = MegaToolScreen.window(THEME, m,
+                () -> v(m, 0) < 0 ? MegaScreen.tr(P, "pick") :
+                        MegaScreen.tr(P, "slot", (int) v(m, 0) + 1) + " · " +
+                                String.format("%.1f%%", v(m, 1) * 100),
+                () -> MegaToolScreen.statusBadge(m, v(m, 7) > 0),
+                () -> !m.isFormed() || v(m, 0) < 0);
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow window, DisintegratorMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 152, 152, Component.translatable(P + ".ui.cutaway_pane"),
+                () -> v(m, 0) < 0 ? "—" : String.format("%.1f%%", v(m, 1) * 100), () -> THEME.accent());
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 144, 126,
+                (g, x, y) -> cutaway(g, m, x + 72, y + 60)));
+        page.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 157, 0, 217, 152, Component.translatable(P + ".ui.target"),
+                () -> v(m, 0) < 0 ? "—" : String.format("%.1f M☉", v(m, 3)), () -> THEME.textDim());
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, ToolControls.PANE_TOP + 2, 40, 18,
+                Component.literal("<"), c -> MegaScreen.act(m, "prev", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 50, ToolControls.PANE_TOP + 2, 117, 18,
+                Component.translatable(P + ".ui.target"),
+                () -> v(m, 0) < 0 ? "—" : MegaScreen.tr(P, "slot", (int) v(m, 0) + 1), () -> THEME.accentBright()));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 171, ToolControls.PANE_TOP + 2, 40, 18,
+                Component.literal(">"), c -> MegaScreen.act(m, "next", c)));
+
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 48, 205, 18,
+                Component.translatable(P + ".ui.stop"), c -> MegaScreen.act(m, "stop", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 72, 205, 20, Component.translatable(P + ".ui.until"),
+                () -> MegaScreen.tr(P, "layer." + m.stopAt()) +
+                        (m.stopAt() == 3 ? " (" + MegaScreen.tr(P, "erases") + ")" : ""),
+                () -> LAYER[m.stopAt()]));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 96, 205, 20, Component.literal("Dust owed"),
+                () -> sci(v(m, 8)), () -> THEME.text()));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 120, 205, 20, Component.literal("Gas owed"),
+                () -> sci(v(m, 10)) + " mB", () -> 0xFF80F0FF));
+        page.addWidget(right);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.erased_lbl"),
+                () -> String.valueOf(m.erased()), () -> THEME.text()));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.literal("EU / t"),
+                () -> sci(v(m, 5)), () -> THEME.accent()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> ticker(m),
+                () -> v(m, 0) < 0 ? 0xFFFCA5A5 : THEME.accentBright(),
+                () -> sci(v(m, 5)) + " EU/t"));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, DisintegratorMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.cutaway_pane"),
+                () -> m.phases() + "/5", () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 24, pw - 16, 22, Component.translatable(P + ".ui.target"),
+                () -> v(m, 0) < 0 ? "—" : MegaScreen.tr(P, "slot", (int) v(m, 0) + 1) +
+                        String.format(" (%.1f M☉)", v(m, 3)),
+                () -> THEME.accentBright()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 50, pw - 16, 22, Component.translatable(P + ".ui.until"),
+                () -> MegaScreen.tr(P, "layer." + m.stopAt()), () -> LAYER[m.stopAt()]));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 76, pw - 16, 22, Component.translatable(P + ".ui.erased_lbl"),
+                () -> String.valueOf(m.erased()), () -> THEME.text()));
+        page.addWidget(pane);
+        return page;
     }
 
     private static double v(DisintegratorMachine m, int i) {
@@ -62,51 +117,27 @@ public final class DisintegratorScreen {
         return MegaScreen.tr(P, "pouring", sci(v(m, 5)), sci(v(m, 8)), sci(v(m, 10)));
     }
 
-    /**
-     * The system in section: star, core, mantle and crust as rings; what is taken fades out from the edge in. The
-     * radius left follows the mass left: x/R = (1 - f)^(1/3).
-     */
     @OnlyIn(Dist.CLIENT)
     private static void cutaway(GuiGraphics g, DisintegratorMachine m, int cx, int cy) {
         if (v(m, 0) < 0) {
-            centre(g, MegaScreen.tr(P, "pick"), cx, cy - 4, L.dim());
+            centre(g, MegaScreen.tr(P, "pick"), cx, cy - 4, THEME.textDim());
             return;
         }
         double f = v(m, 1);
         double[] edges = { 1, 1 - DisintegratorPhysics.CRUST, 1 - DisintegratorPhysics.MANTLE,
                 1 - DisintegratorPhysics.CORE };
-        int rMax = 38;
+        int rMax = 44;
         int left = (int) Math.round(rMax * Math.cbrt(Math.max(0, 1 - f)));
         for (int l = 0; l < 4; l++) {
             int r = (int) Math.round(rMax * Math.cbrt(edges[l]));
             int colour = r > left ? 0xFF241828 : LAYER[l];
             disc(g, cx, cy, r, colour);
         }
-        if (left > 0) ellipse(g, cx, cy, left, left, L.glow(), 0);
+        if (left > 0) ellipse(g, cx, cy, left, left, THEME.text(), 0);
         double t = MegaArt.time();
         for (int k = 0; k < 24 && v(m, 7) > 0; k++) {
             double a = k * 0.2618 + t * 1.3, rr = left + 2 + (t * 9 + k * 3) % 10;
-            px(g, cx + (int) Math.round(Math.cos(a) * rr), cy + (int) Math.round(Math.sin(a) * rr), L.accent());
+            px(g, cx + (int) Math.round(Math.cos(a) * rr), cy + (int) Math.round(Math.sin(a) * rr), THEME.accent());
         }
-        centre(g, String.format("%.1f%%", f * 100), cx, cy + 40, L.glow());
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void targetPanel(GuiGraphics g, DisintegratorMachine m, int x, int y) {
-        text(g, MegaScreen.tr(P, "target"), x + 2, y + 2, L.dim(), false);
-        if (v(m, 0) < 0) {
-            text(g, "—", x + 2, y + 14, L.dim(), false);
-            return;
-        }
-        text(g, MegaScreen.tr(P, "slot", (int) v(m, 0) + 1), x + 2, y + 14, L.glow(), false);
-        text(g, String.format("%.1f M☉", v(m, 3)), x + 2, y + 25, L.dim(), false);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void stopPanel(GuiGraphics g, DisintegratorMachine m, int x, int y) {
-        text(g, MegaScreen.tr(P, "until"), x + 2, y + 2, L.dim(), false);
-        int s = m.stopAt();
-        text(g, MegaScreen.tr(P, "layer." + s), x + 2, y + 14, LAYER[s], false);
-        if (s == 3) text(g, MegaScreen.tr(P, "erases"), x + 2, y + 25, RED, false);
     }
 }

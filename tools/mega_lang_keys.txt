@@ -166,7 +166,9 @@ typeomega.birch_world.ui.repay.tip
 typeomega.config.mega_model_overlay
 typeomega.config.mega_model_overlay.tooltip
 typeomega.disintegrator.state
+typeomega.disintegrator.ui.cutaway_pane
 typeomega.disintegrator.ui.erased
+typeomega.disintegrator.ui.erased_lbl
 typeomega.disintegrator.ui.erases
 typeomega.disintegrator.ui.layer.0
 typeomega.disintegrator.ui.layer.1
