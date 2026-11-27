@@ -79,6 +79,11 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         return running && isFormed();
     }
 
+    /** Why it is not running, as the key suffix its screen uses ({@code <id>.ui.idle.<reason>}); empty if none. */
+    public String blocked() {
+        return "";
+    }
+
     /** Moving pieces are in the controller and drawn by the renderer. */
     public boolean isCaptured() {
         return captured && isFormed();

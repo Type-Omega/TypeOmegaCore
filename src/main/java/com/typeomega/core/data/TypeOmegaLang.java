@@ -41,6 +41,13 @@ public final class TypeOmegaLang {
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega:sphalerite_stibnite_vein_ow", "Sphalerite and Stibnite Vein");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.closed",
                 "The Nether stays sealed until you land on Mars.");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.working", "Working");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.paused", "Paused");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.not_in_place", "Outside its star system");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.idle", "Idle");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.idle_reason", "Idle: %s");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.phases", "Phases: %s");
+        TypeOmegaMod.REGISTRATE.addRawLang("config.jade.plugin_typeomega.mega_status", "Megastructure status");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.no_implants", "The Nether's heat would kill you: install a tier 1 implant set first.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.burning", "Overheating! Leave the Nether.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.warning", "Your implants can take %s more minute(s) of heat.");
