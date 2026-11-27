@@ -49,9 +49,13 @@ final class MegaLens {
                 float shadow = screen(projection, h, h[3], cy), einstein = screen(projection, h, h[4], cy),
                         reach = screen(projection, h, h[5], cy);
                 if (einstein > 2f || reach < 1e-3f) continue;
-                // Depth of the near side of the lens sphere: anything nearer stays unbent.
+                // EN: Depth of the near side of the event horizon (h[3], not reach h[5]): anything nearer than the black
+                // hole stays unbent and occludes it behind walls and blocks.
+                // PT: Profundidade da face próxima do horizonte de eventos (h[3], não o alcance h[5]): qualquer coisa
+                // mais perto que o buraco negro fica sem distorção e o tapa atrás de paredes e blocos.
+                // ZH: 事件视界近侧的深度（使用阴影半径 h[3] 而非影响范围 h[5]）：比黑洞更近的物体不会被弯曲，并能在墙体和方块后正常遮挡它。
                 float dist = (float) Math.sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2]);
-                float k = Math.max(0, dist - h[5]) / Math.max(dist, 1e-3f);
+                float k = Math.max(0, dist - h[3]) / Math.max(dist, 1e-3f);
                 var front = new Vector4f(h[0] * k, h[1] * k, h[2] * k, 1).mul(projection);
                 float frontDepth = front.w <= 0 ? 0 : front.z / front.w * 0.5f + 0.5f;
                 GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
