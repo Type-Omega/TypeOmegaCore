@@ -144,7 +144,7 @@ public final class MegaModelRenderer {
         // ZH: 运动部件可能绕枢轴任意旋转，因此全局视锥剔除使用包围球半径。
         if (frustum != null && !frustum.isVisible(sphereBox(pivot, gpu.maxRadius))) return true;
 
-        int builtPhases = Math.max(1, machine.phases());
+        int capturedPhases = machine.capturedPhases();
         boolean useLod1 = dist > LOD1_DISTANCE;
         double animSeconds = machine.isRunning() ? seconds : 0.0;
 
@@ -164,7 +164,7 @@ public final class MegaModelRenderer {
                 RenderSystem.depthMask(true);
                 RenderSystem.disableBlend();
                 for (var part : gpu.parts) {
-                    if (part.spec.isTranslucent() || part.spec.phase() > builtPhases) continue;
+                    if (part.spec.isTranslucent() || !shouldDrawPart(part.spec, capturedPhases)) continue;
                     if (!isPartVisible(part, pivot, axes, motion, animSeconds, frustum, trackRotations)) continue;
                     var mat = partMatrix(part.spec, basePose, pivot, cam, axes, motion, animSeconds, staticMat,
                             trackMats);
@@ -184,7 +184,7 @@ public final class MegaModelRenderer {
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
                 for (var part : gpu.parts) {
-                    if (!part.spec.isTranslucent() || part.spec.phase() > builtPhases) continue;
+                    if (!part.spec.isTranslucent() || !shouldDrawPart(part.spec, capturedPhases)) continue;
                     if (!isPartVisible(part, pivot, axes, motion, animSeconds, frustum, trackRotations)) continue;
                     var mat = partMatrix(part.spec, basePose, pivot, cam, axes, motion, animSeconds, staticMat,
                             trackMats);
@@ -201,7 +201,8 @@ public final class MegaModelRenderer {
                 RenderSystem.polygonOffset(-1.0f, -1.0f);
                 RenderSystem.enablePolygonOffset();
                 for (var part : gpu.parts) {
-                    if (!part.spec.isEmissive() || part.material.bloom() == null || part.spec.phase() > builtPhases)
+                    if (!part.spec.isEmissive() || part.material.bloom() == null ||
+                            !shouldDrawPart(part.spec, capturedPhases))
                         continue;
                     if (!isPartVisible(part, pivot, axes, motion, animSeconds, frustum, trackRotations)) continue;
                     var mat = partMatrix(part.spec, basePose, pivot, cam, axes, motion, animSeconds, staticMat,
@@ -233,6 +234,15 @@ public final class MegaModelRenderer {
             Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
         }
         return true;
+    }
+
+    // EN: Only draw moving parts whose blocks were captured out of the world; static parts stay as world blocks so
+    // the 3D mesh never Z-fights or clips through them.
+    // PT: Desenha apenas peças móveis cujos blocos foram capturados do mundo; peças estáticas ficam como blocos para
+    // a malha 3D não dar Z-fighting nem atravessar a estrutura.
+    // ZH: 仅绘制方块已从世界中捕获的运动部件；静态部件保留为世界方块，避免 3D 网格与其产生深度冲突或穿模。
+    private static boolean shouldDrawPart(MegaModelData.Part part, int capturedPhases) {
+        return part.isMoving() && part.phase() <= capturedPhases;
     }
 
     private static void drawPart(VertexBuffer vbo, ResourceLocation texture, Matrix4f modelMat, Matrix4f projection,
