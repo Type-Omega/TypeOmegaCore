@@ -1,64 +1,112 @@
 package com.typeomega.core.mega.penrose;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Penrose Sphere screen: faceted mirror sphere around the black hole, spin dial, Penrose draw knob, and EU/t readout.
+ * Penrose Sphere screen (D-450 {@link ToolWindow}): faceted mirror sphere around the black hole, explicit +/- Penrose
+ * draw controls, spin & EU/t KPIs, telemetry tab and integrated manual.
  */
 public final class PenroseScreen {
 
     static final String P = "typeomega.penrose_sphere";
-    static final Look L = new Look("penrose_sphere", 0xFF7CE8FF, 0xFFE8FAFF, 0xFF0C121D, 0xFF284862, 0xFF789AB8,
-            MegaUI.Shape.CAPSULE);
+    static final ToolTheme THEME = MegaToolScreen.theme("penrose_sphere", 0xFF7CE8FF, 0xFFE8FAFF, 0xFF0C121D,
+            0xFF284862);
     private static final int MANUAL_LINES = 6, PAGE_LINES = 3;
 
     private PenroseScreen() {}
 
     public static ModularUI create(PenroseMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 240, 210, 72, 14);
-        root.addWidget(MegaUI.paint(68, 36, 104, 104, (g, x, y) -> sphereView(g, m, x + 52, y + 52)));
-        root.addWidget(MegaUI.paint(12, 60, 52, 60, (g, x, y) -> MegaUI.ring(g, L, x + 26, y + 26, 18,
-                v(m, 1) / PenrosePhysics.MAX_SPIN, 0xFFC78CFF, MegaScreen.tr(P, "spin"),
-                String.format("%.3f", v(m, 1)))));
-        root.addWidget(MegaUI.knob(L, 200, 84, 14, () -> m.penrosePct() / PenrosePhysics.SHARE_STEP, 11,
-                () -> new String[] { "0", "", "", "", "", "", "", "", "", "", "100" },
-                c -> MegaScreen.act(m, c.button == 1 ? "less" : "more", c), P + ".ui.draw_tip"));
-        root.addWidget(MegaUI.paint(16, 146, 152, 34, (g, x, y) -> {
-            if (v(m, 4) > 0) {
-                text(g, MegaScreen.tr(P, "output", sci(v(m, 2))), x + 4, y + 4, L.glow(), false);
-            } else {
-                String idleKey = m.blocked().isEmpty() ? "idle.rings_incomplete" : "idle." + m.blocked();
-                text(g, MegaScreen.tr(P, idleKey), x + 4, y + 4, RED, false);
-            }
-            text(g, MegaScreen.tr(P, "draw", m.penrosePct()), x + 4, y + 18, L.dim(), false);
-            right(g, MegaScreen.tr(P, "phases", m.phases(), PenrosePhysics.PHASES), x + 148, y + 18, L.dim());
-        }));
-        root.addWidget(MegaUI.button(L, 180, 148, 44, 14, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 180, 166, 44, 14, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
-        }));
-        root.addWidget(MegaUI.manual(L, 14, 28, 212, 160, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        var window = MegaToolScreen.window(THEME, m,
+                () -> m.inPlace() ? String.format("a = %.3f · %s", v(m, 1),
+                        MegaScreen.tr(P, "draw", m.penrosePct())) : MegaScreen.tr(P, "no_hole"),
+                () -> v(m, 4) > 0 ? sci(v(m, 2)) + " EU/t" : MegaToolScreen.statusBadge(m, false),
+                () -> !m.isFormed() || !m.inPlace());
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow window, PenroseMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 168, 152,
+                Component.literal(MegaScreen.tr(P, "phases", m.phases(), PenrosePhysics.PHASES)),
+                () -> String.format("a=%.3f", v(m, 1)), () -> 0xFFC78CFF);
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126,
+                (g, x, y) -> sphereView(g, m, x + 80, y + 60)));
+        page.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 173, 0, 201, 152, Component.translatable(P + ".ui.draw_tip"),
+                () -> m.penrosePct() + "%", () -> THEME.accentBright());
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, ToolControls.PANE_TOP + 2, 42, 18,
+                Component.literal("-10%"), c -> MegaScreen.act(m, "less", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 52, ToolControls.PANE_TOP + 2, 97, 18,
+                Component.literal("Draw"), () -> m.penrosePct() + "%", () -> 0xFFC78CFF));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 153, ToolControls.PANE_TOP + 2, 42, 18,
+                Component.literal("+10%"), c -> MegaScreen.act(m, "more", c)));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 52, 189, 22, Component.translatable(P + ".ui.spin"),
+                () -> String.format("%.3f", v(m, 1)), () -> 0xFFC78CFF));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 78, 189, 22, Component.literal("Output"),
+                () -> sci(v(m, 2)) + " EU/t", () -> 0xFF4ADE80));
+        right.addWidget(MegaToolScreen.kpiCard(THEME, 6, 104, 189, 22, Component.literal("Phases"),
+                () -> m.phases() + " / " + PenrosePhysics.PHASES, () -> THEME.text()));
+        page.addWidget(right);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.spin"),
+                () -> String.format("%.3f", v(m, 1)), () -> 0xFFC78CFF));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.literal("EU / t"),
+                () -> sci(v(m, 2)), () -> THEME.accent()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> statusText(m),
+                () -> v(m, 4) <= 0 ? 0xFFFCA5A5 : THEME.accentBright(),
+                () -> MegaScreen.tr(P, "draw", m.penrosePct())));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, PenroseMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.spin"),
+                () -> m.phases() + "/" + PenrosePhysics.PHASES, () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 24, pw - 16, 22, Component.translatable(P + ".ui.spin"),
+                () -> String.format("%.4f", v(m, 1)), () -> 0xFFC78CFF));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 50, pw - 16, 22, Component.literal("Output"),
+                () -> MegaScreen.tr(P, "output", sci(v(m, 2))), () -> 0xFF4ADE80));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 76, pw - 16, 22, Component.literal("Draw"),
+                () -> MegaScreen.tr(P, "draw", m.penrosePct()), () -> THEME.text()));
+        page.addWidget(pane);
+        return page;
     }
 
     private static double v(PenroseMachine m, int i) {
         double[] v = m.view();
         return i < v.length ? v[i] : 0;
+    }
+
+    private static String statusText(PenroseMachine m) {
+        if (v(m, 4) > 0) return MegaScreen.tr(P, "output", sci(v(m, 2)));
+        String idleKey = m.blocked().isEmpty() ? "idle.rings_incomplete" : "idle." + m.blocked();
+        return MegaScreen.tr(P, idleKey);
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -69,15 +117,12 @@ public final class PenroseScreen {
         }
         double t = MegaArt.time(), a = v(m, 1);
         boolean active = v(m, 4) > 0;
-        // Black hole shadow + superradiant ergosphere glow
-        disc(g, cx, cy, 10, 0xFF000000);
-        ellipse(g, cx, cy, 12, 12, active ? 0xFF8A6AE0 : 0xFF4A3A70, 0);
-        // Mirror sphere shell
-        ellipse(g, cx, cy, 28, 28, L.accent(), 2);
-        // Twin inclined rotating rings
+        disc(g, cx, cy, 12, 0xFF000000);
+        ellipse(g, cx, cy, 14, 14, active ? 0xFF8A6AE0 : 0xFF4A3A70, 0);
+        ellipse(g, cx, cy, 32, 32, THEME.accent(), 2);
         double rot = t * (0.6 + a);
-        int rx = (int) Math.round(36 * Math.abs(Math.cos(rot * 0.3)) + 16);
-        ellipse(g, cx, cy, rx, 36, active ? 0xFF7CE8FF : 0xFF3E6880, 0);
-        ellipse(g, cx, cy, 36, rx, active ? 0xFFC78CFF : 0xFF563E80, 0);
+        int rx = (int) Math.round(42 * Math.abs(Math.cos(rot * 0.3)) + 16);
+        ellipse(g, cx, cy, rx, 42, active ? 0xFF7CE8FF : 0xFF3E6880, 0);
+        ellipse(g, cx, cy, 42, rx, active ? 0xFFC78CFF : 0xFF563E80, 0);
     }
 }
