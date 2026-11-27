@@ -1,56 +1,114 @@
 package com.typeomega.core.mega.hoop;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import java.util.Locale;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Stellar Hoop screen, its own arched console: a dive lever beside a profile of the corona (heat and density by
- * height), the hoop sweeping past the star's limb, a coolant tank, a shield ring and the parallel in big digits; the
- * dive chart stays on the console; the recipe runs on a ticker.
+ * Stellar Hoop screen on MegaToolScreen (D-450): star limb & hoop orbit, corona dive controls, dive chart, coolant
+ * tank, shield ring, and integrated manual.
  */
 public final class StellarHoopScreen {
 
     static final String P = "typeomega.stellar_hoop";
-    static final Look L = new Look("hoop", 0xFFFF5A78, 0xFFFFD6DE, 0xFF24141A, 0xFF6E2A3C, 0xFFB08A94,
-            MegaUI.Shape.HEX);
+    private static final ToolTheme THEME = MegaToolScreen.theme("hoop", 0xFFFF5A78, 0xFFFFD6DE, 0xFF24141A,
+            0xFF6E2A3C);
     private static final int MANUAL_LINES = 15, PAGE_LINES = 5;
     private static final int[] COOLANT = { 0xFF3A3A44, 0xFF8FD8FF, 0xFFC8F4FF, 0xFFE0B0FF };
 
     private StellarHoopScreen() {}
 
     public static ModularUI create(StellarHoopMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 340, 214, 126, 8);
-        root.addWidget(MegaUI.paint(10, 40, 10, 140, (g, x, y) -> corona(g, m, x, y)));
-        root.addWidget(MegaUI.lever(L, 24, 40, 140, () -> (m.heightPct() - HoopPhysics.HEIGHT_MIN) /
-                (double) (HoopPhysics.HEIGHT_MAX - HoopPhysics.HEIGHT_MIN),
-                c -> MegaScreen.act(m, "rise", c), c -> MegaScreen.act(m, "dive", c), "gtna.ui.o.sh_lever"));
-        root.addWidget(MegaUI.paint(44, 26, 196, 112, (g, x, y) -> display(g, m, x, y)));
-        root.addWidget(MegaUI.paint(44, 146, 196, 50, (g, x, y) -> chart(g, m, x, y)));
-        root.addWidget(MegaUI.paint(250, 36, 90, 124, (g, x, y) -> side(g, m, x, y)));
-        root.addWidget(MegaUI.paint(250, 160, 82, 18, (g, x, y) -> MegaUI.ticker(g, L, x + 3, y + 5, 76,
-                ticker(m), 0xFFFFC0CC)));
-        root.addWidget(MegaUI.button(L, 250, 184, 40, 14, "gtna.ui.o.sh_manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 292, 184, 40, 14, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
+        var w = MegaToolScreen.window(THEME, m,
+                () -> MegaScreen.tr(P, "height", m.heightPct()) + " · " +
+                        String.format(Locale.ROOT, "%.2f MK", v(m, 1) / 1e6),
+                () -> MegaToolScreen.statusBadge(m, v(m, 7) > 0),
+                () -> !m.isFormed() || !m.inPlace() || m.integrity() <= 300);
+
+        w.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
+        w.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(w, m));
+        MegaToolScreen.manualTab(w, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(w, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow w, StellarHoopMachine m) {
+        int pw = w.pageWidth(), ph = w.pageHeight();
+        var op = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 212, 152,
+                Component.translatable("typeomega.mega.ui.tab.operation"),
+                () -> MegaScreen.tr(P, "height", m.heightPct()), () -> THEME.text());
+        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 196, 112, (g, x, y) -> display(g, m, x, y)));
+        op.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 216, 0, 158, 152,
+                Component.translatable("gtna.ui.o.sh_lever"),
+                () -> String.format(Locale.ROOT, "%.2f MK", v(m, 1) / 1e6), () -> 0xFFFFC0A0);
+        right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 142, 92,
+                (g, x, y) -> diveControls(g, m, x, y)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 8, 118, 68, 20,
+                Component.literal("▼ Dive"), c -> MegaScreen.act(m, "dive", c)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 82, 118, 68, 20,
+                Component.literal("▲ Rise"), c -> MegaScreen.act(m, "rise", c)));
+        op.addWidget(right);
+
+        op.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20,
+                Component.translatable(P + ".parallel"),
+                () -> String.format("%d", (int) v(m, 0)), () -> THEME.accent()));
+        op.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20,
+                Component.translatable(P + ".shields"),
+                () -> String.format("%.0f%%", m.integrity() / 10.0), () -> m.integrity() > 300 ? GREEN : RED));
+        op.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+        op.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw,
+                () -> ticker(m), () -> m.recipe().isEmpty() ? RED : 0xFFFFC0CC,
+                () -> MegaScreen.tr(P, "load.short") + " " + String.format("%.0f", v(m, 2))));
+        return op;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow w, StellarHoopMachine m) {
+        int pw = w.pageWidth(), ph = w.pageHeight();
+        var tel = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 224, 174,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"),
+                () -> MegaScreen.tr(P, "height", m.heightPct()), () -> THEME.accent());
+        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 208, 144, (g, x, y) -> {
+            chart(g, m, x + 6, y + 8);
+            int tier = (int) v(m, 4);
+            text(g, MegaScreen.tr(P, "coolant." + tier), x + 6, y + 72, THEME.text(), false);
+            text(g, MegaScreen.tr(P, "parallel") + ": " + (int) v(m, 0), x + 6, y + 88, THEME.accent(), false);
+            text(g, MegaScreen.tr(P, "load.short") + ": " + String.format("%.0f", v(m, 2)), x + 6, y + 102, 0xFF7FD8FF,
+                    false);
         }));
-        root.addWidget(MegaUI.manual(L, 40, 24, 260, 176, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        tel.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 230, 0, 144, 174,
+                Component.translatable(P + ".shields"),
+                () -> String.format("%.0f%%", m.integrity() / 10.0), () -> m.integrity() > 300 ? GREEN : RED);
+        right.addWidget(MegaToolScreen.paint(10, ToolControls.PANE_TOP, 124, 144, (g, x, y) -> side(g, m, x, y)));
+        tel.addWidget(right);
+
+        tel.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw,
+                () -> ticker(m), () -> m.recipe().isEmpty() ? RED : 0xFFFFC0CC,
+                () -> String.format(Locale.ROOT, "%.2f MK", v(m, 1) / 1e6)));
+        return tel;
     }
 
     private static double v(StellarHoopMachine m, int i) {
@@ -66,34 +124,38 @@ public final class StellarHoopScreen {
                 MegaScreen.tr(P, "total", m.crafted());
     }
 
-    /** The corona's profile: heat in colour, density in brightness, the dive height marked. */
     @OnlyIn(Dist.CLIENT)
-    private static void corona(GuiGraphics g, StellarHoopMachine m, int x, int y) {
-        for (int k = 0; k < 138; k++) {
-            int h = HoopPhysics.HEIGHT_MAX - (int) Math.round(k / 137.0 * (HoopPhysics.HEIGHT_MAX -
+    private static void diveControls(GuiGraphics g, StellarHoopMachine m, int x, int y) {
+        for (int k = 0; k < 84; k++) {
+            int h = HoopPhysics.HEIGHT_MAX - (int) Math.round(k / 83.0 * (HoopPhysics.HEIGHT_MAX -
                     HoopPhysics.HEIGHT_MIN));
             double heat = (HoopPhysics.coronaKelvin(h) - 1e4) / 2e6;
             double dens = Math.exp(-(h - HoopPhysics.HEIGHT_MIN) / 10.0);
             int c = MegaArt.rgb(new float[] { 1f, (float) (0.3 + 0.5 * heat), (float) (0.2 + 0.6 * heat) },
                     0.25 + 0.75 * dens);
-            g.fill(x + 1, y + 1 + k, x + 9, y + 2 + k, c);
+            g.fill(x + 2, y + 4 + k, x + 10, y + 5 + k, c);
         }
-        int my = y + 1 + (int) Math.round((HoopPhysics.HEIGHT_MAX - m.heightPct()) /
-                (double) (HoopPhysics.HEIGHT_MAX - HoopPhysics.HEIGHT_MIN) * 137);
-        g.fill(x - 1, my, x + 11, my + 1, 0xFFFFFFFF);
+        int my = y + 4 + (int) Math.round((HoopPhysics.HEIGHT_MAX - m.heightPct()) /
+                (double) (HoopPhysics.HEIGHT_MAX - HoopPhysics.HEIGHT_MIN) * 83);
+        g.fill(x, my, x + 12, my + 1, 0xFFFFFFFF);
+        int tier = (int) v(m, 4);
+        text(g, MegaScreen.tr(P, "coolant." + tier), x + 20, y + 8, THEME.text(), false);
+        text(g, MegaScreen.tr(P, "parallel") + ": " + (int) v(m, 0), x + 20, y + 26, THEME.accent(), false);
+        text(g, MegaScreen.tr(P, "load.short") + ": " + String.format("%.0f", v(m, 2)), x + 20, y + 42, 0xFF7FD8FF,
+                false);
+        MegaToolScreen.bar(g, THEME, x + 20, y + 62, 118, 10, m.integrity() / 1000.0,
+                m.integrity() > 300 ? GREEN : RED, -1, 0);
     }
 
     @OnlyIn(Dist.CLIENT)
     private static void display(GuiGraphics g, StellarHoopMachine m, int x, int y) {
         if (!m.isFormed()) {
-            centre(g, net.minecraft.network.chat.Component.translatable("gtceu.multiblock.invalid_structure")
-                    .getString(), x + 98, y + 52, RED);
+            centre(g, Component.translatable("gtceu.multiblock.invalid_structure").getString(), x + 98, y + 52, RED);
             return;
         }
         double kelvin = v(m, 8) > 0 ? v(m, 8) : 5800;
         boolean on = v(m, 7) > 0;
         double t = MegaArt.time();
-        // A big limb of the star from below-left; the hoop's ellipse grazes it at the dive point.
         int sx = x + 30, sy = y + 120, r = 70;
         g.enableScissor(x, y, x + 196, y + 112);
         MegaArt.star(g, sx, sy, r, kelvin);
@@ -116,12 +178,9 @@ public final class StellarHoopScreen {
             glow(g, dx, dy, 10, 0xFFFFB070, 0.9);
             for (int k = 0; k < 3; k++) MegaArt.beam(g, dx - 18 + k * 4, dy + 22, dx, dy, 0xFFFFB070);
         }
-        text(g, MegaScreen.tr(P, "height", m.heightPct()), x + 4, y + 4, L.glow(), true);
-        right(g, String.format(Locale.ROOT, "%.2f MK", v(m, 1) / 1e6), x + 192, y + 4, 0xFFFFC0A0);
         if (!m.inPlace()) centre(g, MegaScreen.tr(P, "no_star"), x + 98, y + 30, RED);
     }
 
-    /** Parallel and shield load against the dive height, the current height marked. */
     @OnlyIn(Dist.CLIENT)
     private static void chart(GuiGraphics g, StellarHoopMachine m, int x, int y) {
         int gx = x + 6, gy = y + 42, gw = 184, gh = 36;
@@ -134,7 +193,7 @@ public final class StellarHoopScreen {
             int[] p = { px, gy - (int) Math.round(HoopPhysics.parallel(phases, h) / maxP * gh) };
             int[] q = { px, gy - (int) Math.round(HoopPhysics.load(phases, h) / maxQ * gh) };
             if (pp != null) {
-                line(g, pp[0], pp[1], p[0], p[1], L.accent());
+                line(g, pp[0], pp[1], p[0], p[1], THEME.accent());
                 line(g, pq[0], pq[1], q[0], q[1], 0xFF7FD8FF);
             }
             pp = p;
@@ -142,22 +201,21 @@ public final class StellarHoopScreen {
         }
         int cx = gx + (int) Math.round((m.heightPct() - HoopPhysics.HEIGHT_MIN) / 28.0 * gw);
         for (int yy = gy - gh; yy < gy; yy += 3) px(g, cx, yy, 0xFFFFFFFF);
-        text(g, MegaScreen.tr(P, "chart.parallel"), gx + 100, y + 3, L.accent(), false);
+        text(g, MegaScreen.tr(P, "chart.parallel"), gx + 100, y + 3, THEME.accent(), false);
         text(g, MegaScreen.tr(P, "chart.load"), gx + 100, y + 13, 0xFF7FD8FF, false);
     }
 
     @OnlyIn(Dist.CLIENT)
     private static void side(GuiGraphics g, StellarHoopMachine m, int x, int y) {
         int tier = (int) v(m, 4);
-        MegaUI.tank(g, L, x + 7, y + 5, 24, 110, v(m, 3), COOLANT[Math.max(0, Math.min(3, tier))]);
-        centre(g, MegaScreen.tr(P, "coolant." + tier), x + 19, y + 116, L.dim());
-        MegaUI.ring(g, L, x + 62, y + 30, 15, m.integrity() / 1000.0, m.integrity() > 300 ? GREEN : RED,
-                MegaScreen.tr(P, "shields"), String.format("%.0f%%", m.integrity() / 10.0));
-        centre(g, MegaScreen.tr(P, "parallel"), x + 62, y + 60, L.dim());
-        String par = String.format("%d", (int) v(m, 0));
-        MegaUI.digits(g, x + 62 - par.length() * 7 / 2, y + 71, par, L.accent());
-        centre(g, MegaScreen.tr(P, "load.short"), x + 62, y + 88, L.dim());
-        String load = String.format("%.0f", v(m, 2));
-        MegaUI.digits(g, x + 62 - load.length() * 7 / 2, y + 99, load, 0xFF7FD8FF);
+        MegaToolScreen.bar(g, THEME, x + 4, y + 8, 112, 12, v(m, 3), COOLANT[Math.max(0, Math.min(3, tier))], -1, 0);
+        text(g, MegaScreen.tr(P, "coolant." + tier), x + 4, y + 26, THEME.textDim(), false);
+        text(g, MegaScreen.tr(P, "shields") + ": " + String.format("%.0f%%", m.integrity() / 10.0), x + 4, y + 48,
+                m.integrity() > 300 ? GREEN : RED, false);
+        MegaToolScreen.bar(g, THEME, x + 4, y + 60, 112, 10, m.integrity() / 1000.0,
+                m.integrity() > 300 ? GREEN : RED, -1, 0);
+        text(g, MegaScreen.tr(P, "parallel") + ": " + (int) v(m, 0), x + 4, y + 82, THEME.accent(), false);
+        text(g, MegaScreen.tr(P, "load.short") + ": " + String.format("%.0f", v(m, 2)), x + 4, y + 98, 0xFF7FD8FF,
+                false);
     }
 }
