@@ -1,6 +1,7 @@
 package com.typeomega.core.mega.suppressor;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -8,51 +9,105 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Fusion Suppressor screen, an observatory console: an oscilloscope of the neutrino flux (it flattens as fusion is
- * damped), a dome gauge of the core's pressure deficit, a big suppression switch, the star in a round well, and the
- * two endings that light up only when the core of a heavy star gives way.
+ * Fusion Suppressor screen (D-450 {@link ToolWindow}): neutrino oscilloscope, star well, pressure deficit dial,
+ * explicit suppression +/- controls, supernova/collapse triggers, telemetry tab and integrated manual.
  */
 public final class FusionSuppressorScreen {
 
     static final String P = "typeomega.fusion_suppressor";
-    static final Look L = new Look("suppressor", 0xFF4EE6FF, 0xFFD6FAFF, 0xFF0F1E24, 0xFF2A5866, 0xFF88B8C4,
-            MegaUI.Shape.CAPSULE);
+    static final ToolTheme THEME = MegaToolScreen.theme("suppressor", 0xFF4EE6FF, 0xFFD6FAFF, 0xFF0F1E24, 0xFF2A5866);
     private static final int MANUAL_LINES = 15, PAGE_LINES = 5;
 
     private FusionSuppressorScreen() {}
 
     public static ModularUI create(FusionSuppressorMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 320, 212, 116, 9);
-        root.addWidget(MegaUI.paint(10, 22, 206, 88, (g, x, y) -> scope(g, m, x, y)));
-        root.addWidget(MegaUI.paint(230, 26, 72, 72, (g, x, y) -> star(g, m, x + 36, y + 36)));
-        root.addWidget(MegaUI.paint(10, 116, 98, 54, (g, x, y) -> dome(g, m, x, y)));
-        root.addWidget(MegaUI.knob(L, 160, 142, 20, () -> m.suppressionPct() / SuppressorPhysics.STEP,
-                SuppressorPhysics.MAX / SuppressorPhysics.STEP + 1, () -> new String[] { "0", "", "", "", "", "50",
-                        "", "", "", "", "100" },
-                c -> MegaScreen.act(m, c.button == 1 ? "less" : "more", c), P + ".ui.knob.tip"));
-        root.addWidget(MegaUI.paint(214, 114, 96, 58, (g, x, y) -> readout(g, m, x, y)));
-        root.addWidget(MegaUI.button(L, 14, 182, 94, 18, P + ".ui.supernova", m::ready,
-                c -> MegaScreen.act(m, "supernova", c)));
-        root.addWidget(MegaUI.button(L, 114, 182, 94, 18, P + ".ui.collapse", m::ready,
-                c -> MegaScreen.act(m, "collapse", c)));
-        root.addWidget(MegaUI.button(L, 216, 182, 46, 18, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 266, 182, 46, 18, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
-        }));
-        root.addWidget(MegaUI.manual(L, 10, 22, 300, 154, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        var window = MegaToolScreen.window(THEME, m,
+                () -> Component.translatable(FusionSuppressorMachine.kindKey(m.starKind())).getString() +
+                        " · " + m.suppressionPct() + "%",
+                () -> MegaToolScreen.statusBadge(m, m.isWorkingEnabled() && m.inPlace() && m.suppressionPct() > 0),
+                () -> !m.isFormed() || !m.inPlace());
+        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(window, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow window, FusionSuppressorMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 214, 102, Component.translatable(P + ".ui.flux"),
+                () -> String.format("%.0f%%", m.starKind().mainSequence() ? 100 - 85 * m.suppressionPct() / 100.0 : 0),
+                () -> THEME.accentBright());
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 206, 78, (g, x, y) -> scope(g, m, x, y)));
+        page.addWidget(left);
+
+        var starPane = MegaToolScreen.pane(THEME, 219, 0, 155, 102,
+                Component.literal("★"), () -> String.format("%.1f M☉", v(m, 2)), () -> 0xFFFFD27A);
+        starPane.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 147, 78,
+                (g, x, y) -> star(g, m, x + 73, y + 39)));
+        page.addWidget(starPane);
+
+        var botLeft = MegaToolScreen.pane(THEME, 0, 106, 130, 46, Component.translatable(P + ".ui.deficit"),
+                () -> String.format("%.0f%%", 100.0 * m.deficit() / SuppressorPhysics.DEFICIT_FULL),
+                () -> m.ready() ? 0xFFFCA5A5 : THEME.accent());
+        botLeft.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 122, 24,
+                (g, x, y) -> MegaToolScreen.bar(g, THEME, x + 4, y + 6, 114, 10,
+                        m.deficit() / (double) SuppressorPhysics.DEFICIT_FULL,
+                        m.ready() ? 0xFFEF4444 : THEME.accent(), -1, 0)));
+        page.addWidget(botLeft);
+
+        var ctrl = MegaToolScreen.pane(THEME, 135, 106, 239, 46,
+                Component.translatable(P + ".ui.knob.tip"), () -> m.suppressionPct() + "%", () -> THEME.accentBright());
+        ctrl.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, ToolControls.PANE_TOP + 2, 34, 18,
+                Component.literal("-10%"), c -> MegaScreen.act(m, "less", c)));
+        ctrl.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 44, ToolControls.PANE_TOP + 2, 34, 18,
+                Component.literal("+10%"), c -> MegaScreen.act(m, "more", c)));
+        ctrl.addWidget(ToolControls.button(THEME, ToolStyle.DANGER, 84, ToolControls.PANE_TOP + 2, 72, 18,
+                Component.translatable(P + ".ui.supernova"), c -> MegaScreen.act(m, "supernova", c)));
+        ctrl.addWidget(ToolControls.button(THEME, ToolStyle.DANGER, 160, ToolControls.PANE_TOP + 2, 72, 18,
+                Component.translatable(P + ".ui.collapse"), c -> MegaScreen.act(m, "collapse", c)));
+        page.addWidget(ctrl);
+
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.research"),
+                () -> String.valueOf(m.research()), () -> THEME.text()));
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.literal("EU / t"),
+                () -> sci(v(m, 5)), () -> THEME.accent()));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+
+        page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> statusText(m),
+                () -> !m.inPlace() ? 0xFFFCA5A5 : THEME.accentBright(),
+                () -> v(m, 6) > 0 ? MegaScreen.tr(P, "owed", sci(v(m, 6))) : ""));
+        return page;
+    }
+
+    private static WidgetGroup telemetryTab(ToolWindow window, FusionSuppressorMachine m) {
+        int pw = window.pageWidth(), ph = window.pageHeight();
+        var page = new WidgetGroup(0, 0, pw, ph);
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.deficit"),
+                () -> m.phases() + "/5", () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 24, pw - 16, 22,
+                Component.translatable(FusionSuppressorMachine.kindKey(m.starKind())),
+                () -> String.format("%.2f M☉ · %.0f K", v(m, 2), v(m, 3)), () -> THEME.accentBright()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 50, pw - 16, 22, Component.translatable(P + ".ui.research"),
+                () -> String.valueOf(m.research()), () -> THEME.text()));
+        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 76, pw - 16, 22, Component.literal("Mass threshold"),
+                () -> MegaScreen.tr(P, v(m, 2) >= SuppressorPhysics.COLLAPSE_MASS ? "heavy" : "light"),
+                () -> v(m, 2) >= SuppressorPhysics.COLLAPSE_MASS ? 0xFF4ADE80 : THEME.textDim()));
+        page.addWidget(pane);
+        return page;
     }
 
     private static double v(FusionSuppressorMachine m, int i) {
@@ -60,29 +115,28 @@ public final class FusionSuppressorScreen {
         return i < v.length ? v[i] : 0;
     }
 
-    /** Neutrino flux trace: amplitude falls with suppression, with noise; the deficit bends the baseline. */
+    private static String statusText(FusionSuppressorMachine m) {
+        if (!m.inPlace()) return MegaScreen.tr(P, "no_star");
+        if (m.event() > 0 && m.eventSeconds() < 20) return MegaScreen.tr(P, "event." + m.event());
+        return MegaScreen.tr(P, v(m, 2) >= SuppressorPhysics.COLLAPSE_MASS ? "heavy" : "light");
+    }
+
     @OnlyIn(Dist.CLIENT)
     private static void scope(GuiGraphics g, FusionSuppressorMachine m, int x, int y) {
         double t = MegaArt.time();
-        for (int k = 0; k <= 4; k++) g.fill(x + 1, y + 8 + k * 18, x + 205, y + 9 + k * 18, 0xFF13303A);
-        for (int k = 0; k <= 8; k++) g.fill(x + 1 + k * 25, y + 4, x + 2 + k * 25, y + 84, 0xFF13303A);
+        for (int k = 0; k <= 4; k++) g.fill(x + 1, y + 6 + k * 16, x + 205, y + 7 + k * 16, 0xFF13303A);
+        for (int k = 0; k <= 8; k++) g.fill(x + 1 + k * 25, y + 4, x + 2 + k * 25, y + 74, 0xFF13303A);
         boolean main = m.starKind().mainSequence();
-        double amp = main ? 28 * (1 - 0.85 * m.suppressionPct() / 100.0) : m.starKind() == Kind.NEUTRON_STAR ? 6 : 1;
+        double amp = main ? 24 * (1 - 0.85 * m.suppressionPct() / 100.0) : m.starKind() == Kind.NEUTRON_STAR ? 6 : 1;
         int prev = -1;
         for (int i = 0; i < 204; i++) {
             double ph = (i + t * 60) * 0.11;
             double noise = Math.sin(ph * 3.7) * 0.3 + Math.sin(ph * 7.3 + 1.1) * 0.15;
             double burst = m.event() == 1 && m.eventSeconds() < 10 ? 2.5 * Math.exp(-m.eventSeconds() / 3.0) : 1;
-            int yy = y + 44 + (int) Math.round((Math.sin(ph) + noise) * amp * burst / 1.45);
-            if (prev >= 0) line(g, x + i, prev, x + i + 1, yy, L.accent());
+            int yy = y + 38 + (int) Math.round((Math.sin(ph) + noise) * amp * burst / 1.45);
+            if (prev >= 0) line(g, x + i, prev, x + i + 1, yy, THEME.accent());
             prev = yy;
         }
-        text(g, MegaScreen.tr(P, "flux"), x + 4, y + 2, L.dim(), false);
-        right(g, String.format("%.0f%%", main ? 100 - 85 * m.suppressionPct() / 100.0 : 0), x + 202, y + 2,
-                L.glow());
-        if (!m.inPlace()) centre(g, MegaScreen.tr(P, "no_star"), x + 103, y + 40, RED);
-        else if (m.event() > 0 && m.eventSeconds() < 20)
-            centre(g, MegaScreen.tr(P, "event." + m.event()), x + 103, y + 74, m.event() == 3 ? YELLOW : 0xFFFFD27A);
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -93,38 +147,5 @@ public final class FusionSuppressorScreen {
         else if (k != Kind.NONE)
             MegaArt.star(g, cx, cy, (int) Math.round(Math.max(8, Math.min(26, 14 * v(m, 7)))), v(m, 3));
         if (m.event() == 1 && m.eventSeconds() < 30) MegaArt.field(g, cx, cy, 10 + m.eventSeconds(), 0xFFFFB070);
-    }
-
-    /** A half-dial of the core's pressure deficit: needle from left (0) to right (full). */
-    @OnlyIn(Dist.CLIENT)
-    private static void dome(GuiGraphics g, FusionSuppressorMachine m, int x, int y) {
-        int cx = x + 49, cy = y + 44, r = 36;
-        for (int k = 0; k <= 60; k++) {
-            double a = Math.PI * (1 - k / 60.0);
-            int c = k > 48 ? RED : k > 30 ? YELLOW : L.line();
-            px(g, cx + (int) Math.round(Math.cos(a) * r), cy - (int) Math.round(Math.sin(a) * r), c);
-            if (k % 10 == 0) px(g, cx + (int) Math.round(Math.cos(a) * (r - 3)), cy -
-                    (int) Math.round(Math.sin(a) * (r - 3)), c);
-        }
-        double f = m.deficit() / (double) SuppressorPhysics.DEFICIT_FULL;
-        double a = Math.PI * (1 - f);
-        line(g, cx, cy, cx + (int) Math.round(Math.cos(a) * (r - 4)), cy - (int) Math.round(Math.sin(a) * (r - 4)),
-                L.glow());
-        disc(g, cx, cy, 2, L.accent());
-        centre(g, MegaScreen.tr(P, "deficit") + String.format(" %.0f%%", f * 100), cx, y + 2, L.dim());
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void readout(GuiGraphics g, FusionSuppressorMachine m, int x, int y) {
-        Kind k = m.starKind();
-        text(g, Component.translatable(FusionSuppressorMachine.kindKey(k)).getString(), x + 4, y + 3, L.glow(),
-                false);
-        text(g, String.format("%.2f M☉ · %.0f K", v(m, 1), v(m, 3)), x + 4, y + 13, L.dim(), false);
-        boolean heavy = v(m, 1) >= SuppressorPhysics.COLLAPSE_MASS;
-        text(g, MegaScreen.tr(P, heavy ? "heavy" : "light"), x + 4, y + 23, heavy ? 0xFFFFD27A : L.dim(), false);
-        text(g, MegaScreen.tr(P, "research"), x + 4, y + 35, L.dim(), false);
-        MegaUI.digits(g, x + 4, y + 45, String.valueOf(m.research()), L.accent());
-        right(g, String.format("+%.0f/s", v(m, 4)), x + 92, y + 46, L.dim());
-        if (m.owed() > 0) right(g, MegaScreen.tr(P, "owed", m.owed()), x + 92, y + 35, 0xFFFFD27A);
     }
 }
