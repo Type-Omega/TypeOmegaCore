@@ -1,80 +1,141 @@
 package com.typeomega.core.mega.creator;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.Nav;
 import com.typeomega.core.mega.common.MegaScreen;
 import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.client.MegaFx;
-import com.typeomega.core.mega.common.ui.MegaUI;
-import com.typeomega.core.mega.common.ui.MegaUI.Look;
+import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.core.mega.creator.CreatorPhysics.Stage;
 import com.typeomega.core.mega.system.StarPhysics;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 import com.typeomega.core.mega.system.StarSystems;
+import com.typeomega.lib.ui.tool.ToolControls;
+import com.typeomega.lib.ui.tool.ToolStyle;
+import com.typeomega.lib.ui.tool.ToolTheme;
+import com.typeomega.lib.ui.tool.ToolWindow;
 
 import java.util.Locale;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
 /**
- * Interstellar System Creator screen, an octagonal foundry console: the forge core in a round window with the four
- * stages around it; a Hertzsprung–Russell chart to pick the star; a metallicity switch; the orrery of the seven
- * systems to select and travel to; the Dimensional era.
+ * Interstellar System Creator screen on MegaToolScreen (D-450): forge core, Hertzsprung-Russell selector,
+ * metallicity and cost readout, seven-system orrery with travel, and integrated manual.
  */
 public final class SystemCreatorScreen {
 
     static final String P = "typeomega.system_creator";
-    static final Look L = new Look("creator", 0xFFB48CFF, 0xFFEADCFF, 0xFF1A1430, 0xFF4A3A78, 0xFF9A8CC0,
-            MegaUI.Shape.NOTCH);
+    private static final ToolTheme THEME = MegaToolScreen.theme("creator", 0xFFB48CFF, 0xFFEADCFF, 0xFF1A1430,
+            0xFF4A3A78);
     private static final int MANUAL_LINES = 20, PAGE_LINES = 5;
 
     private SystemCreatorScreen() {}
 
     public static ModularUI create(SystemCreatorMachine m, Player player) {
-        Nav nav = new Nav();
-        var root = MegaUI.window(L, m, 300, 236, 106, 9);
-        root.addWidget(MegaUI.paint(90, 40, 120, 120, (g, x, y) -> core(g, m, x + 60, y + 60)));
-        root.addWidget(MegaUI.paint(10, 22, 62, 58, (g, x, y) -> hrChart(g, m, x, y)));
-        root.addWidget(hit(10, 22, 62, 58, c -> MegaScreen.act(m, "kind", c)).setHoverTooltips(P + ".ui.kind.tip"));
-        root.addWidget(MegaUI.knob(L, 262, 48, 14, m::zIndex, CreatorPhysics.METALLICITY.length,
-                () -> new String[] { "½", "1", "2", "3" }, c -> MegaScreen.act(m, "metal", c), P + ".ui.metal.tip"));
-        root.addWidget(MegaUI.paint(232, 74, 60, 12, (g, x, y) -> centre(g, MegaScreen.tr(P, "metal",
-                CreatorPhysics.METALLICITY[m.zIndex()]), x + 28, y, L.dim())));
-        root.addWidget(MegaUI.paint(9, 127, 64, 30, (g, x, y) -> cost(g, m, x, y)));
-        root.addWidget(MegaUI.paint(227, 127, 64, 30, (g, x, y) -> era(g, m, x, y)));
-        root.addWidget(MegaUI.paint(8, 166, 284, 44, (g, x, y) -> orrery(g, m, x, y)));
+        var w = MegaToolScreen.window(THEME, m,
+                () -> kindName(m.kind()) + " · " +
+                        MegaScreen.tr(P, "metal", CreatorPhysics.METALLICITY[m.zIndex()]),
+                () -> MegaToolScreen.statusBadge(m, m.stage() != Stage.IDLE),
+                () -> !m.isFormed());
+
+        w.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
+        w.tab(Component.translatable(P + ".ui.travel"), orreryTab(w, m, player));
+        MegaToolScreen.manualTab(w, P, MANUAL_LINES, PAGE_LINES);
+        return MegaToolScreen.ui(w, m, player);
+    }
+
+    private static WidgetGroup operationTab(ToolWindow w, SystemCreatorMachine m) {
+        int pw = w.pageWidth(), ph = w.pageHeight();
+        var op = new WidgetGroup(0, 0, pw, ph);
+
+        var left = MegaToolScreen.pane(THEME, 0, 0, 148, 152,
+                Component.translatable("typeomega.mega.ui.tab.operation"),
+                () -> kindName(m.kind()), () -> THEME.accent());
+        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 132, 124,
+                (g, x, y) -> core(g, m, x + 66, y + 62)));
+        op.addWidget(left);
+
+        var right = MegaToolScreen.pane(THEME, 154, 0, 220, 152,
+                Component.translatable(P + ".era"),
+                () -> MegaScreen.tr(P, "made", (int) m.systems()[21]), () -> THEME.text());
+        right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 204, 68, (g, x, y) -> {
+            hrChart(g, m, x, y);
+            cost(g, m, x + 70, y + 4);
+            era(g, m, x + 142, y + 4);
+        }));
+        right.addWidget(hit(8, ToolControls.PANE_TOP, 62, 58, c -> MegaScreen.act(m, "kind", c))
+                .setHoverTooltips(P + ".ui.kind.tip"));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 10, 92, 96, 20,
+                Component.translatable(P + ".ui.metal.tip"), c -> MegaScreen.act(m, "metal", c)));
+        right.addWidget(MegaToolScreen.paint(114, 96, 96, 14, (g, x, y) -> text(g,
+                MegaScreen.tr(P, "metal", CreatorPhysics.METALLICITY[m.zIndex()]), x, y, THEME.text(), false)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 10, 118, 96, 20,
+                Component.translatable(P + ".ui.forge"), c -> MegaScreen.act(m, "forge", c)));
+        right.addWidget(ToolControls.button(THEME, ToolStyle.DANGER, 114, 118, 96, 20,
+                Component.translatable(P + ".ui.cancel"), c -> MegaScreen.act(m, "cancel", c)));
+        op.addWidget(right);
+
+        op.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20,
+                Component.translatable(P + ".era"), () -> {
+                    int lvl = CreatorPhysics.era((int) m.systems()[21]);
+                    return lvl == 0 ? "-" : "I".repeat(lvl);
+                }, () -> THEME.accent()));
+        op.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20,
+                Component.literal("Z"),
+                () -> String.valueOf(CreatorPhysics.METALLICITY[m.zIndex()]), () -> THEME.text()));
+        op.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+        op.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> stageLabel(m),
+                () -> m.isFormed() ? THEME.text() : RED,
+                () -> m.message().isEmpty() ? "" : MegaScreen.tr(P, "msg." + m.message())));
+        return op;
+    }
+
+    private static WidgetGroup orreryTab(ToolWindow w, SystemCreatorMachine m, Player player) {
+        int pw = w.pageWidth(), ph = w.pageHeight();
+        var tab = new WidgetGroup(0, 0, pw, ph);
+
+        var pane = MegaToolScreen.pane(THEME, 0, 0, pw, 146,
+                Component.translatable(P + ".ui.travel"),
+                () -> MegaScreen.tr(P, "made", (int) m.systems()[21]), () -> THEME.accent());
+        pane.addWidget(MegaToolScreen.paint(45, ToolControls.PANE_TOP + 16, 284, 72,
+                (g, x, y) -> orrery(g, m, x, y)));
         for (int i = -1; i < StarSystems.SLOTS; i++) {
             final int slot = i;
-            root.addWidget(hit(13 + (i + 1) * 40, 167, 30, 30, c -> MegaScreen.act(m, "select_" + slot, c)));
+            pane.addWidget(hit(50 + (i + 1) * 40, ToolControls.PANE_TOP + 17, 30, 30,
+                    c -> MegaScreen.act(m, "select_" + slot, c)));
         }
-        root.addWidget(MegaUI.button(L, 8, 215, 54, 13, P + ".ui.forge", () -> m.stage() != Stage.IDLE,
-                c -> MegaScreen.act(m, "forge", c)));
-        root.addWidget(MegaUI.button(L, 65, 215, 54, 13, P + ".ui.cancel", () -> false,
-                c -> MegaScreen.act(m, "cancel", c)));
-        root.addWidget(MegaUI.button(L, 123, 215, 54, 13, P + ".ui.travel", () -> false, c -> {
-            if (!c.isRemote && player instanceof ServerPlayer sp) m.travel(sp, m.selected());
-        }));
-        root.addWidget(MegaUI.button(L, 181, 215, 54, 13, P + ".ui.manual", () -> "manual".equals(nav.open),
-                c -> nav.toggle("manual")));
-        root.addWidget(MegaUI.button(L, 238, 215, 54, 13, "gtna.ui.o.power", m::isWorkingEnabled, c -> {
-            if (!c.isRemote) m.setWorkingEnabled(!m.isWorkingEnabled());
-        }));
-        root.addWidget(MegaUI.manual(L, 8, 22, 284, 188, P, MANUAL_LINES, PAGE_LINES, nav));
-        return MegaUI.ui(root, m, player);
+        tab.addWidget(pane);
+
+        tab.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 0, 152, 140, 22,
+                Component.translatable(P + ".ui.travel"), c -> {
+                    if (!c.isRemote && player instanceof ServerPlayer sp) m.travel(sp, m.selected());
+                }));
+        tab.addWidget(MegaToolScreen.powerButton(THEME, 264, 152, 110, 22, m));
+        tab.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> stageLabel(m),
+                () -> m.isFormed() ? THEME.text() : RED,
+                () -> m.message().isEmpty() ? "" : MegaScreen.tr(P, "msg." + m.message())));
+        return tab;
+    }
+
+    private static String stageLabel(SystemCreatorMachine m) {
+        Stage s = m.stage();
+        if (s == Stage.IDLE) return MegaScreen.tr(P, "idle");
+        return MegaScreen.tr(P, "stage." + s.name().toLowerCase(Locale.ROOT)) +
+                String.format(" %.0f%%", m.progress() * 100);
     }
 
     static String kindName(Kind k) {
         return MegaScreen.tr(P, "kind." + k.name().toLowerCase(Locale.ROOT));
     }
-
-    // ------------------------------------------------------------------ the forge core
 
     @OnlyIn(Dist.CLIENT)
     private static void core(GuiGraphics g, SystemCreatorMachine m, int cx, int cy) {
@@ -82,52 +143,49 @@ public final class SystemCreatorScreen {
         double t = MegaArt.time();
         Kind k = m.kind();
         double p = m.progress();
-        // Four stage arcs round the window: gather, collapse, ignite, settle.
         double[] edges = { 0, 0.4, 0.7, 0.85, 1 };
         int[] colours = { 0xFF7FA8FF, 0xFFFF7AD0, 0xFFFFD27A, 0xFFB48CFF };
         for (int a = 0; a < 4; a++) {
-            int n = (int) (2 * Math.PI * 58 * (edges[a + 1] - edges[a]) * 1.6);
+            int n = (int) (2 * Math.PI * 54 * (edges[a + 1] - edges[a]) * 1.6);
             for (int i = 0; i < n; i++) {
                 double f = edges[a] + (edges[a + 1] - edges[a]) * i / n;
                 double ang = 2 * Math.PI * f;
                 int c = f <= p ? colours[a] : dim(colours[a], 0.25);
-                for (int w = 0; w < 3; w++) px(g, cx + (int) Math.round(Math.sin(ang) * (58 - w)),
-                        cy - (int) Math.round(Math.cos(ang) * (58 - w)), c);
+                for (int w = 0; w < 3; w++) px(g, cx + (int) Math.round(Math.sin(ang) * (54 - w)),
+                        cy - (int) Math.round(Math.cos(ang) * (54 - w)), c);
             }
         }
         if (!m.isFormed()) {
-            centre(g, net.minecraft.network.chat.Component.translatable("gtceu.multiblock.invalid_structure")
-                    .getString(), cx, cy - 4, RED);
+            centre(g, Component.translatable("gtceu.multiblock.invalid_structure").getString(), cx, cy - 4, RED);
             return;
         }
         switch (s) {
             case IDLE -> {
                 for (int i = 0; i < 40; i++) {
-                    double a = i * 2.39996 + t * 0.1, r = 8 + (i * 37 % 40);
-                    px(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), dim(L.dim(), 0.5));
+                    double a = i * 2.39996 + t * 0.1, r = 8 + (i * 37 % 38);
+                    px(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r), dim(THEME.textDim(), 0.5));
                 }
-                centre(g, MegaScreen.tr(P, "idle"), cx, cy - 4, L.dim());
+                centre(g, MegaScreen.tr(P, "idle"), cx, cy - 4, THEME.textDim());
             }
             case GATHER -> {
-                // Gas spirals in from the edge.
                 double fill = m.gathered() / (double) CreatorPhysics.hydrogen(k);
                 for (int i = 0; i < 260; i++) {
-                    double a = i * 2.39996 + t * (0.6 + (i % 7) * 0.05), r = 50 * (1 - ((i * 0.618 + t * 0.15) % 1));
+                    double a = i * 2.39996 + t * (0.6 + (i % 7) * 0.05), r = 46 * (1 - ((i * 0.618 + t * 0.15) % 1));
                     int c = i % 3 == 0 ? 0xFFFF7AD0 : 0xFF7FA8FF;
                     if (i < 60 + 200 * fill) px(g, cx + (int) (Math.cos(a) * r), cy + (int) (Math.sin(a) * r * 0.8),
-                            dim(c, 0.35 + 0.65 * (1 - r / 50)));
+                            dim(c, 0.35 + 0.65 * (1 - r / 46)));
                 }
             }
             case COLLAPSE -> {
                 int r = (int) Math.round(28 - 16 * (p - 0.4) / 0.3);
                 for (int i = 0; i < 300; i++) {
-                    double rr = r + 4 + (i % 30), a = i * 0.21 + t * 2.0 * Math.pow(r / rr, 1.5);
+                    double rr = r + 4 + (i % 28), a = i * 0.21 + t * 2.0 * Math.pow(r / rr, 1.5);
                     px(g, cx + (int) (Math.cos(a) * rr), cy + (int) (Math.sin(a) * rr * 0.25), 0xFFFFB070);
                 }
                 MegaArt.star(g, cx, cy, Math.max(4, r / 2), 1800 + 1700 * (p - 0.4) / 0.3);
-                MegaArt.jetVertical(g, cx, cy - 6, -1, 44, 1, 4, new float[] { 0.8f, 0.9f, 1 },
+                MegaArt.jetVertical(g, cx, cy - 6, -1, 40, 1, 4, new float[] { 0.8f, 0.9f, 1 },
                         new float[] { 0.5f, 0.3f, 1 });
-                MegaArt.jetVertical(g, cx, cy + 6, 1, 44, 1, 4, new float[] { 0.8f, 0.9f, 1 },
+                MegaArt.jetVertical(g, cx, cy + 6, 1, 40, 1, 4, new float[] { 0.8f, 0.9f, 1 },
                         new float[] { 0.5f, 0.3f, 1 });
             }
             case IGNITE, STABILIZE -> {
@@ -136,21 +194,20 @@ public final class SystemCreatorScreen {
                     int r = k == Kind.NEUTRON_STAR ? 5 : (int) Math.round(18 * StarPhysics.drawnScale(k, k.mass));
                     MegaArt.star(g, cx, cy, Math.max(4, r), StarPhysics.temperature(k, k.mass));
                 }
-                if (s == Stage.IGNITE) MegaArt.beam(g, cx, cy + 54, cx, cy + 20, 0xFFFFF0B0);
+                if (s == Stage.IGNITE) MegaArt.beam(g, cx, cy + 50, cx, cy + 20, 0xFFFFF0B0);
             }
         }
         if (s != Stage.IDLE) centre(g, MegaScreen.tr(P, "stage." + s.name().toLowerCase(Locale.ROOT)) +
-                String.format(" %.0f%%", p * 100), cx, cy + 40, L.glow());
+                String.format(" %.0f%%", p * 100), cx, cy + 36, THEME.text());
         String msg = m.message();
-        if (!msg.isEmpty()) centre(g, MegaScreen.tr(P, "msg." + msg), cx, cy + 28, msg.equals("made") ? GREEN :
+        if (!msg.isEmpty()) centre(g, MegaScreen.tr(P, "msg." + msg), cx, cy + 24, msg.equals("made") ? GREEN :
                 YELLOW);
     }
 
-    /** Hertzsprung–Russell chart: hot on the left, bright at the top; each kind a dot in its colour. */
     @OnlyIn(Dist.CLIENT)
     private static void hrChart(GuiGraphics g, SystemCreatorMachine m, int x, int y) {
-        g.fill(x + 6, y + 50, x + 60, y + 51, L.line());
-        g.fill(x + 6, y + 4, x + 7, y + 51, L.line());
+        g.fill(x + 6, y + 50, x + 60, y + 51, THEME.line());
+        g.fill(x + 6, y + 4, x + 7, y + 51, THEME.line());
         for (Kind k : CreatorPhysics.KINDS) {
             double temp = Math.max(2000, Math.min(40000, StarPhysics.temperature(k, k.mass)));
             double lum = Math.max(1e-3, StarPhysics.luminosity(k, k.mass));
@@ -164,31 +221,30 @@ public final class SystemCreatorScreen {
             int c = k == Kind.BLACK_HOLE ? 0xFF000000 : MegaArt.rgb(MegaFx.blackbody(temp), 1);
             disc(g, px, py, on ? 3 : 2, c);
             if (k == Kind.BLACK_HOLE) ellipse(g, px, py, 3, 3, 0xFFFFC080, 0);
-            if (on) ellipse(g, px, py, 5, 5, L.glow(), 0);
+            if (on) ellipse(g, px, py, 5, 5, THEME.text(), 0);
             boolean locked = CreatorPhysics.phase(k) > Math.max(1, m.phases());
             if (locked) px(g, px + 3, py - 3, RED);
         }
-        text(g, kindName(m.kind()), x + 2, y + 52, L.glow(), false);
+        text(g, kindName(m.kind()), x + 2, y + 52, THEME.text(), false);
     }
 
     @OnlyIn(Dist.CLIENT)
     private static void cost(GuiGraphics g, SystemCreatorMachine m, int x, int y) {
         Kind k = m.kind();
         text(g, String.format("H %.1fM mB", CreatorPhysics.hydrogen(k) / 1e6), x + 3, y + 2, 0xFF7FA8FF, false);
-        text(g, "Ψ " + sci(CreatorPhysics.psi(k, m.metallicity())), x + 3, y + 11, L.glow(), false);
-        text(g, "Fe " + CreatorPhysics.dust(k, m.metallicity()), x + 3, y + 20, 0xFFC0A090, false);
+        text(g, "Ψ " + sci(CreatorPhysics.psi(k, m.metallicity())), x + 3, y + 14, THEME.text(), false);
+        text(g, "Fe " + CreatorPhysics.dust(k, m.metallicity()), x + 3, y + 26, 0xFFC0A090, false);
     }
 
     @OnlyIn(Dist.CLIENT)
     private static void era(GuiGraphics g, SystemCreatorMachine m, int x, int y) {
         int made = (int) m.systems()[21];
         int lvl = CreatorPhysics.era(made);
-        centre(g, MegaScreen.tr(P, "era"), x + 31, y + 2, L.dim());
-        centre(g, lvl == 0 ? "-" : "I".repeat(lvl), x + 31, y + 12, lvl > 0 ? L.accent() : L.dim());
-        centre(g, MegaScreen.tr(P, "made", made), x + 31, y + 21, L.dim());
+        centre(g, MegaScreen.tr(P, "era"), x + 31, y + 2, THEME.textDim());
+        centre(g, lvl == 0 ? "-" : "I".repeat(lvl), x + 31, y + 14, lvl > 0 ? THEME.accent() : THEME.textDim());
+        centre(g, MegaScreen.tr(P, "made", made), x + 31, y + 26, THEME.textDim());
     }
 
-    /** The seven systems as small suns; the selected one with its facts. */
     @OnlyIn(Dist.CLIENT)
     private static void orrery(GuiGraphics g, SystemCreatorMachine m, int x, int y) {
         double[] v = m.systems();
@@ -198,7 +254,7 @@ public final class SystemCreatorScreen {
             boolean sel = i == m.selected();
             int kind = (int) v[e];
             if (kind < 0) {
-                ellipse(g, cx, cy, 6, 6, L.line(), 3);
+                ellipse(g, cx, cy, 6, 6, THEME.line(), 3);
             } else {
                 Kind k = Kind.values()[kind];
                 if (k == Kind.BLACK_HOLE) MegaArt.blackHole(g, cx, cy, 4, 8000);
@@ -206,13 +262,13 @@ public final class SystemCreatorScreen {
                         (int) Math.round(7 * StarPhysics.drawnScale(k, v[e + 1]))),
                         StarPhysics.temperature(k, v[e + 1]));
             }
-            if (sel) ellipse(g, cx, cy, 13, 13, L.glow(), 0);
+            if (sel) ellipse(g, cx, cy, 13, 13, THEME.text(), 0);
             if (i == m.targetSlot() && m.stage() != Stage.IDLE) ellipse(g, cx, cy, 11, 11, 0xFFFFD27A, 2);
-            centre(g, i < 0 ? "N" : String.valueOf(i + 1), cx, cy + 15, sel ? L.glow() : L.dim());
+            centre(g, i < 0 ? "N" : String.valueOf(i + 1), cx, cy + 15, sel ? THEME.text() : THEME.textDim());
         }
         int s = m.selected(), e = (s + 1) * 3;
         String info = v[e] < 0 ? MegaScreen.tr(P, "empty") : kindName(Kind.values()[(int) v[e]]) +
                 String.format(" · %.2f M☉ · Z %.1f", v[e + 1], v[e + 2]);
-        right(g, info, x + 280, y + 34, L.dim());
+        right(g, info, x + 280, y + 40, THEME.textDim());
     }
 }
