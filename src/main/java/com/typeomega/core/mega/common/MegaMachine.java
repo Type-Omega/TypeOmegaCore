@@ -11,6 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 
 import com.raishxn.gtna.common.machine.multiblock.originals.OriginalMachine;
@@ -54,6 +56,7 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     private boolean started;
     private boolean recount = true;
     private int sinceCount;
+    private int alertCooldown;
 
     protected MegaMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
@@ -138,9 +141,13 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
 
     @Override
     public void onStructureFormed() {
+        boolean firstForm = !started;
         super.onStructureFormed();
         started = true;
         recount = true;
+        if (firstForm && getLevel() instanceof ServerLevel sl && sl.getGameTime() > 40) {
+            playMegaSound(sl, TypeOmegaMegaSounds.FORM.get(), 3.0f);
+        }
     }
 
     /**
@@ -163,10 +170,14 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
 
     @Override
     public void onStructureInvalid() {
+        boolean wasRunning = running;
         started = false;
         release();
         running = false;
         stopped();
+        if (wasRunning && getLevel() instanceof ServerLevel sl) {
+            playMegaSound(sl, TypeOmegaMegaSounds.STOP.get(), 4.0f);
+        }
         super.onStructureInvalid();
     }
 
@@ -179,9 +190,13 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     public void setWorkingEnabled(boolean enabled) {
         super.setWorkingEnabled(enabled);
         if (!enabled) {
+            boolean wasRunning = running;
             release();
             running = false;
             stopped();
+            if (wasRunning && getLevel() instanceof ServerLevel sl) {
+                playMegaSound(sl, TypeOmegaMegaSounds.STOP.get(), 4.0f);
+            }
         }
     }
 
@@ -194,11 +209,18 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     @Override
     protected final void secondTick(ServerLevel level) {
         if (recount || ++sinceCount >= RECOUNT_SECONDS) countPhases(level);
+        if (alertCooldown > 0) alertCooldown--;
         simulated = environment() != null;
+        boolean wasRunning = running;
         if (!inPlace() || phases < 1 || shape() == null) {
             release();
             running = false;
             stopped();
+            if (wasRunning) playMegaSound(level, TypeOmegaMegaSounds.STOP.get(), 4.0f);
+            else if (isWorkingEnabled() && alertCooldown == 0) {
+                playMegaSound(level, TypeOmegaMegaSounds.ALERT.get(), 2.0f);
+                alertCooldown = 10;
+            }
             return;
         }
         running = megaSecond(level);
@@ -206,6 +228,17 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         if (running && captured && phases > capturedPhases) release();
         if (running) capture();
         else release();
+        if (!wasRunning && running) playMegaSound(level, TypeOmegaMegaSounds.START.get(), 4.0f);
+        else if (wasRunning && !running) playMegaSound(level, TypeOmegaMegaSounds.STOP.get(), 4.0f);
+        if (!running && isWorkingEnabled() && !blocked().isEmpty() && alertCooldown == 0) {
+            playMegaSound(level, TypeOmegaMegaSounds.ALERT.get(), 2.0f);
+            alertCooldown = 10;
+        }
+    }
+
+    private void playMegaSound(ServerLevel level, SoundEvent sound, float volume) {
+        level.playSound(null, getPos(), sound, SoundSource.BLOCKS, volume,
+                TypeOmegaMegaSounds.pitchFor(shapeName()));
     }
 
     /** One second of work with the structure formed and in place; returns whether it runs (moving pieces turn). */

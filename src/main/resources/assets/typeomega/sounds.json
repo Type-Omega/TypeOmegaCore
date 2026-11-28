@@ -1,0 +1,83 @@
+{
+  "mega.form": {
+    "sounds": ["typeomega:mega/form"]
+  },
+  "mega.start": {
+    "sounds": ["typeomega:mega/start"]
+  },
+  "mega.stop": {
+    "sounds": ["typeomega:mega/stop"]
+  },
+  "mega.alert": {
+    "sounds": ["typeomega:mega/alert"]
+  },
+  "mega.loop.assembly_yard": {
+    "sounds": ["typeomega:mega/loop_assembly_yard"]
+  },
+  "mega.loop.basement_gateway": {
+    "sounds": ["typeomega:mega/loop_basement_gateway"]
+  },
+  "mega.loop.birch_world": {
+    "sounds": ["typeomega:mega/loop_birch_world"]
+  },
+  "mega.loop.cosmodrome": {
+    "sounds": ["typeomega:mega/loop_cosmodrome"]
+  },
+  "mega.loop.disintegrator": {
+    "sounds": ["typeomega:mega/loop_disintegrator"]
+  },
+  "mega.loop.equatorial_shipyard": {
+    "sounds": ["typeomega:mega/loop_equatorial_shipyard"]
+  },
+  "mega.loop.fusion_suppressor": {
+    "sounds": ["typeomega:mega/loop_fusion_suppressor"]
+  },
+  "mega.loop.hraemc": {
+    "sounds": ["typeomega:mega/loop_hraemc"]
+  },
+  "mega.loop.kugelblitz": {
+    "sounds": ["typeomega:mega/loop_kugelblitz"]
+  },
+  "mega.loop.matrioshka_brain": {
+    "sounds": ["typeomega:mega/loop_matrioshka_brain"]
+  },
+  "mega.loop.neutronium_gigaforge": {
+    "sounds": ["typeomega:mega/loop_neutronium_gigaforge"]
+  },
+  "mega.loop.nidavellir": {
+    "sounds": ["typeomega:mega/loop_nidavellir"]
+  },
+  "mega.loop.penrose_sphere": {
+    "sounds": ["typeomega:mega/loop_penrose_sphere"]
+  },
+  "mega.loop.planetary_seeder_nexus": {
+    "sounds": ["typeomega:mega/loop_planetary_seeder_nexus"]
+  },
+  "mega.loop.qso": {
+    "sounds": ["typeomega:mega/loop_qso"]
+  },
+  "mega.loop.star_lifter": {
+    "sounds": ["typeomega:mega/loop_star_lifter"]
+  },
+  "mega.loop.stellar_engine": {
+    "sounds": ["typeomega:mega/loop_stellar_engine"]
+  },
+  "mega.loop.stellar_harvester": {
+    "sounds": ["typeomega:mega/loop_stellar_harvester"]
+  },
+  "mega.loop.stellar_hoop": {
+    "sounds": ["typeomega:mega/loop_stellar_hoop"]
+  },
+  "mega.loop.suprashell": {
+    "sounds": ["typeomega:mega/loop_suprashell"]
+  },
+  "mega.loop.system_creator": {
+    "sounds": ["typeomega:mega/loop_system_creator"]
+  },
+  "mega.loop.tokamak": {
+    "sounds": ["typeomega:mega/loop_tokamak"]
+  },
+  "mega.loop.yggdrasil": {
+    "sounds": ["typeomega:mega/loop_yggdrasil"]
+  }
+}

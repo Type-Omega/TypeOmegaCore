@@ -276,7 +276,10 @@ public final class MegaRenderer {
         @Override
         public void render(MegaMachine machine, float partialTicks, PoseStack poseStack,
                            MultiBufferSource buffer, int light, int overlay) {
-            if (machine.getLevel() != null && machine.isFormed()) QUEUE.put(machine.getPos().immutable(), machine);
+            if (machine.getLevel() != null && machine.isFormed()) {
+                QUEUE.put(machine.getPos().immutable(), machine);
+                MegaSoundClient.observe(machine);
+            }
         }
 
         @Override

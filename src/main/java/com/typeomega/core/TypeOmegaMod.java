@@ -52,6 +52,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.mega.blocks.MegaHullBlocks.init();
         com.typeomega.core.mega.typezero.TypeZeroMegas.init();
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        com.typeomega.core.mega.common.TypeOmegaMegaSounds.register(modBus);
         com.typeomega.core.miner.TypeOmegaMiners.registerSerializers(modBus);
         com.typeomega.core.data.TypeOmegaCreativeTabs.register(modBus);
         com.typeomega.core.loot.GTOreFortune.register(modBus);
@@ -60,9 +61,12 @@ public final class TypeOmegaMod {
         modBus.addListener(this::registerMaterials);
         modBus.addGenericListener(GTRecipeType.class, this::registerRecipeTypes);
         modBus.addGenericListener(MachineDefinition.class, this::registerMachines);
-        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() &&
-                com.typeomega.core.mega.TypeOmegaMegastructures.gtna())
-            modBus.addListener(com.typeomega.core.mega.common.client.MegaFxShaders::register);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.common.client.MegaSoundClient::onClientTick);
+            MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.common.client.MegaSoundClient::onPlaySound);
+            if (com.typeomega.core.mega.TypeOmegaMegastructures.gtna())
+                modBus.addListener(com.typeomega.core.mega.common.client.MegaFxShaders::register);
+        }
         com.typeomega.core.integration.ae.TypeOmegaAe.init();
         com.typeomega.core.integration.ae.AeLang.init();
         com.typeomega.core.integration.ae.upload.PatternUpload.init();
