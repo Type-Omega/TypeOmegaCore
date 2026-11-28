@@ -75,24 +75,30 @@ public final class MegaSkyStar {
             }
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            float pulse = MegaRenderConfig.skyEventsEnabled() ? starPulse(sky.kind(), time) : 1.0f;
             if (hole) {
-                set(glow, 11, mix(hot, 0.6f), new float[] { 1, 0.5f, 0.2f, 1 }, new float[] { 0.9f, 0, 0, 0 },
-                        null, null);
+                set(glow, 11, mix(hot, 0.6f * pulse), new float[] { 1, 0.5f, 0.2f, 1 },
+                        new float[] { 0.9f * pulse, 0, 0, 0 }, null, null);
                 draw(MegaFxMeshes.sphere(), new Matrix4f(model).scale(r * 1.04f), proj, glow);
                 // Halo seen nearly face-on from the planet: a full ring of lensed disk light.
                 float size = r * 2.6f;
-                set(glow, 12, hot, new float[] { 0.9f, 0.4f, 0.7f, 1 }, new float[] { 0.8f, r * 1.04f / size, 0, 0 },
+                set(glow, 12, scale(hot, pulse), new float[] { 0.9f * pulse, 0.4f * pulse, 0.7f * pulse, 1 },
+                        new float[] { 0.8f * pulse, r * 1.04f / size, 0, 0 },
                         new float[] { 0, 1, 0.2f, 0 }, new float[] { size, 0, 0, 0 });
                 draw(MegaFxMeshes.quad(), model, proj, glow);
             } else {
                 // Corona with streamers, then the wide bloom (as the in-world stars).
-                set(glow, 7, hot, new float[] { hot[0], hot[1] * 0.7f, hot[2] * 0.5f, 1 },
-                        new float[] { 0.6f, 1 / 3.2f, 4.2f, 0.85f }, new float[4], new float[] { r * 3.2f, r, r, 0 });
+                set(glow, 7, scale(hot, pulse), new float[] { hot[0] * pulse, hot[1] * 0.7f * pulse,
+                        hot[2] * 0.5f * pulse, 1 },
+                        new float[] { 0.6f * pulse, 1 / 3.2f, 4.2f, 0.85f }, new float[4],
+                        new float[] { r * 3.2f * (0.92f + 0.08f * pulse), r, r, 0 });
                 draw(MegaFxMeshes.quad(), model, proj, glow);
-                set(glow, 7, scale(hot, 0.32f), scale(hot, 0.12f), new float[] { 0.3f, 1 / 8.5f, 5.5f, 0 },
+                set(glow, 7, scale(hot, 0.32f * pulse), scale(hot, 0.12f * pulse),
+                        new float[] { 0.3f * pulse, 1 / 8.5f, 5.5f, 0 },
                         new float[4], new float[] { r * 8.5f, r, r, 0 });
                 draw(MegaFxMeshes.quad(), model, proj, glow);
             }
+            MegaSkyAmbience.drawAmbience(event, sky, time, glow);
         } finally {
             VertexBuffer.unbind();
             RenderSystem.depthMask(true);
@@ -101,6 +107,19 @@ public final class MegaSkyStar {
             RenderSystem.defaultBlendFunc();
             RenderSystem.enableCull();
         }
+    }
+
+    /** Star-type pulse modulation for the corona/halo (PROPOSTA_CEU_VIVO_v01). */
+    private static float starPulse(Kind kind, float time) {
+        return switch (kind) {
+            // EN: Neutron star / pulsar beams sweep at 1.8 Hz.
+            // PT: Estrela de nêutrons / pulsar pulsa em 1,8 Hz.
+            // ZH: 中子星/脉冲星以 1.8 Hz 周期闪烁。
+            case NEUTRON_STAR -> 0.72f + 0.58f * (float) Math.pow(0.5 + 0.5 * Math.sin(time * Math.PI * 3.6), 4.0);
+            case BLACK_HOLE -> 1.0f + 0.14f * (float) (Math.sin(time * 3.1) * Math.cos(time * 1.7));
+            case RED_DWARF -> 1.0f + 0.45f * (float) Math.pow(Math.max(0.0, Math.sin(time * Math.PI / 12.0)), 10.0);
+            default -> 1.0f + 0.08f * (float) Math.sin(time * 0.7);
+        };
     }
 
     private static float[] scale(float[] c, float f) {

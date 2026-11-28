@@ -12,6 +12,8 @@ public final class MegaRenderConfig {
     private static final ForgeConfigSpec.BooleanValue MODEL_OVERLAY;
     private static final ForgeConfigSpec.BooleanValue MEGA_SOUNDS_ENABLED;
     private static final ForgeConfigSpec.DoubleValue MEGA_LOOP_VOLUME;
+    private static final ForgeConfigSpec.BooleanValue SKY_EVENTS_ENABLED;
+    private static final ForgeConfigSpec.DoubleValue SKY_EVENT_INTENSITY;
 
     static {
         var builder = new ForgeConfigSpec.Builder();
@@ -28,6 +30,14 @@ public final class MegaRenderConfig {
                 .comment("Volume multiplier for continuous megastructure working loops.")
                 .translation("typeomega.config.mega_loop_volume")
                 .defineInRange("megaLoopVolume", 0.35, 0.0, 1.0);
+        SKY_EVENTS_ENABLED = builder
+                .comment("Render dynamic sky ambience in star systems (nebulae, star pulses, shooting stars, quasars).")
+                .translation("typeomega.config.sky_events_enabled")
+                .define("skyEventsEnabled", true);
+        SKY_EVENT_INTENSITY = builder
+                .comment("Intensity multiplier for dynamic star-system sky events.")
+                .translation("typeomega.config.sky_event_intensity")
+                .defineInRange("skyEventIntensity", 1.0, 0.0, 1.5);
         SPEC = builder.build();
     }
 
@@ -57,6 +67,24 @@ public final class MegaRenderConfig {
             return MEGA_LOOP_VOLUME.get().floatValue();
         } catch (IllegalStateException notLoaded) {
             return 0.35f;
+        }
+    }
+
+    /** Whether dynamic sky events are enabled in star systems; defaults to {@code true} before config load. */
+    public static boolean skyEventsEnabled() {
+        try {
+            return SKY_EVENTS_ENABLED.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
+
+    /** Intensity multiplier for dynamic star-system sky events; defaults to {@code 1.0f} before config load. */
+    public static float skyEventIntensity() {
+        try {
+            return SKY_EVENT_INTENSITY.get().floatValue();
+        } catch (IllegalStateException notLoaded) {
+            return 1.0f;
         }
     }
 }
