@@ -27,7 +27,10 @@ public final class TypeOmegaBalance {
         recipes.hardRedstoneRecipes = false;
         recipes.hardToolArmorRecipes = false;
         recipes.hardMiscRecipes = false;
-        recipes.hardGlassRecipes = true;
+        // EN: Glass smelts in a furnace again so the steam boilers and extractor do not wait for steel (D-455).
+        // PT: O vidro volta à fornalha para as caldeiras e o extrator a vapor não esperarem o aço (D-455).
+        // ZH: 玻璃重新可用熔炉烧制，蒸汽锅炉和提取机无需等待钢（D-455）。
+        recipes.hardGlassRecipes = false;
         recipes.nerfPaperCrafting = true;
         recipes.hardAdvancedIronRecipes = true;
         recipes.hardDyeRecipes = false;
