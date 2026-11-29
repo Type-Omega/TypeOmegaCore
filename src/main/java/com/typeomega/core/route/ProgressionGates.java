@@ -69,6 +69,16 @@ public final class ProgressionGates {
         VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("wrought_iron_from_hot_iron"),
                 com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper.get(TagPrefix.ingot, GTMaterials.WroughtIron), "h", "H", 'H',
                 com.typeomega.core.data.TypeOmegaItems.HOT_IRON_INGOT.asStack());
+        // EN: GT emerald ore only spawns in the Nether, which stays closed in Type 0; two vanilla gems pressed in
+        // the LV Compressor give the flawless gem for the MV emitter and sensor (D-458).
+        // PT: O minério de esmeralda do GT só nasce no Nether, fechado no Tipo 0; duas gemas vanilla prensadas no
+        // Compressor LV dão a gema perfeita do emissor e do sensor MV (D-458).
+        // ZH: GT 绿宝石矿只生成于下界，而下界在 0 型阶段关闭；两颗原版绿宝石在 LV 压缩机中压成无瑕绿宝石，
+        // 供 MV 发射器和传感器使用（D-458）。
+        GTRecipeTypes.COMPRESSOR_RECIPES.recipeBuilder(TypeOmegaMod.id("flawless_emerald_from_gems"))
+                .inputItems(new ItemStack(Items.EMERALD, 2))
+                .outputItems(TagPrefix.gemFlawless, GTMaterials.Emerald)
+                .duration(300).EUt(GTValues.VA[GTValues.LV]).save(provider);
         if (ModList.get().isLoaded("industrial_platform")) {
             VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("platform_builder"),
                     new ItemStack(ForgeRegistries.ITEMS.getValue(
