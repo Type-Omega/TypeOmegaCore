@@ -61,6 +61,14 @@ public final class ProgressionGates {
                 "SGS", "PBP", "PWP", 'S', new MaterialEntry(TagPrefix.screw, GTMaterials.WroughtIron),
                 'G', Tags.Items.GLASS_PANES, 'B', new ItemStack(Items.BOOK),
                 'P', new MaterialEntry(TagPrefix.plate, GTMaterials.WroughtIron), 'W', new ItemStack(Items.REDSTONE));
+        // EN: Wrought iron in the first chapter without a compressor: heat the iron ingot, then hammer it (D-455).
+        // PT: Ferro forjado no primeiro capítulo sem compressor: aquece o lingote de ferro e martela (D-455).
+        // ZH: 第一章无需压缩机即可获得锻铁：先加热铁锭，再用锤子锻打（D-455）。
+        VanillaRecipeHelper.addSmeltingRecipe(provider, TypeOmegaMod.id("hot_iron_ingot"),
+                new ItemStack(Items.IRON_INGOT), com.typeomega.core.data.TypeOmegaItems.HOT_IRON_INGOT.asStack(), 0.1f);
+        VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("wrought_iron_from_hot_iron"),
+                com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper.get(TagPrefix.ingot, GTMaterials.WroughtIron), "h", "H", 'H',
+                com.typeomega.core.data.TypeOmegaItems.HOT_IRON_INGOT.asStack());
         if (ModList.get().isLoaded("industrial_platform")) {
             VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("platform_builder"),
                     new ItemStack(ForgeRegistries.ITEMS.getValue(

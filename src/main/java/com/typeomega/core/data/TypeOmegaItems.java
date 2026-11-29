@@ -28,6 +28,15 @@ public final class TypeOmegaItems {
                     TypeOmegaMod.id("item/carbon_anode")))
             .register();
 
+    /**
+     * Iron ingot heated in a furnace; hammered on the crafting grid it becomes wrought iron, the 0.0 route before any
+     * compressor or alloy smelter (D-455, after GTO). Placeholder texture tinted from the GTCEu ingot.
+     */
+    public static final ItemEntry<Item> HOT_IRON_INGOT = TypeOmegaMod.REGISTRATE.item("hot_iron_ingot", Item::new)
+            .lang("Hot Iron Ingot")
+            .model((context, provider) -> provider.generated(context, TypeOmegaMod.id("item/hot_iron_ingot")))
+            .register();
+
     /** Records a bedrock vein for the Entangled Miner (D-310). Placeholder texture until the author draws one. */
     public static final ItemEntry<com.typeomega.core.miner.VeinCardItem> VEIN_CARD = TypeOmegaMod.REGISTRATE
             .item("vein_card", com.typeomega.core.miner.VeinCardItem::new)
