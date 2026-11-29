@@ -116,13 +116,22 @@ public final class AE2Gates {
         for (String[] kind : kinds) {
             String print = kind[0].equals("silicon") ? "ae2:printed_silicon" : "ae2:printed_" + kind[0] + "_processor";
             GTRecipeTypes.LASER_ENGRAVER_RECIPES.recipeBuilder(TypeOmegaMod.id("ae2/printed_" + kind[0]))
-                    .inputItems(item("gtceu:" + kind[1] + "_plate", 1))
+                    // EN: The diamond goes in as a gem: its plate needs the LV Cutter of 0.3, and AE2 opens in 0.2
+                    // EN: (D-415, D-456).
+                    // PT: O diamante entra como gema: a placa pede a Cortadora LV do 0,3, e o AE2 abre no 0,2
+                    // PT: (D-415, D-456).
+                    // ZH: 钻石以宝石形式投入：其板材需要 0.3 的 LV 切割机，而 AE2 在 0.2 开放（D-415、D-456）。
+                    .inputItems(kind[1].equals("diamond") ? new net.minecraft.world.item.ItemStack(
+                            net.minecraft.world.item.Items.DIAMOND) : item("gtceu:" + kind[1] + "_plate", 1))
                     .notConsumable(item("ae2:" + kind[0] + (kind[0].equals("silicon") ? "" : "_processor") + "_press",
                             1))
                     .outputItems(item(print, 1))
                     .duration(200).EUt(LV).save(provider);
             if (kind[0].equals("silicon")) continue;
-            GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("ae2/" + kind[0] + "_processor"))
+            // EN: Processors in the LV Assembler of 0.2; the Circuit Assembler only arrives in 0.3 (D-456).
+            // PT: Processadores no Assembler LV do 0,2; a Montadora de Circuitos só chega no 0,3 (D-456).
+            // ZH: 处理器在 0.2 的 LV 组装机中制作；电路组装机要到 0.3 才出现（D-456）。
+            GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("ae2/" + kind[0] + "_processor"))
                     .inputItems(item(print, 1))
                     .inputItems(item("ae2:printed_silicon", 1))
                     .inputItems(TagPrefix.dust, GTMaterials.Redstone)

@@ -57,7 +57,7 @@ public final class ProgressionGateGameTests {
         if (ModList.get().isLoaded("ae2")) {
             removed.addAll(AE2Gates.ids());
             kept.addAll(List.of("typeomega:laser_engraver/ae2/printed_logic",
-                    "typeomega:circuit_assembler/ae2/logic_processor",
+                    "typeomega:assembler/ae2/logic_processor",
                     "typeomega:assembler/ae2/controller", "typeomega:assembler/ae2/drive",
                     "typeomega:assembler/ae2/molecular_assembler",
                     "typeomega:assembler/ae2/wireless_access_point", "typeomega:assembler/ae2/cell_component_16k",
@@ -103,7 +103,7 @@ public final class ProgressionGateGameTests {
         var manager = h.getLevel().getServer().getRecipeManager();
         for (String path : List.of("laser_engraver/ae2/printed_logic", "laser_engraver/ae2/printed_engineering",
                 "laser_engraver/ae2/printed_calculation", "laser_engraver/ae2/printed_silicon",
-                "circuit_assembler/ae2/logic_processor", "mixer/ae2/fluix_crystal", "assembler/ae2/annihilation_core",
+                "assembler/ae2/logic_processor", "mixer/ae2/fluix_crystal", "assembler/ae2/annihilation_core",
                 "assembler/ae2/formation_core", "assembler/ae2/controller", "assembler/ae2/drive",
                 "assembler/ae2/terminal", "assembler/ae2/item_cell_housing", "assembler/ae2/cell_component_1k")) {
             var recipe = (GTRecipe) manager.byKey(TypeOmegaMod.id(path)).orElse(null);
