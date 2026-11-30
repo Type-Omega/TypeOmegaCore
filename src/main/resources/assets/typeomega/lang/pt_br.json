@@ -1527,5 +1527,14 @@
   "typeomega.assembly_yard.ui.radar_pane": "Radar do Estaleiro",
   "typeomega.assembly_yard.ui.slipway_pane": "Rampas e Turno",
   "typeomega.assembly_yard.ui.phases": "Fases construídas",
+  "typeomega.basement_gateway.ui.rig_pane": "Núcleo do Buraco de Minhoca",
+  "typeomega.basement_gateway.ui.aperture_pane": "Abertura e Rendimento",
+  "typeomega.basement_gateway.ui.dust_lbl": "Pó Total",
+  "typeomega.basement_gateway.ui.gas_lbl": "Gás Total",
+  "typeomega.birch_world.ui.loop_pane": "Laço Temporal e Pagamento",
+  "typeomega.birch_world.ui.habitat_pane": "Camadas do Habitat",
+  "typeomega.birch_world.ui.districts_lbl": "Distritos",
+  "typeomega.disintegrator.ui.cutaway_pane": "Corte do Sistema",
+  "typeomega.disintegrator.ui.erased_lbl": "Apagados",
   "item.typeomega.hot_iron_ingot": "Lingote de Ferro Quente"
 }

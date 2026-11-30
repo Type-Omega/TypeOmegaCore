@@ -1527,5 +1527,14 @@
   "typeomega.assembly_yard.ui.radar_pane": "船坞雷达",
   "typeomega.assembly_yard.ui.slipway_pane": "船台与班次",
   "typeomega.assembly_yard.ui.phases": "已建造阶段",
+  "typeomega.basement_gateway.ui.rig_pane": "虫洞核心",
+  "typeomega.basement_gateway.ui.aperture_pane": "孔径与产出",
+  "typeomega.basement_gateway.ui.dust_lbl": "总粉尘",
+  "typeomega.basement_gateway.ui.gas_lbl": "总气体",
+  "typeomega.birch_world.ui.loop_pane": "时间回路与偿还",
+  "typeomega.birch_world.ui.habitat_pane": "栖息地壳层",
+  "typeomega.birch_world.ui.districts_lbl": "分区",
+  "typeomega.disintegrator.ui.cutaway_pane": "星系剖面",
+  "typeomega.disintegrator.ui.erased_lbl": "已抹除",
   "item.typeomega.hot_iron_ingot": "炽热铁锭"
 }
