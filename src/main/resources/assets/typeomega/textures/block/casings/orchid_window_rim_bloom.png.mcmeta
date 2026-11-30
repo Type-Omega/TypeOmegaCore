@@ -1,6 +1,7 @@
 {
     "ldlib": {
-        "emissive": true
+        "emissive": true,
+        "connection": "typeomega:block/casings/orchid_window_rim_bloom_ctm"
     },
     "shimmer": {
         "bloom": true

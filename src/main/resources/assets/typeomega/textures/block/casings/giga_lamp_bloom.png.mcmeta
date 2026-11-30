@@ -1,6 +1,7 @@
 {
     "ldlib": {
-        "emissive": true
+        "emissive": true,
+        "connection": "typeomega:block/casings/giga_lamp_bloom_ctm"
     },
     "shimmer": {
         "bloom": true

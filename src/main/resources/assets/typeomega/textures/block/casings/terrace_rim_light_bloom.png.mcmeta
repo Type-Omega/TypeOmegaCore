@@ -1,6 +1,7 @@
 {
     "ldlib": {
-        "emissive": true
+        "emissive": true,
+        "connection": "typeomega:block/casings/terrace_rim_light_bloom_ctm"
     },
     "shimmer": {
         "bloom": true
