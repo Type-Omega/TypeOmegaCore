@@ -74,6 +74,28 @@ public final class ProgressionGateGameTests {
         h.succeed();
     }
 
+    /** D-461: the first electric parts leave the crafting table for the GTNA Steam Manufacturer. */
+    @GameTest(template = "qa_empty_5x5", batch = "gates", timeoutTicks = 20)
+    public static void steamManufacturerMakesTheFirstElectricParts(GameTestHelper h) {
+        if (!com.typeomega.core.route.SteamManufacturerGates.active()) {
+            h.succeed();
+            return;
+        }
+        var manager = h.getLevel().getServer().getRecipeManager();
+        var present = com.typeomega.core.route.SteamManufacturerGates.REMOVED_IDS.stream()
+                .map(ResourceLocation::new).filter(id -> manager.byKey(id).isPresent()).toList();
+        // GTCEu puts the recipe type in the id: typeomega:hydraulic_manufacturing/steam_manufacturer/<part>.
+        var ids = manager.getRecipeIds().map(ResourceLocation::toString).toList();
+        var missing = List.of("vacuum_tube", "resistor", "electronic_circuit_lv", "electric_motor_lv",
+                "lv_machine_hull").stream()
+                .filter(p -> ids.stream().noneMatch(id -> id.startsWith(TypeOmegaMod.MOD_ID + ":") &&
+                        id.endsWith("steam_manufacturer/" + p)))
+                .toList();
+        h.assertTrue(present.isEmpty(), "crafting-table recipes still loaded: " + present);
+        h.assertTrue(missing.isEmpty(), "Steam Manufacturer recipes missing: " + missing);
+        h.succeed();
+    }
+
     @GameTest(template = "qa_empty_5x5", batch = "gates", timeoutTicks = 20)
     public static void terminalTakesRedstone(GameTestHelper h) {
         var manager = h.getLevel().getServer().getRecipeManager();
