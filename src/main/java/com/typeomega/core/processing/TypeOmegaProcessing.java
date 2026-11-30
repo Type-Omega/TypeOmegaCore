@@ -2,8 +2,6 @@ package com.typeomega.core.processing;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
-import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
@@ -59,11 +57,7 @@ public final class TypeOmegaProcessing {
                         .where('K', blocks(GTBlocks.CASING_COKE_BRICKS.get()))
                         .where('I', blocks(Blocks.IRON_BARS))
                         .where('F', Predicates.frames(GTMaterials.Steel))
-                        .where('J', blocks(ChemicalHelper.getBlock(TagPrefix.block, GTMaterials.Steel)))
-                        .where('R', blocks(GTBlocks.CASING_STEEL_GEARBOX.get()))
                         .where('O', blocks(GTBlocks.LAMPS.get(DyeColor.ORANGE).get()))
-                        .where('G', blocks(GTBlocks.CASING_GRATE.get()))
-                        .where('T', blocks(GTBlocks.STEEL_HULL.get()))
                         .where('.', Predicates.any())
                         .build();
             })
