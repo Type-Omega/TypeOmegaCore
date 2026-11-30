@@ -46,6 +46,7 @@ public final class TypeOmegaMod {
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onPlayerTick);
         com.typeomega.core.station.TypeOmegaStation.init();
         com.typeomega.core.kardashev.KardashevMeter.init();
+        com.typeomega.core.infohud.InfoHudText.registerLang();
         com.typeomega.core.decor.TypeOmegaPlushies.init();
         com.typeomega.core.data.rocket.TypeOmegaRocketBlocks.init();
         com.typeomega.core.mega.blocks.GigaBlocks.init();
@@ -62,6 +63,7 @@ public final class TypeOmegaMod {
         modBus.addGenericListener(GTRecipeType.class, this::registerRecipeTypes);
         modBus.addGenericListener(MachineDefinition.class, this::registerMachines);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            com.typeomega.core.infohud.client.InfoHudClient.init();
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.common.client.MegaSoundClient::onClientTick);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.common.client.MegaSoundClient::onPlaySound);
             if (com.typeomega.core.mega.TypeOmegaMegastructures.gtna())
