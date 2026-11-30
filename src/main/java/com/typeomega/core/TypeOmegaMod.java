@@ -48,6 +48,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.kardashev.KardashevMeter.init();
         com.typeomega.core.infohud.InfoHudText.registerLang();
         com.typeomega.core.data.HotIngotItem.registerLang();
+        com.typeomega.core.subsidiary.SubsidiaryCommand.registerLang();
         com.typeomega.core.decor.TypeOmegaPlushies.init();
         com.typeomega.core.data.rocket.TypeOmegaRocketBlocks.init();
         com.typeomega.core.mega.blocks.GigaBlocks.init();
@@ -75,6 +76,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.integration.ae.upload.PatternUpload.init();
         REGISTRATE.registerRegistrate();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.data.RecipeAuditCommand::register);
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.subsidiary.SubsidiaryCommand::register);
         if (net.minecraftforge.fml.ModList.get().isLoaded("productivebees")) {
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.data.ProductiveBeesRecipeFilter::onServerStarted);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.data.ProductiveBeesRecipeFilter::onDatapackSync);

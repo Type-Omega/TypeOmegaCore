@@ -1566,5 +1566,9 @@
   "typeomega.info_hud.section.wireless": "无线能量",
   "typeomega.info_hud.tps": "TPS %s  MSPT %s",
   "typeomega.info_hud.tps_only": "TPS %s",
-  "item.typeomega.hot_ingot.tooltip": "滚烫！会灼伤握着它的手。"
+  "item.typeomega.hot_ingot.tooltip": "滚烫！会灼伤握着它的手。",
+  "typeomega.subsidiary.chosen": "子公司模式：%s。对你的队伍在本世界永久生效。",
+  "typeomega.subsidiary.already": "你的队伍已在本世界选择了%s模式。",
+  "typeomega.subsidiary.mode.normal": "普通",
+  "typeomega.subsidiary.mode.easy": "简单"
 }

@@ -1566,5 +1566,9 @@
   "typeomega.info_hud.section.wireless": "Energia sem Fio",
   "typeomega.info_hud.tps": "TPS %s  MSPT %s",
   "typeomega.info_hud.tps_only": "TPS %s",
-  "item.typeomega.hot_ingot.tooltip": "Quente! Queima a mão que o segura."
+  "item.typeomega.hot_ingot.tooltip": "Quente! Queima a mão que o segura.",
+  "typeomega.subsidiary.chosen": "Modo de subsidiária: %s. Vale para o seu time neste mundo.",
+  "typeomega.subsidiary.already": "Seu time já escolheu o modo %s neste mundo.",
+  "typeomega.subsidiary.mode.normal": "Normal",
+  "typeomega.subsidiary.mode.easy": "Fácil"
 }
