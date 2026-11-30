@@ -12,9 +12,9 @@ import net.minecraft.world.inventory.Slot;
 import com.typeomega.core.mixin.client.SlotAccessor;
 
 /**
- * The crafting table in the centre and the selected container beside it, laid out by {@link StationLayout} as in the
- * GTNH Tinkers' Construct station: a panel that grows with the container, runs over the table when it must, and
- * scrolls only as a last resort. One tab per container, to the right of the table.
+ * The crafting table in the centre and, on its left, one panel with every container touching the station, each in
+ * its own section, laid out by {@link StationLayout} as in the GTNH Tinkers' Construct station. The panel keeps its
+ * width and scrolls when the containers do not fit.
  */
 public class CraftingStationScreen extends AbstractContainerScreen<CraftingStationMenu> {
 
@@ -24,7 +24,6 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
 
     private StationLayout.Layout layout;
     private int scroll;
-    private int laidOutTab = -1;
 
     public CraftingStationScreen(CraftingStationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -38,27 +37,20 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
     @Override
     protected void init() {
         super.init();
-        var sides = menu.sides();
-        for (int i = 0; i < sides.size(); i++) {
-            int index = i;
-            var side = sides.get(i);
-            addRenderableWidget(Button.builder(Component.empty(), b -> click(index))
-                    .bounds(leftPos + imageWidth + 2, topPos + i * 24, 22, 22)
-                    .tooltip(Tooltip.create(tabName(side)))
-                    .build());
-        }
-        if (!sides.isEmpty()) {
+        if (!menu.sides().isEmpty()) {
+            // The dump button sits left of the grid, where the GTNH station keeps its grid buttons.
             addRenderableWidget(Button.builder(Component.literal("⇓"), b -> click(CraftingStationMenu.BUTTON_DUMP))
-                    .bounds(leftPos + 158, topPos + 4, 12, 12)
+                    .bounds(leftPos + 8, topPos + 53, 16, 16)
                     .tooltip(Tooltip.create(Component.translatable("typeomega.crafting_station.dump")))
                     .build());
         }
-        laidOutTab = -1;
         relayout();
     }
 
-    private static Component tabName(StationSides.Side side) {
-        return Component.translatable("typeomega.crafting_station.tab", side.name(),
+    /** The name a player knows a container by: its item's name (a block name can carry unfilled arguments). */
+    static Component sideName(StationSides.Side side) {
+        Component name = side.icon().isEmpty() ? side.name() : side.icon().getHoverName();
+        return Component.translatable("typeomega.crafting_station.tab", name,
                 Component.translatable("typeomega.crafting_station.side." + side.direction().getName()));
     }
 
@@ -68,27 +60,20 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
         }
     }
 
-    private int selected() {
-        return Math.min(menu.selectedTab(), Math.max(0, menu.sides().size() - 1));
-    }
-
-    /** Lays out the selected container and places its slots; the others stay inactive on their own tabs. */
+    /** Lays out every container and places its slots; the ones scrolled away are hidden. */
     private void relayout() {
         var sides = menu.sides();
         if (sides.isEmpty()) {
             layout = null;
             return;
         }
-        int tab = selected();
-        if (tab != laidOutTab) {
-            scroll = 0;
-            laidOutTab = tab;
-        }
-        layout = StationLayout.of(width, height, sides.get(tab).slots());
-        scroll = Math.max(0, Math.min(scroll, layout.scrollRows()));
+        int[] counts = new int[sides.size()];
+        for (int s = 0; s < counts.length; s++) counts[s] = sides.get(s).slots();
+        layout = StationLayout.of(width, height, counts);
+        scroll = Math.max(0, Math.min(scroll, layout.scrollMax()));
         for (Slot slot : menu.slots) {
-            if (!(slot instanceof CraftingStationMenu.SideSlot side) || side.sideIndex() != tab) continue;
-            int[] at = layout.position(slot.getSlotIndex(), scroll);
+            if (!(slot instanceof CraftingStationMenu.SideSlot side)) continue;
+            int[] at = layout.position(side.sideIndex(), slot.getSlotIndex(), scroll);
             side.setShown(at != null);
             var accessor = (SlotAccessor) slot;
             accessor.typeomega$setX(at == null ? -10_000 : at[0] + 1);
@@ -97,67 +82,62 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
     }
 
     @Override
-    protected void containerTick() {
-        super.containerTick();
-        if (selected() != laidOutTab) relayout();
-    }
-
-    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (layout != null && layout.scrollRows() > 0 && inside(layout.lower(), mouseX, mouseY)) {
-            scroll = Math.max(0, Math.min(layout.scrollRows(), scroll - (int) Math.signum(delta)));
+        if (layout != null && layout.scrollMax() > 0 && insidePanel(mouseX, mouseY)) {
+            scroll = Math.max(0, Math.min(layout.scrollMax(), scroll - (int) Math.signum(delta)));
             relayout();
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
-    private boolean inside(StationLayout.Panel panel, double mouseX, double mouseY) {
-        return panel != null && mouseX >= leftPos + panel.x() && mouseX < leftPos + panel.x() + panel.width() &&
-                mouseY >= topPos + panel.y() && mouseY < topPos + panel.y() + panel.height();
+    private boolean insidePanel(double mouseX, double mouseY) {
+        return layout != null && mouseX >= leftPos + layout.x() &&
+                mouseX < leftPos + layout.x() + StationLayout.PANEL_WIDTH && mouseY >= topPos + layout.y() &&
+                mouseY < topPos + layout.y() + layout.height();
     }
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
-        if (layout != null && (inside(layout.lower(), mouseX, mouseY) || inside(layout.top(), mouseX, mouseY))) {
-            return false;
-        }
-        return super.hasClickedOutside(mouseX, mouseY, left, top, button);
+        return !insidePanel(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, left, top, button);
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (layout == null) {
-            drawPanel(graphics, -EMPTY_TEXT_WIDTH - 16, 0, EMPTY_TEXT_WIDTH + 16, 80);
+            drawPanel(graphics, -EMPTY_TEXT_WIDTH - 16 - StationLayout.GAP, 0, EMPTY_TEXT_WIDTH + 16, 80);
         } else {
-            drawPanelWithSlots(graphics, layout.lower(), slotsIn(layout, false));
-            if (layout.top() != null) drawPanelWithSlots(graphics, layout.top(), slotsIn(layout, true));
+            drawPanel(graphics, layout.x(), layout.y(), StationLayout.PANEL_WIDTH, layout.height());
+            drawSections(graphics);
         }
         graphics.blit(CRAFTING, leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
-    /** How many slot backgrounds the panel shows: the container may not fill its last row. */
-    private int slotsIn(StationLayout.Layout l, boolean top) {
-        int total = menu.sides().get(selected()).slots();
-        int cap = l.topCapacity();
-        if (top) return Math.min(total, cap);
-        int lower = Math.max(0, total - cap - scroll * l.lower().columns());
-        return Math.min(lower, l.lower().columns() * l.lower().rows());
-    }
-
-    private void drawPanelWithSlots(GuiGraphics graphics, StationLayout.Panel panel, int slots) {
-        drawPanel(graphics, panel.x(), panel.y(), panel.width(), panel.height());
-        for (int i = 0; i < slots; i++) {
-            graphics.blit(CHEST, leftPos + panel.slotX(i % panel.columns()), topPos + panel.slotY(i / panel.columns()),
-                    7, 17, StationLayout.SLOT, StationLayout.SLOT);
+    private void drawSections(GuiGraphics graphics) {
+        var sides = menu.sides();
+        for (int i = 0; i < layout.lines().size(); i++) {
+            Integer y = layout.lineY(i, scroll);
+            if (y == null) continue;
+            var line = layout.lines().get(i);
+            int x = leftPos + layout.x() + StationLayout.BORDER;
+            if (line.header()) {
+                if (i > scroll) graphics.fill(x, topPos + y, x + StationLayout.COLUMNS * StationLayout.SLOT,
+                        topPos + y + 1, 0xFF8B8B8B);
+                continue;
+            }
+            int count = Math.min(StationLayout.COLUMNS, sides.get(line.side()).slots() - line.firstSlot());
+            for (int c = 0; c < count; c++) {
+                graphics.blit(CHEST, x + c * StationLayout.SLOT, topPos + y, 7, 17, StationLayout.SLOT,
+                        StationLayout.SLOT);
+            }
         }
-        if (panel == layout.lower() && layout.scrollRows() > 0) {
-            int trackX = leftPos + panel.x() + panel.width() - 5;
-            int trackTop = topPos + panel.slotY(0);
-            int trackHeight = panel.rows() * StationLayout.SLOT;
+        if (layout.scrollMax() > 0) {
+            int trackX = leftPos + layout.x() + StationLayout.PANEL_WIDTH - 5;
+            int trackTop = topPos + layout.y() + StationLayout.BORDER;
+            int trackHeight = layout.height() - StationLayout.BORDER * 2;
             graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0xFF8B8B8B);
-            int knob = Math.max(8, trackHeight * panel.rows() / (panel.rows() + layout.scrollRows()));
-            int knobY = trackTop + (trackHeight - knob) * scroll / layout.scrollRows();
+            int knob = Math.max(8, trackHeight * layout.visible() / layout.lines().size());
+            int knobY = trackTop + (trackHeight - knob) * scroll / layout.scrollMax();
             graphics.fill(trackX, knobY, trackX + 3, knobY + knob, 0xFFFFFFFF);
         }
     }
@@ -177,28 +157,26 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
-        var sides = menu.sides();
         if (layout == null) {
             graphics.drawWordWrap(font, Component.translatable("typeomega.crafting_station.empty"),
-                    -EMPTY_TEXT_WIDTH - 8, 8, EMPTY_TEXT_WIDTH, 0x404040);
+                    -EMPTY_TEXT_WIDTH - 8 - StationLayout.GAP, 8, EMPTY_TEXT_WIDTH, 0x404040);
             return;
         }
-        StationLayout.Panel header = layout.top() != null ? layout.top() : layout.lower();
-        String label = font.plainSubstrByWidth(tabName(sides.get(selected())).getString(), header.width() - 16);
-        graphics.drawString(font, label, header.x() + StationLayout.BORDER + 1, header.y() + 6, 0x404040, false);
+        var sides = menu.sides();
+        int width = StationLayout.COLUMNS * StationLayout.SLOT;
+        for (int i = 0; i < layout.lines().size(); i++) {
+            var line = layout.lines().get(i);
+            Integer y = layout.lineY(i, scroll);
+            if (!line.header() || y == null) continue;
+            String label = font.plainSubstrByWidth(sideName(sides.get(line.side())).getString(), width - 4);
+            graphics.drawString(font, label, layout.x() + StationLayout.BORDER + 1, y + 2, 0x404040, false);
+        }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
-        var sides = menu.sides();
-        for (int i = 0; i < sides.size(); i++) {
-            int tx = leftPos + imageWidth + 5;
-            int ty = topPos + i * 24 + 3;
-            graphics.renderItem(sides.get(i).icon(), tx, ty);
-            if (i == selected()) graphics.fill(tx - 3, ty - 3, tx - 1, ty + 19, 0xFF55FF55);
-        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 }

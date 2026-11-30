@@ -26,9 +26,10 @@ import java.util.List;
 
 /**
  * Menu of the Crafting Station, after the Tinkers' Construct station of GTNH (1.7.10): the grid stays in the block,
- * every container touching the station is a source with its own tab, and shift-click moves between the player and
+ * every container touching the station is a source shown in its own section, and shift-click moves between the player
+ * and
  * those containers. Every container slot is a real menu slot, so shift-click, EMI recipe filling and dragging work;
- * only the selected tab is active, and the screen places and shows its slots ({@link StationLayout}).
+ * the screen places them and hides the ones scrolled out of view ({@link StationLayout}).
  * <p>
  * Slots: 0 result, 1-9 grid, 10-45 player, then the containers in tab order.
  */
@@ -293,7 +294,7 @@ public class CraftingStationMenu extends AbstractContainerMenu {
         return pos;
     }
 
-    /** A slot of a neighbouring container: active on its tab while the screen shows it. */
+    /** A slot of a neighbouring container: active while the screen shows it. */
     public final class SideSlot extends SlotItemHandler {
 
         private final int sideIndex;
@@ -315,7 +316,7 @@ public class CraftingStationMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isActive() {
-            return tab.get() == sideIndex && shown;
+            return shown;
         }
     }
 }
