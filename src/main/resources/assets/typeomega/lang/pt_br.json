@@ -1561,5 +1561,9 @@
   "typeomega.info_hud.facing.north": "Norte",
   "typeomega.info_hud.facing.south": "Sul",
   "typeomega.info_hud.facing.east": "Leste",
-  "typeomega.info_hud.facing.west": "Oeste"
+  "typeomega.info_hud.facing.west": "Oeste",
+  "typeomega.info_hud.section.kardashev": "Escala Kardashev",
+  "typeomega.info_hud.section.wireless": "Energia sem Fio",
+  "typeomega.info_hud.tps": "TPS %s  MSPT %s",
+  "typeomega.info_hud.tps_only": "TPS %s"
 }

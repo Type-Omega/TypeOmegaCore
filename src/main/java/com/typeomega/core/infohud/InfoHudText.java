@@ -24,6 +24,10 @@ public final class InfoHudText {
         en("section.player", "Player");
         en("section.world", "World");
         en("section.location", "Location");
+        en("section.kardashev", "Kardashev Scale");
+        en("section.wireless", "Wireless Energy");
+        en("tps", "TPS %s  MSPT %s");
+        en("tps_only", "TPS %s");
         en("player", "%s  FPS %s");
         en("local_time", "Local time %s");
         en("playtime", "Time in this world %s");

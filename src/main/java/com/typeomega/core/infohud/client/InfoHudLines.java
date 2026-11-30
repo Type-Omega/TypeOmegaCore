@@ -10,6 +10,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.infohud.InfoHudText;
+import com.typeomega.core.kardashev.KardashevUiText;
+import com.typeomega.core.kardashev.hud.KardashevHudNet;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -43,6 +45,10 @@ final class InfoHudLines {
 
         long dayTime = level.getDayTime();
         header(lines, "section.world");
+        double mspt = InfoHudTps.mspt();
+        String tps = String.format(Locale.ROOT, "%.1f", InfoHudTps.tps());
+        if (mspt >= 0) add(lines, "tps", tps, String.format(Locale.ROOT, "%.1f", mspt));
+        else add(lines, "tps_only", tps);
         lines.add(new Line(InfoHudText.tr("day", v(InfoHudText.day(dayTime)), v(InfoHudText.clock(dayTime)),
                 InfoHudText.tr(InfoHudText.phase(dayTime))), false));
         String weather = level.isThundering() ? "weather.thunder" :
@@ -68,6 +74,16 @@ final class InfoHudLines {
         add(lines, "chunk", chunk.x, chunk.z, pos.getX() & 15, pos.getZ() & 15);
         add(lines, "light", level.getMaxLocalRawBrightness(pos), level.getBrightness(LightLayer.SKY, pos),
                 level.getBrightness(LightLayer.BLOCK, pos));
+
+        var kardashev = KardashevHudNet.latest;
+        if (InfoHudMerge.kardashev() && kardashev != null) {
+            header(lines, "section.kardashev");
+            for (Component line : KardashevUiText.hud(kardashev)) lines.add(new Line(line, false));
+        }
+        if (InfoHudMerge.wireless() && InfoHudGtna.hasNetwork()) {
+            header(lines, "section.wireless");
+            for (Component line : InfoHudGtna.wirelessLines()) lines.add(new Line(line, false));
+        }
         return lines;
     }
 

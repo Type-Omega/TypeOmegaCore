@@ -1561,5 +1561,9 @@
   "typeomega.info_hud.facing.north": "北",
   "typeomega.info_hud.facing.south": "南",
   "typeomega.info_hud.facing.east": "东",
-  "typeomega.info_hud.facing.west": "西"
+  "typeomega.info_hud.facing.west": "西",
+  "typeomega.info_hud.section.kardashev": "卡尔达肖夫指数",
+  "typeomega.info_hud.section.wireless": "无线能量",
+  "typeomega.info_hud.tps": "TPS %s  MSPT %s",
+  "typeomega.info_hud.tps_only": "TPS %s"
 }

@@ -27,6 +27,7 @@
     "ae.GtPatternTerminalHandlerMixin",
     "ae.WcwtScreenSearchKeyMixin",
     "client.ItemStackModNameMixin",
-    "client.WindowAccessor"
+    "client.WindowAccessor",
+    "gtna.WirelessEnergyHudOverlayMixin"
   ]
 }

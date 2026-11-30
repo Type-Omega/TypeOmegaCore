@@ -85,6 +85,7 @@ public final class KardashevHudOverlay implements MoveableHud {
 
     @Override
     public boolean shouldRenderInGame() {
-        return KardashevHudNet.latest != null;
+        // Shown inside the world info HUD while that one is on.
+        return KardashevHudNet.latest != null && !com.typeomega.core.infohud.client.InfoHudMerge.kardashev();
     }
 }
