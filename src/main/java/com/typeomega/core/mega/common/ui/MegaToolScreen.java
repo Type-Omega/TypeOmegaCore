@@ -2,7 +2,6 @@ package com.typeomega.core.mega.common.ui;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
-import com.lowdragmc.lowdraglib.gui.util.ClickData;
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
@@ -28,8 +27,6 @@ import com.typeomega.lib.ui.tool.ToolTheme.ButtonColours;
 import com.typeomega.lib.ui.tool.ToolWindow;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -55,7 +52,8 @@ public final class MegaToolScreen {
         int dim = mix(glow, base, 0.35);
         int muted = mix(glow, base, 0.58);
 
-        // EN: Derive button and tab states from the theme palette so every megastructure shares the same contrast curve.
+        // EN: Derive button and tab states from the theme palette so every megastructure shares the same contrast
+        // curve.
         // PT: Deriva estados de botão e aba da paleta do tema para todas as megas terem a mesma curva de contraste.
         // ZH: 从主题色板派生按钮与标签状态，使所有巨构界面保持一致的对比度曲线。
         ButtonColours normal = new ButtonColours(card, mix(card, border, 0.35), panel, border, accent, text);

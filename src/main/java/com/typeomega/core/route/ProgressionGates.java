@@ -67,7 +67,8 @@ public final class ProgressionGates {
         VanillaRecipeHelper.addSmeltingRecipe(provider, TypeOmegaMod.id("hot_iron_ingot"),
                 new ItemStack(Items.IRON_INGOT), com.typeomega.core.data.TypeOmegaItems.HOT_IRON_INGOT.asStack(), 0.1f);
         VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("wrought_iron_from_hot_iron"),
-                com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper.get(TagPrefix.ingot, GTMaterials.WroughtIron), "h", "H", 'H',
+                com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper.get(TagPrefix.ingot, GTMaterials.WroughtIron),
+                "h", "H", 'H',
                 com.typeomega.core.data.TypeOmegaItems.HOT_IRON_INGOT.asStack());
         // EN: GT emerald ore only spawns in the Nether, which stays closed in Type 0; two vanilla gems pressed in
         // the LV Compressor give the flawless gem for the MV emitter and sensor (D-458).

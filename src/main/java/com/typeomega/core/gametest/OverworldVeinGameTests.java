@@ -21,7 +21,8 @@ public final class OverworldVeinGameTests {
 
     private OverworldVeinGameTests() {}
 
-    private static void assertOverworldVein(GameTestHelper h, String id, com.gregtechceu.gtceu.api.data.chemical.material.Material... mats) {
+    private static void assertOverworldVein(GameTestHelper h, String id,
+                                            com.gregtechceu.gtceu.api.data.chemical.material.Material... mats) {
         var vein = GTRegistries.ORE_VEINS.get(TypeOmegaMod.id(id));
         h.assertTrue(vein != null, id + " is registered");
         var materials = vein.veinGenerator().getAllMaterials();

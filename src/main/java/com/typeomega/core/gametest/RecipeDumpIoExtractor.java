@@ -10,9 +10,6 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.IntCircuitBehaviour;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -22,8 +19,11 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -53,8 +53,7 @@ final class RecipeDumpIoExtractor {
                     Ingredient ing = ItemRecipeCapability.CAP.of(content.getContent());
                     int amount = ing instanceof SizedIngredient si ? si.getAmount() : 1;
                     Set<String> choices = collectItemChoices(ing);
-                    if (detectCircuit && choices.size() == 1
-                            && choices.contains("gtceu:programmed_circuit")) {
+                    if (detectCircuit && choices.size() == 1 && choices.contains("gtceu:programmed_circuit")) {
                         ItemStack[] stacks = ing.getItems();
                         if (stacks.length > 0 && GTItems.PROGRAMMED_CIRCUIT.isIn(stacks[0])) {
                             circuit = IntCircuitBehaviour.getCircuitConfiguration(stacks[0]);
@@ -94,8 +93,10 @@ final class RecipeDumpIoExtractor {
                 choices, collectTagsFromJson(ing::toJson), collectItemNbt(ing)));
     }
 
-    // EN: Extracts inputs/outputs for recipes that do not implement getIngredients()/getResultItem() (e.g. smithing, Ad Astra).
-    // PT: Extrai entradas/saídas de receitas que não implementam getIngredients()/getResultItem() (ex.: smithing, Ad Astra).
+    // EN: Extracts inputs/outputs for recipes that do not implement getIngredients()/getResultItem() (e.g. smithing, Ad
+    // Astra).
+    // PT: Extrai entradas/saídas de receitas que não implementam getIngredients()/getResultItem() (ex.: smithing, Ad
+    // Astra).
     // ZH: 提取未实现 getIngredients()/getResultItem() 的配方的输入/输出（例如锻造台、Ad Astra）。
     static void extractFallbackRecipeIo(Recipe<?> r, JsonArray inputs, JsonArray outputs) {
         for (Field f : r.getClass().getDeclaredFields()) {
@@ -168,6 +169,7 @@ final class RecipeDumpIoExtractor {
 
     @FunctionalInterface
     private interface JsonSupplier {
+
         JsonElement get();
     }
 

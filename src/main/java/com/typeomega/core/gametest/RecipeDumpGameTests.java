@@ -10,10 +10,6 @@ import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.recipe.condition.CleanroomCondition;
 import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -31,6 +27,10 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.typeomega.core.TypeOmegaMod;
 
 import java.io.BufferedWriter;
@@ -46,7 +46,8 @@ import java.util.Set;
 
 /**
  * EN: Exports the live RecipeManager, item/fluid catalog, and GT machines to build/reports/recipes/ for Omega-Balance.
- * PT: Exporta o RecipeManager ativo, catálogo de itens/fluidos e máquinas GT para build/reports/recipes/ (Omega-Balance).
+ * PT: Exporta o RecipeManager ativo, catálogo de itens/fluidos e máquinas GT para build/reports/recipes/
+ * (Omega-Balance).
  * ZH: 将运行时的 RecipeManager、物品/流体目录和 GT 机器导出到 build/reports/recipes/ 供 Omega-Balance 分析。
  */
 @PrefixGameTestTemplate(false)
@@ -66,8 +67,7 @@ public final class RecipeDumpGameTests {
             "gtceu:rock_breaker",
             "gtceu:air_scrubber",
             "gtna:slaughterhouse",
-            "gtna:steam_void_ore"
-    );
+            "gtna:steam_void_ore");
 
     private RecipeDumpGameTests() {}
 
@@ -95,9 +95,8 @@ public final class RecipeDumpGameTests {
         boolean sawFluixAxe = false;
 
         for (Recipe<?> recipe : h.getLevel().getRecipeManager().getRecipes()) {
-            JsonObject obj = recipe instanceof GTRecipe gt
-                    ? serializeGtRecipe(gt)
-                    : serializeVanillaRecipe(recipe, registry);
+            JsonObject obj = recipe instanceof GTRecipe gt ? serializeGtRecipe(gt) :
+                    serializeVanillaRecipe(recipe, registry);
             String id = obj.get("id").getAsString();
             String rt = obj.get("recipe_type").getAsString();
             String kind = obj.get("kind").getAsString();
@@ -111,9 +110,8 @@ public final class RecipeDumpGameTests {
             }
             if ("special".equals(kind)) continue;
 
-            boolean isCheckedType = "minecraft:crafting".equals(rt)
-                    || "minecraft:smithing".equals(rt)
-                    || (recipe instanceof GTRecipe);
+            boolean isCheckedType = "minecraft:crafting".equals(rt) || "minecraft:smithing".equals(rt) ||
+                    (recipe instanceof GTRecipe);
             if (isCheckedType && inputs.isEmpty()) {
                 failures.add(id + " (" + rt + ")");
             }
@@ -125,8 +123,8 @@ public final class RecipeDumpGameTests {
         }
         if (!failures.isEmpty()) {
             int limit = Math.min(10, failures.size());
-            h.fail(failures.size() + " crafting/smithing/GT recipes exported without inputs, e.g.: "
-                    + String.join(", ", failures.subList(0, limit)));
+            h.fail(failures.size() + " crafting/smithing/GT recipes exported without inputs, e.g.: " +
+                    String.join(", ", failures.subList(0, limit)));
             return;
         }
         h.succeed();
@@ -224,9 +222,8 @@ public final class RecipeDumpGameTests {
                 .toList();
         try (BufferedWriter w = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             for (Recipe<?> recipe : recipes) {
-                JsonObject obj = recipe instanceof GTRecipe gt
-                        ? serializeGtRecipe(gt)
-                        : serializeVanillaRecipe(recipe, registry);
+                JsonObject obj = recipe instanceof GTRecipe gt ? serializeGtRecipe(gt) :
+                        serializeVanillaRecipe(recipe, registry);
                 w.write(GSON.toJson(obj));
                 w.newLine();
             }

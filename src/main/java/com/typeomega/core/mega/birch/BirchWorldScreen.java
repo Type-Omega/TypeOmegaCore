@@ -86,8 +86,9 @@ public final class BirchWorldScreen {
         pane.addWidget(MegaToolScreen.paint(8, 24, pw - 16, 20, (g, x, y) -> habitatBar(g, m, x, y, pw - 16)));
         pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 48, pw - 16, 22, Component.translatable(P + ".ui.debt"),
                 () -> sci(v(m, 3)) + " / " + sci(v(m, 4)), () -> THEME.accentBright()));
-        pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 74, pw - 16, 22, Component.translatable(P + ".ui.districts_lbl"),
-                () -> MegaScreen.tr(P, "hosted", (int) v(m, 0), (int) v(m, 1)), () -> THEME.text()));
+        pane.addWidget(
+                MegaToolScreen.kpiCard(THEME, 8, 74, pw - 16, 22, Component.translatable(P + ".ui.districts_lbl"),
+                        () -> MegaScreen.tr(P, "hosted", (int) v(m, 0), (int) v(m, 1)), () -> THEME.text()));
         pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 100, pw - 16, 22, Component.translatable(P + ".ui.repay"),
                 () -> sci(BirchPhysics.repayment(m.repay())) + " EU/s", () -> 0xFF4ADE80));
         page.addWidget(pane);

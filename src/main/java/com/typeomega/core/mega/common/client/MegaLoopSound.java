@@ -27,7 +27,8 @@ public final class MegaLoopSound extends AbstractTickableSoundInstance {
         this.delay = 0;
         // EN: Minecraft scales linear attenuation radius as 16 * volume (up to ~72 blocks at 4.5); cap audible gain via
         // config.
-        // PT: O Minecraft escala o raio de atenuação linear como 16 * volume; o ganho audível fica limitado pela config.
+        // PT: O Minecraft escala o raio de atenuação linear como 16 * volume; o ganho audível fica limitado pela
+        // config.
         // ZH: Minecraft 按 16 * volume 缩放线性衰减半径；实际可听音量由客户端配置控制。
         this.volume = MegaRenderConfig.megaLoopVolume();
         this.pitch = 1.0f;

@@ -26,7 +26,8 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.text;
 
 /**
- * Stellar Harvester screen on MegaToolScreen (D-450): star fuel ring, boost bar, heating controls, and remnant telemetry.
+ * Stellar Harvester screen on MegaToolScreen (D-450): star fuel ring, boost bar, heating controls, and remnant
+ * telemetry.
  */
 public final class StellarHarvesterScreen {
 
@@ -39,11 +40,10 @@ public final class StellarHarvesterScreen {
 
     public static ModularUI create(StellarHarvesterMachine m, Player player) {
         var w = MegaToolScreen.window(THEME, m,
-                () -> m.isFormed()
-                        ? (kind(m).mainSequence()
-                                ? MegaScreen.tr(P, "fuel", String.format("%.2f%%", fuel(m) * 100))
-                                : MegaScreen.tr(P, "spent." + m.event()))
-                        : Component.translatable("gtceu.multiblock.invalid_structure").getString(),
+                () -> m.isFormed() ?
+                        (kind(m).mainSequence() ? MegaScreen.tr(P, "fuel", String.format("%.2f%%", fuel(m) * 100)) :
+                                MegaScreen.tr(P, "spent." + m.event())) :
+                        Component.translatable("gtceu.multiblock.invalid_structure").getString(),
                 () -> MegaToolScreen.statusBadge(m, m.isFormed() && m.isWorkingEnabled() && kind(m).mainSequence()),
                 () -> !m.isFormed() || !kind(m).mainSequence());
 

@@ -15,7 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Manages active {@link MegaLoopSound} instances on the client and enforces {@link MegaRenderConfig#megaSoundsEnabled()}.
+ * Manages active {@link MegaLoopSound} instances on the client and enforces
+ * {@link MegaRenderConfig#megaSoundsEnabled()}.
  */
 @OnlyIn(Dist.CLIENT)
 public final class MegaSoundClient {

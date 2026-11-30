@@ -22,7 +22,8 @@ public final class SeederGameTests {
 
     private static boolean skip(GameTestHelper helper) {
         if (TypeOmegaMegastructures.PLANETARY_SEEDER_NEXUS_DEF != null) return false;
-        TypeOmegaMod.LOGGER.warn("Planetary Seeder Nexus not registered (no GTNA or no shape file): its GameTests are skipped");
+        TypeOmegaMod.LOGGER
+                .warn("Planetary Seeder Nexus not registered (no GTNA or no shape file): its GameTests are skipped");
         helper.succeed();
         return true;
     }

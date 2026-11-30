@@ -49,7 +49,8 @@ final class MegaLens {
                 float shadow = screen(projection, h, h[3], cy), einstein = screen(projection, h, h[4], cy),
                         reach = screen(projection, h, h[5], cy);
                 if (einstein > 2f || reach < 1e-3f) continue;
-                // EN: Depth of the near side of the event horizon (h[3], not reach h[5]): anything nearer than the black
+                // EN: Depth of the near side of the event horizon (h[3], not reach h[5]): anything nearer than the
+                // black
                 // hole stays unbent and occludes it behind walls and blocks.
                 // PT: Profundidade da face próxima do horizonte de eventos (h[3], não o alcance h[5]): qualquer coisa
                 // mais perto que o buraco negro fica sem distorção e o tapa atrás de paredes e blocos.

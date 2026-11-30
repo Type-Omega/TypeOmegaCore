@@ -48,9 +48,11 @@ public final class TypeOmegaLang {
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.idle_reason", "Idle: %s");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.jade.mega.phases", "Phases: %s");
         TypeOmegaMod.REGISTRATE.addRawLang("config.jade.plugin_typeomega.mega_status", "Megastructure status");
-        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.no_implants", "The Nether's heat would kill you: install a tier 1 implant set first.");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.no_implants",
+                "The Nether's heat would kill you: install a tier 1 implant set first.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.burning", "Overheating! Leave the Nether.");
-        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.warning", "Your implants can take %s more minute(s) of heat.");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.warning",
+                "Your implants can take %s more minute(s) of heat.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.heat", "Heat %s %s");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.industrial_apiary", "Industrial Apiary");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.seed_analyzer", "Seed Analyzer");

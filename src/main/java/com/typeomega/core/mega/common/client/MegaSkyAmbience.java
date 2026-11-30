@@ -119,7 +119,8 @@ public final class MegaSkyAmbience {
                 var jp = new Vector3f(pos).add(new Vector3f(jetDir).mul(sign * d));
                 set(glow, 7, new float[] { 0.55f * a, 0.78f * a, 1.0f * a, 1 },
                         new float[] { 0.3f * a, 0.45f * a, 0.95f * a, 1 },
-                        new float[] { 0.65f, 1 / 2.2f, 0, 0 }, new float[4], new float[] { 1.4f - k * 0.16f, 0.5f, 0.5f, 0 });
+                        new float[] { 0.65f, 1 / 2.2f, 0, 0 }, new float[4],
+                        new float[] { 1.4f - k * 0.16f, 0.5f, 0.5f, 0 });
                 draw(MegaFxMeshes.quad(), new Matrix4f(basePose).translate(jp.x, jp.y, jp.z), proj, glow);
             }
         }
