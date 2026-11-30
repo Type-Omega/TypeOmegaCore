@@ -20,6 +20,7 @@ public final class InfoHudClient {
     public static void init() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, InfoHudConfig.SPEC, "typeomega-info-hud.toml");
         FMLJavaModLoadingContext.get().getModEventBus().addListener(InfoHudClient::onClientSetup);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(InfoHudCommand::register);
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {

@@ -1570,5 +1570,11 @@
   "typeomega.subsidiary.chosen": "Modo de subsidiária: %s. Vale para o seu time neste mundo.",
   "typeomega.subsidiary.already": "Seu time já escolheu o modo %s neste mundo.",
   "typeomega.subsidiary.mode.normal": "Normal",
-  "typeomega.subsidiary.mode.easy": "Fácil"
+  "typeomega.subsidiary.mode.easy": "Fácil",
+  "typeomega.info_hud.command.scale": "Tamanho do HUD: %s.",
+  "typeomega.info_hud.command.shown": "O HUD volta a mostrar a linha %s.",
+  "typeomega.info_hud.command.hidden": "O HUD esconde a linha %s.",
+  "typeomega.info_hud.command.unknown": "Não existe a linha %s no HUD. Linhas: %s.",
+  "typeomega.info_hud.command.list": "Tamanho do HUD %s. Linhas (verde aparece, vermelho escondida): %s",
+  "typeomega.info_hud.command.reset": "HUD de volta ao tamanho normal com todas as linhas."
 }

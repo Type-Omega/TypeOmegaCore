@@ -64,16 +64,27 @@ public final class InfoHudOverlay implements MoveableHud {
         var font = Minecraft.getInstance().font;
         int width = 120;
         for (var line : lines()) width = Math.max(width, font.width(line.text()));
-        return width + PAD * 2;
+        return (int) Math.ceil((width + PAD * 2) * InfoHudConfig.scale());
     }
 
     @Override
     public int height() {
-        return Math.max(1, lines().size()) * LINE + PAD * 2;
+        return (int) Math.ceil((Math.max(1, lines().size()) * LINE + PAD * 2) * InfoHudConfig.scale());
     }
 
     @Override
     public void render(GuiGraphics graphics, int x, int y, int width, int height) {
+        // The scale set with /omegahud scale: the panel is drawn at full size and shrunk or grown around its
+        // corner.
+        float scale = (float) InfoHudConfig.scale();
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(scale, scale, 1);
+        draw(graphics, 0, 0, Math.round(width / scale), Math.round(height / scale));
+        graphics.pose().popPose();
+    }
+
+    private void draw(GuiGraphics graphics, int x, int y, int width, int height) {
         // EN: Rounded translucent panel and thin rules, to sit with Modern UI's smooth text and rounded widgets.
         // PT: Painel translúcido arredondado e linhas finas, para combinar com o texto suave e os widgets
         // arredondados do Modern UI.

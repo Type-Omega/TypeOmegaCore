@@ -49,6 +49,12 @@ public final class InfoHudText {
         en("facing.south", "South");
         en("facing.east", "East");
         en("facing.west", "West");
+        en("command.scale", "HUD size set to %s.");
+        en("command.shown", "The HUD shows the %s line again.");
+        en("command.hidden", "The HUD hides the %s line.");
+        en("command.unknown", "No HUD line called %s. Lines: %s.");
+        en("command.list", "HUD size %s. Lines (green shown, red hidden): %s");
+        en("command.reset", "HUD back to full size with every line.");
     }
 
     private static void en(String key, String english) {

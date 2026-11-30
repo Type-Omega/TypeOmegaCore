@@ -1570,5 +1570,11 @@
   "typeomega.subsidiary.chosen": "子公司模式：%s。对你的队伍在本世界永久生效。",
   "typeomega.subsidiary.already": "你的队伍已在本世界选择了%s模式。",
   "typeomega.subsidiary.mode.normal": "普通",
-  "typeomega.subsidiary.mode.easy": "简单"
+  "typeomega.subsidiary.mode.easy": "简单",
+  "typeomega.info_hud.command.scale": "HUD 尺寸已设为 %s。",
+  "typeomega.info_hud.command.shown": "HUD 重新显示 %s 行。",
+  "typeomega.info_hud.command.hidden": "HUD 已隐藏 %s 行。",
+  "typeomega.info_hud.command.unknown": "HUD 中没有名为 %s 的行。可用行：%s。",
+  "typeomega.info_hud.command.list": "HUD 尺寸 %s。各行（绿色显示，红色隐藏）：%s",
+  "typeomega.info_hud.command.reset": "HUD 已恢复默认尺寸并显示所有行。"
 }
