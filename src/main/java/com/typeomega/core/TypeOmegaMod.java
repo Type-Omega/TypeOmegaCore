@@ -47,6 +47,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.station.TypeOmegaStation.init();
         com.typeomega.core.kardashev.KardashevMeter.init();
         com.typeomega.core.infohud.InfoHudText.registerLang();
+        com.typeomega.core.data.HotIngotItem.registerLang();
         com.typeomega.core.decor.TypeOmegaPlushies.init();
         com.typeomega.core.data.rocket.TypeOmegaRocketBlocks.init();
         com.typeomega.core.mega.blocks.GigaBlocks.init();

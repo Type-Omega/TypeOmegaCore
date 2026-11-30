@@ -1,5 +1,8 @@
 package com.typeomega.core.station;
 
+import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
+import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -7,7 +10,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
@@ -42,7 +47,7 @@ public final class StationSides {
         for (Direction direction : SIDES) {
             BlockPos at = pos.relative(direction);
             BlockEntity entity = level.getBlockEntity(at);
-            if (entity == null || entity instanceof CraftingStationBlockEntity) continue;
+            if (entity == null || entity instanceof CraftingStationBlockEntity || isProcessor(entity)) continue;
             var state = level.getBlockState(at);
             if (state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE) &&
                     state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
@@ -56,6 +61,18 @@ public final class StationSides {
                             new ItemStack(state.getBlock().asItem()), state.getBlock().getName())));
         }
         return found;
+    }
+
+    // EN: Only storages are sources. Furnaces, brewing stands and GT processing machines also expose an item handler,
+    // but their slots are inputs and outputs of a process, not a store to craft from (playtest 01).
+    // PT: Só armazenamentos são fontes. Fornalhas, suportes de poção e máquinas de processamento do GT também expõem
+    // inventário, mas os slots são entrada e saída de um processo, não um estoque para craftar (partida 01).
+    // ZH: 只有存储方块才作为来源。熔炉、酿造台和 GT 加工机器虽然也暴露物品处理器，但其槽位是加工的输入输出，
+    // 不是用于合成的库存（试玩 01）。
+    static boolean isProcessor(BlockEntity entity) {
+        if (entity instanceof AbstractFurnaceBlockEntity || entity instanceof BrewingStandBlockEntity) return true;
+        return entity instanceof IMachineBlockEntity machine &&
+                machine.getMetaMachine() instanceof IRecipeLogicMachine;
     }
 
     public static void write(FriendlyByteBuf buf, BlockPos pos, List<Side> sides) {

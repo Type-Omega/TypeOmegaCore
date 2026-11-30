@@ -87,6 +87,18 @@ public final class CraftingStationGameTests {
         helper.succeed();
     }
 
+    /** A furnace is a process, not a store: next to the station it is not a source (playtest 01). */
+    @GameTest(template = "qa_empty_5x5", batch = "station", timeoutTicks = 20)
+    public static void furnaceIsNotASource(GameTestHelper helper) {
+        BlockPos pos = place(helper);
+        helper.setBlock(STATION.north(), Blocks.FURNACE);
+        helper.setBlock(STATION.east(), Blocks.CHEST);
+        var sides = StationSides.find(helper.getLevel(), pos);
+        helper.assertTrue(sides.size() == 1 && sides.get(0).direction() == Direction.EAST,
+                "only the chest counts, got " + sides.stream().map(s -> s.direction().toString()).toList());
+        helper.succeed();
+    }
+
     /** Closing the screen keeps the grid in the station; opening it again shows it and its result. */
     @GameTest(template = "qa_empty_5x5", batch = "station", timeoutTicks = 20)
     public static void stationKeepsItsGrid(GameTestHelper helper) {

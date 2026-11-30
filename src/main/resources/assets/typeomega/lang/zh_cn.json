@@ -1565,5 +1565,6 @@
   "typeomega.info_hud.section.kardashev": "卡尔达肖夫指数",
   "typeomega.info_hud.section.wireless": "无线能量",
   "typeomega.info_hud.tps": "TPS %s  MSPT %s",
-  "typeomega.info_hud.tps_only": "TPS %s"
+  "typeomega.info_hud.tps_only": "TPS %s",
+  "item.typeomega.hot_ingot.tooltip": "滚烫！会灼伤握着它的手。"
 }
