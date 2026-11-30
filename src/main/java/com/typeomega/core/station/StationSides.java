@@ -30,7 +30,7 @@ public final class StationSides {
     /** Sides checked, in tab order (Forge's direction order, like the GTNH station). */
     public static final Direction[] SIDES = Direction.values();
     /** Large storages show their first slots only; keeps the menu small enough to sync. */
-    public static final int MAX_SLOTS_PER_SIDE = CraftingStationMenu.PAGE_SIZE * 10;
+    public static final int MAX_SLOTS_PER_SIDE = 540;
 
     public record Side(Direction direction, IItemHandler handler, ItemStack icon, Component name) {
 

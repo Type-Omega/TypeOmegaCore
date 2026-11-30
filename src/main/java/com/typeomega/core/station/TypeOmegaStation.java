@@ -14,8 +14,10 @@ public final class TypeOmegaStation {
     public static final BlockEntry<CraftingStationBlock> BLOCK = TypeOmegaMod.REGISTRATE
             .block("crafting_station", CraftingStationBlock::new)
             .initialProperties(() -> Blocks.CRAFTING_TABLE)
+            .properties(p -> p.noOcclusion())
             .lang("Crafting Station")
-            // Model, blockstate and recipe are hand-written resources (vanilla crafting table textures).
+            // Model, blockstate and recipe are hand-written resources: the table of the GTNH Tinkers' Construct
+            // station (textures by SlimeKnights, MIT; see THIRD_PARTY_LICENSES.md).
             .blockstate((ctx, prov) -> {})
             .loot((tables, block) -> tables.dropSelf(block))
             .item()

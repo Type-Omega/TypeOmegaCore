@@ -28,20 +28,12 @@ import java.util.List;
  * Menu of the Crafting Station, after the Tinkers' Construct station of GTNH (1.7.10): the grid stays in the block,
  * every container touching the station is a source with its own tab, and shift-click moves between the player and
  * those containers. Every container slot is a real menu slot, so shift-click, EMI recipe filling and dragging work;
- * only the selected tab and page are active on screen.
+ * only the selected tab is active, and the screen places and shows its slots ({@link StationLayout}).
  * <p>
  * Slots: 0 result, 1-9 grid, 10-45 player, then the containers in tab order.
  */
 public class CraftingStationMenu extends AbstractContainerMenu {
 
-    public static final int COLUMNS = 9;
-    public static final int ROWS = 6;
-    public static final int PAGE_SIZE = COLUMNS * ROWS;
-    /** Width of the container panel on the left; the crafting table sits right of it. */
-    public static final int PANEL_WIDTH = 180;
-
-    public static final int BUTTON_PREVIOUS_PAGE = 10;
-    public static final int BUTTON_NEXT_PAGE = 11;
     public static final int BUTTON_DUMP = 12;
 
     static final int RESULT = 0, GRID_START = 1, GRID_END = 10, PLAYER_END = 46;
@@ -54,7 +46,6 @@ public class CraftingStationMenu extends AbstractContainerMenu {
     private final ResultContainer resultSlots = new ResultContainer();
     private final List<StationSides.Side> sides;
     private final DataSlot tab = DataSlot.standalone();
-    private final DataSlot page = DataSlot.standalone();
     private final int firstSideSlot;
     private final int craftX;
     /** The stack on the cursor was picked up from a neighbouring container. */
@@ -77,7 +68,7 @@ public class CraftingStationMenu extends AbstractContainerMenu {
         NonNullList<ItemStack> items = station != null ? station.grid() :
                 NonNullList.withSize(CraftingStationBlockEntity.GRID, ItemStack.EMPTY);
         this.craftSlots = new StationGrid(items, this::gridChanged);
-        this.craftX = PANEL_WIDTH;
+        this.craftX = 0;
         addSlot(new ResultSlot(inventory.player, craftSlots, resultSlots, 0, craftX + 124, 35));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
@@ -93,14 +84,9 @@ public class CraftingStationMenu extends AbstractContainerMenu {
         firstSideSlot = slots.size();
         for (int s = 0; s < sides.size(); s++) {
             IItemHandler handler = sides.get(s).handler();
-            for (int i = 0; i < sides.get(s).slots(); i++) {
-                int inPage = i % PAGE_SIZE;
-                addSlot(new SideSlot(handler, i, 8 + (inPage % COLUMNS) * 18, 18 + (inPage / COLUMNS) * 18, s,
-                        i / PAGE_SIZE));
-            }
+            for (int i = 0; i < sides.get(s).slots(); i++) addSlot(new SideSlot(handler, i, s));
         }
         addDataSlot(tab);
-        addDataSlot(page);
         if (station != null && !player.level().isClientSide) station.open(this);
         refreshResult();
     }
@@ -120,19 +106,9 @@ public class CraftingStationMenu extends AbstractContainerMenu {
         return tab.get();
     }
 
-    public int selectedPage() {
-        return page.get();
-    }
-
     /** X of the crafting table part, right of the container panel. */
     public int craftX() {
         return craftX;
-    }
-
-    public int pageCount() {
-        if (sides.isEmpty()) return 0;
-        int slotsOnTab = sides.get(Math.min(tab.get(), sides.size() - 1)).slots();
-        return Math.max(1, (slotsOnTab + PAGE_SIZE - 1) / PAGE_SIZE);
     }
 
     /** First menu index of the container slots (grid and player inventory come before). */
@@ -149,15 +125,6 @@ public class CraftingStationMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int id) {
         if (id >= 0 && id < sides.size()) {
             tab.set(id);
-            page.set(0);
-            return true;
-        }
-        if (id == BUTTON_PREVIOUS_PAGE && page.get() > 0) {
-            page.set(page.get() - 1);
-            return true;
-        }
-        if (id == BUTTON_NEXT_PAGE && page.get() + 1 < pageCount()) {
-            page.set(page.get() + 1);
             return true;
         }
         if (id == BUTTON_DUMP && !sides.isEmpty()) {
@@ -326,21 +293,29 @@ public class CraftingStationMenu extends AbstractContainerMenu {
         return pos;
     }
 
-    /** A slot of a neighbouring container, shown only on its tab and page. */
+    /** A slot of a neighbouring container: active on its tab while the screen shows it. */
     public final class SideSlot extends SlotItemHandler {
 
         private final int sideIndex;
-        private final int pageIndex;
+        private boolean shown = true;
 
-        SideSlot(IItemHandler handler, int index, int x, int y, int sideIndex, int pageIndex) {
-            super(handler, index, x, y);
+        SideSlot(IItemHandler handler, int index, int sideIndex) {
+            super(handler, index, 0, 0);
             this.sideIndex = sideIndex;
-            this.pageIndex = pageIndex;
+        }
+
+        public int sideIndex() {
+            return sideIndex;
+        }
+
+        /** Set by the screen: false while the slot is scrolled out of view. */
+        public void setShown(boolean shown) {
+            this.shown = shown;
         }
 
         @Override
         public boolean isActive() {
-            return tab.get() == sideIndex && page.get() == pageIndex;
+            return tab.get() == sideIndex && shown;
         }
     }
 }
