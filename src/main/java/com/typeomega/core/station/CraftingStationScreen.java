@@ -5,25 +5,31 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
+import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.mixin.client.SlotAccessor;
 
 /**
- * The crafting table in the centre and, on its left, one panel with every container touching the station, each in
- * its own section, laid out by {@link StationLayout} as in the GTNH Tinkers' Construct station. The panel keeps its
- * width and scrolls when the containers do not fit.
+ * The Crafting Station screen as in the GTNH Tinkers' Construct station: the crafting table centred and the
+ * containers touching the station as one panel on its left, laid out by {@link StationLayout} (six columns, a wider
+ * panel or an L over the table for big ones, scrolling last) and drawn with the Tinkers' panel art
+ * ({@code station_generic.png}, SlimeKnights, MIT).
  */
 public class CraftingStationScreen extends AbstractContainerScreen<CraftingStationMenu> {
 
     private static final ResourceLocation CRAFTING = new ResourceLocation("textures/gui/container/crafting_table.png");
-    private static final ResourceLocation CHEST = new ResourceLocation("textures/gui/container/generic_54.png");
+    private static final ResourceLocation ART = TypeOmegaMod.id("textures/gui/station_generic.png");
+    private static final int T = 64;
+    private static final int B = StationLayout.BORDER;
     private static final int EMPTY_TEXT_WIDTH = 140;
 
     private StationLayout.Layout layout;
     private int scroll;
+    private int[] firstIndex = new int[0];
 
     public CraftingStationScreen(CraftingStationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -38,9 +44,9 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
     protected void init() {
         super.init();
         if (!menu.sides().isEmpty()) {
-            // The dump button sits left of the grid, where the GTNH station keeps its grid buttons.
+            // Where GTNH puts its dump button: the top right corner of the crafting table.
             addRenderableWidget(Button.builder(Component.literal("⇓"), b -> click(CraftingStationMenu.BUTTON_DUMP))
-                    .bounds(leftPos + 8, topPos + 53, 16, 16)
+                    .bounds(leftPos + 161, topPos + 5, 11, 11)
                     .tooltip(Tooltip.create(Component.translatable("typeomega.crafting_station.dump")))
                     .build());
         }
@@ -54,26 +60,40 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
                 Component.translatable("typeomega.crafting_station.side." + side.direction().getName()));
     }
 
+    private Component header() {
+        MutableComponent all = Component.empty();
+        var sides = menu.sides();
+        for (int i = 0; i < sides.size(); i++) {
+            if (i > 0) all.append(" + ");
+            all.append(sideName(sides.get(i)));
+        }
+        return all;
+    }
+
     private void click(int id) {
         if (minecraft != null && minecraft.gameMode != null && menu.clickMenuButton(minecraft.player, id)) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
         }
     }
 
-    /** Lays out every container and places its slots; the ones scrolled away are hidden. */
+    /** The containers are one sequence of slots, in side order; places them and hides the scrolled ones. */
     private void relayout() {
         var sides = menu.sides();
         if (sides.isEmpty()) {
             layout = null;
             return;
         }
-        int[] counts = new int[sides.size()];
-        for (int s = 0; s < counts.length; s++) counts[s] = sides.get(s).slots();
-        layout = StationLayout.of(width, height, counts);
+        firstIndex = new int[sides.size()];
+        int total = 0;
+        for (int s = 0; s < sides.size(); s++) {
+            firstIndex[s] = total;
+            total += sides.get(s).slots();
+        }
+        layout = StationLayout.of(width, height, total);
         scroll = Math.max(0, Math.min(scroll, layout.scrollMax()));
         for (Slot slot : menu.slots) {
             if (!(slot instanceof CraftingStationMenu.SideSlot side)) continue;
-            int[] at = layout.position(side.sideIndex(), slot.getSlotIndex(), scroll);
+            int[] at = layout.position(firstIndex[side.sideIndex()] + slot.getSlotIndex(), scroll);
             side.setShown(at != null);
             var accessor = (SlotAccessor) slot;
             accessor.typeomega$setX(at == null ? -10_000 : at[0] + 1);
@@ -92,9 +112,13 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
     }
 
     private boolean insidePanel(double mouseX, double mouseY) {
-        return layout != null && mouseX >= leftPos + layout.x() &&
-                mouseX < leftPos + layout.x() + StationLayout.PANEL_WIDTH && mouseY >= topPos + layout.y() &&
-                mouseY < topPos + layout.y() + layout.height();
+        if (layout == null) return false;
+        double x = mouseX - leftPos, y = mouseY - topPos;
+        boolean top = x >= layout.left() && x < layout.left() + layout.panelWidth() && y >= layout.top() &&
+                y < (layout.lShaped() ? layout.lowerTop() : layout.top() + layout.panelHeight());
+        boolean lower = x >= layout.left() && x < layout.left() + layout.lowerWidth() && y >= layout.top() &&
+                y < layout.top() + layout.panelHeight();
+        return top || lower;
     }
 
     @Override
@@ -103,55 +127,72 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         if (layout == null) {
-            drawPanel(graphics, -EMPTY_TEXT_WIDTH - 16 - StationLayout.GAP, 0, EMPTY_TEXT_WIDTH + 16, 80);
+            border(g, leftPos - EMPTY_TEXT_WIDTH - 16, topPos, EMPTY_TEXT_WIDTH + 16, 80);
         } else {
-            drawPanel(graphics, layout.x(), layout.y(), StationLayout.PANEL_WIDTH, layout.height());
-            drawSections(graphics);
+            drawPanel(g);
         }
-        graphics.blit(CRAFTING, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        g.blit(CRAFTING, leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
-    private void drawSections(GuiGraphics graphics) {
-        var sides = menu.sides();
-        for (int i = 0; i < layout.lines().size(); i++) {
-            Integer y = layout.lineY(i, scroll);
-            if (y == null) continue;
-            var line = layout.lines().get(i);
-            int x = leftPos + layout.x() + StationLayout.BORDER;
-            if (line.header()) {
-                if (i > scroll) graphics.fill(x, topPos + y, x + StationLayout.COLUMNS * StationLayout.SLOT,
-                        topPos + y + 1, 0xFF8B8B8B);
-                continue;
-            }
-            int count = Math.min(StationLayout.COLUMNS, sides.get(line.side()).slots() - line.firstSlot());
-            for (int c = 0; c < count; c++) {
-                graphics.blit(CHEST, x + c * StationLayout.SLOT, topPos + y, 7, 17, StationLayout.SLOT,
-                        StationLayout.SLOT);
-            }
+    private void drawPanel(GuiGraphics g) {
+        var l = layout;
+        int x = leftPos + l.left(), y = topPos + l.top();
+        if (!l.lShaped()) {
+            border(g, x, y, l.panelWidth(), l.panelHeight());
+        } else {
+            int elbow = topPos + l.lowerTop();
+            // Top band, then the lower column joined to it: the GTNH L with its concave corner.
+            border(g, x, y, l.panelWidth(), elbow - y + B);
+            border(g, x, elbow - B, l.lowerWidth(), y + l.panelHeight() - elbow + B);
+            g.fill(x + B, elbow - B, x + l.lowerWidth() - B, elbow + B, 0xFFC6C6C6);
+            g.fill(x + 2, elbow - B, x + B, elbow + B, 0xFFC6C6C6);
+            g.fill(x + l.lowerWidth() - B, elbow - B, x + l.lowerWidth() - 3, elbow - 3, 0xFFC6C6C6);
         }
-        if (layout.scrollMax() > 0) {
-            int trackX = leftPos + layout.x() + StationLayout.PANEL_WIDTH - 5;
-            int trackTop = topPos + layout.y() + StationLayout.BORDER;
-            int trackHeight = layout.height() - StationLayout.BORDER * 2;
-            graphics.fill(trackX, trackTop, trackX + 3, trackTop + trackHeight, 0xFF8B8B8B);
-            int knob = Math.max(8, trackHeight * layout.visible() / layout.lines().size());
-            int knobY = trackTop + (trackHeight - knob) * scroll / layout.scrollMax();
-            graphics.fill(trackX, knobY, trackX + 3, knobY + knob, 0xFFFFFFFF);
+        int titleWidth = (l.lShaped() ? l.topColumns() : l.columns()) * StationLayout.SLOT;
+        g.blit(ART, x + B, y + B, titleWidth, StationLayout.HEADER, 25, 7, 18, 10, T, T);
+        int sx = x + B, sy = y + B + StationLayout.HEADER;
+        if (l.lShaped()) {
+            slotRows(g, sx, sy, l.topColumns(), Math.min(l.slots(), l.topCapacity()));
+            sy += l.overhangRows() * StationLayout.SLOT + l.separator();
+            if (l.separator() > 0) g.fill(sx, sy - 3, sx + l.columns() * StationLayout.SLOT, sy - 2, 0xFF8B8B8B);
+        }
+        int first = (l.lShaped() ? l.topCapacity() : 0) + scroll * l.columns();
+        int count = Math.max(0, Math.min(l.slots() - first, l.visibleRows() * l.columns()));
+        slotRows(g, sx, sy, l.columns(), count);
+        if (l.scrolling()) slider(g, sx + l.columns() * StationLayout.SLOT, sy, l.visibleRows() * StationLayout.SLOT);
+    }
+
+    /** Slot backgrounds row by row; the rest of the last row is drawn as empty panel, as GTNH does. */
+    private void slotRows(GuiGraphics g, int x, int y, int columns, int count) {
+        for (int i = 0; i < count; i++) {
+            g.blit(ART, x + (i % columns) * StationLayout.SLOT, y + (i / columns) * StationLayout.SLOT, 7, 7,
+                    StationLayout.SLOT, StationLayout.SLOT, T, T);
         }
     }
 
-    /** A vanilla-looking panel: light grey body, white top-left edge, dark bottom-right edge, black outline. */
-    private void drawPanel(GuiGraphics graphics, int x, int y, int w, int h) {
-        int x0 = leftPos + x, y0 = topPos + y, x1 = x0 + w, y1 = y0 + h;
-        graphics.fill(x0 + 1, y0, x1 - 1, y1, 0xFF000000);
-        graphics.fill(x0, y0 + 1, x1, y1 - 1, 0xFF000000);
-        graphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xFFC6C6C6);
-        graphics.fill(x0 + 1, y0 + 1, x1 - 2, y0 + 3, 0xFFFFFFFF);
-        graphics.fill(x0 + 1, y0 + 1, x0 + 3, y1 - 2, 0xFFFFFFFF);
-        graphics.fill(x0 + 2, y1 - 3, x1 - 1, y1 - 1, 0xFF555555);
-        graphics.fill(x1 - 3, y0 + 2, x1 - 1, y1 - 1, 0xFF555555);
+    private void slider(GuiGraphics g, int x, int y, int height) {
+        g.blit(ART, x, y, 43, 7, StationLayout.SLIDER, 1, T, T);
+        g.blit(ART, x, y + 1, StationLayout.SLIDER, height - 2, 43, 8, 12, 30, T, T);
+        g.blit(ART, x, y + height - 1, 43, 38, StationLayout.SLIDER, 1, T, T);
+        int knobY = y + 1 + (height - 17) * scroll / Math.max(1, layout.scrollMax());
+        g.blit(ART, x + 1, knobY, 7, 25, 10, 15, T, T);
+    }
+
+    /** A nine-part border from the Tinkers' panel art, stretched to the size. */
+    private void border(GuiGraphics g, int x, int y, int w, int h) {
+        int mw = w - B * 2, mh = h - B * 2;
+        g.blit(ART, x, y, 0, 0, B, B, T, T);
+        g.blit(ART, x + B, y, mw, B, B, 0, T - B * 2, B, T, T);
+        g.blit(ART, x + w - B, y, T - B, 0, B, B, T, T);
+        g.blit(ART, x, y + B, B, mh, 0, B, B, T - B * 2, T, T);
+        g.blit(ART, x + B, y + B, mw, mh, B, B, 1, 1, T, T);
+        g.fill(x + B, y + B, x + w - B, y + h - B, 0xFFC6C6C6);
+        g.blit(ART, x + w - B, y + B, B, mh, T - B, B, B, T - B * 2, T, T);
+        g.blit(ART, x, y + h - B, 0, T - B, B, B, T, T);
+        g.blit(ART, x + B, y + h - B, mw, B, B, T - B, T - B * 2, B, T, T);
+        g.blit(ART, x + w - B, y + h - B, T - B, T - B, B, B, T, T);
     }
 
     @Override
@@ -159,18 +200,12 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
         super.renderLabels(graphics, mouseX, mouseY);
         if (layout == null) {
             graphics.drawWordWrap(font, Component.translatable("typeomega.crafting_station.empty"),
-                    -EMPTY_TEXT_WIDTH - 8 - StationLayout.GAP, 8, EMPTY_TEXT_WIDTH, 0x404040);
+                    -EMPTY_TEXT_WIDTH - 8, 8, EMPTY_TEXT_WIDTH, 0x404040);
             return;
         }
-        var sides = menu.sides();
-        int width = StationLayout.COLUMNS * StationLayout.SLOT;
-        for (int i = 0; i < layout.lines().size(); i++) {
-            var line = layout.lines().get(i);
-            Integer y = layout.lineY(i, scroll);
-            if (!line.header() || y == null) continue;
-            String label = font.plainSubstrByWidth(sideName(sides.get(line.side())).getString(), width - 4);
-            graphics.drawString(font, label, layout.x() + StationLayout.BORDER + 1, y + 2, 0x404040, false);
-        }
+        int width = (layout.lShaped() ? layout.topColumns() : layout.columns()) * StationLayout.SLOT;
+        String label = font.plainSubstrByWidth(header().getString(), width - 4);
+        graphics.drawString(font, label, layout.left() + B + 2, layout.top() + B + 1, 0x404040, false);
     }
 
     @Override
