@@ -36,6 +36,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.mega.common.MegaLang.init();
         com.typeomega.core.balance.TypeOmegaBalance.apply();
         TypeOmegaItems.init();
+        com.typeomega.core.route.FamilyHulls.init();
         com.typeomega.core.organ.TypeOmegaOrgans.init();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.balance.ExtraRegeneration::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.SystemWipe::onServerAboutToStart);

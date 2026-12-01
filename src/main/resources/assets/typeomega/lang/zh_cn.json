@@ -1592,5 +1592,11 @@
   "typeomega.info_hud.line.chunk": "区块",
   "typeomega.info_hud.line.light": "光照",
   "typeomega.info_hud.line.kardashev": "卡尔达肖夫",
-  "typeomega.info_hud.line.wireless": "无线能量"
+  "typeomega.info_hud.line.wireless": "无线能量",
+  "typeomega.family_hull.tooltip": "在切石机中可变为以下任一机器：",
+  "item.typeomega.lv_mechanical_hull": "LV 机械机壳",
+  "item.typeomega.lv_thermal_hull": "LV 热能机壳",
+  "item.typeomega.lv_fluid_hull": "LV 流体机壳",
+  "item.typeomega.lv_precision_hull": "LV 精密机壳",
+  "item.typeomega.lv_electromagnetic_hull": "LV 电磁机壳"
 }

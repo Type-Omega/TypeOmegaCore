@@ -1592,5 +1592,11 @@
   "typeomega.info_hud.line.chunk": "Chunk",
   "typeomega.info_hud.line.light": "Luz",
   "typeomega.info_hud.line.kardashev": "Kardashev",
-  "typeomega.info_hud.line.wireless": "Energia sem fio"
+  "typeomega.info_hud.line.wireless": "Energia sem fio",
+  "typeomega.family_hull.tooltip": "Use num Stonecutter para virar uma destas máquinas:",
+  "item.typeomega.lv_mechanical_hull": "Hull Mecânico LV",
+  "item.typeomega.lv_thermal_hull": "Hull Térmico LV",
+  "item.typeomega.lv_fluid_hull": "Hull de Fluidos LV",
+  "item.typeomega.lv_precision_hull": "Hull de Precisão LV",
+  "item.typeomega.lv_electromagnetic_hull": "Hull Eletromagnético LV"
 }

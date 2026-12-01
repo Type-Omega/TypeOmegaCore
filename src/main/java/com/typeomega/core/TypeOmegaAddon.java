@@ -46,6 +46,7 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.route.RouteRecipes.addRecipes(provider);
         com.typeomega.core.route.ProgressionGates.addRecipes(provider);
         com.typeomega.core.route.SteamManufacturerGates.addRecipes(provider);
+        com.typeomega.core.route.FamilyHulls.addRecipes(provider);
         com.typeomega.core.route.AE2Gates.addRecipes(provider);
         com.typeomega.core.integration.ae.TypeOmegaAe.addRecipes(provider);
         com.typeomega.core.route.NanoCircuits.addRecipes(provider);
@@ -63,6 +64,7 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.route.RouteRemovals.removeRecipes(consumer);
         com.typeomega.core.route.ProgressionGates.removeRecipes(consumer);
         com.typeomega.core.route.SteamManufacturerGates.removeRecipes(consumer);
+        com.typeomega.core.route.FamilyHulls.removeRecipes(consumer);
         com.typeomega.core.route.NanoCircuits.removeRecipes(consumer);
         com.typeomega.core.mega.typezero.WirelessHatchGate.removeRecipes(consumer);
     }

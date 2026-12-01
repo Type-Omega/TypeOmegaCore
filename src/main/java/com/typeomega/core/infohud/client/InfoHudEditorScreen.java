@@ -14,7 +14,6 @@ import com.typeomega.core.infohud.InfoHudConfig;
 import com.typeomega.core.infohud.InfoHudText;
 import com.typeomega.lib.ui.hud.HudRegistry;
 import com.typeomega.lib.ui.hud.MoveableHud;
-
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -28,7 +27,11 @@ public final class InfoHudEditorScreen extends Screen {
     private static final int OUTLINE = 0xFF7FDBFF;
     private static final int BUTTON_W = 110, BUTTON_H = 18;
 
-    private enum Drag { NONE, MOVE, RESIZE }
+    private enum Drag {
+        NONE,
+        MOVE,
+        RESIZE
+    }
 
     private Drag drag = Drag.NONE;
     private int startX, startY, offsetX, offsetY;
