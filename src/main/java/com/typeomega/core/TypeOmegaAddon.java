@@ -65,13 +65,6 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.route.SteamManufacturerGates.removeRecipes(consumer);
         com.typeomega.core.route.NanoCircuits.removeRecipes(consumer);
         com.typeomega.core.mega.typezero.WirelessHatchGate.removeRecipes(consumer);
-        // EN: Steam moves through pipes: the GTNA wireless steam hatches have no recipe (D-340, D-436).
-        // PT: O vapor vai por canos: os hatches de vapor sem fio do GTNA não têm receita (D-340, D-436).
-        // ZH: 蒸汽通过管道输送：GTNA 无线蒸汽仓没有配方（D-340、D-436）。
-        for (String id : new String[] { "gtna:wireless_steam_input_hatch", "gtna:wireless_steam_output_hatch",
-                "gtceu:hydraulic_manufacturing/wireless_steam_input_hatch_steel",
-                "gtceu:hydraulic_manufacturing/wireless_steam_output_hatch_steel" })
-            consumer.accept(new ResourceLocation(id));
     }
 
     @Override
