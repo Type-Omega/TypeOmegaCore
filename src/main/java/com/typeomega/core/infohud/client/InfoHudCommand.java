@@ -14,7 +14,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.typeomega.core.infohud.InfoHudConfig;
 
 /**
- * {@code /omegahud ...}, a client command: the size of the world info HUD and which lines it shows. Saved in
+ * {@code /omegahud ...}, a client command: with no argument it opens the HUD editor (drag, resize, lines);
+ * the subcommands set the size of the world info HUD and which lines it shows. Saved in
  * {@code typeomega-info-hud.toml}, so the choice stays from one session to the next.
  */
 @OnlyIn(Dist.CLIENT)
@@ -26,6 +27,8 @@ public final class InfoHudCommand {
 
     public static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("omegahud")
+                .executes(InfoHudCommand::edit)
+                .then(Commands.literal("edit").executes(InfoHudCommand::edit))
                 .then(Commands.literal("scale").then(Commands.argument("size",
                         DoubleArgumentType.doubleArg(InfoHudConfig.MIN_SCALE, InfoHudConfig.MAX_SCALE))
                         .executes(InfoHudCommand::scale)))
@@ -38,6 +41,13 @@ public final class InfoHudCommand {
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> line() {
         return Commands.argument("line", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(InfoHudConfig.LINES, b));
+    }
+
+    /** Opens the editor once the chat screen that ran the command has closed. */
+    private static int edit(CommandContext<CommandSourceStack> ctx) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        mc.tell(() -> mc.setScreen(new InfoHudEditorScreen()));
+        return 1;
     }
 
     private static int scale(CommandContext<CommandSourceStack> ctx) {

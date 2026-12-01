@@ -55,6 +55,22 @@ public final class InfoHudText {
         en("command.unknown", "No HUD line called %s. Lines: %s.");
         en("command.list", "HUD size %s. Lines (green shown, red hidden): %s");
         en("command.reset", "HUD back to full size with every line.");
+        en("editor.title", "World Info HUD Editor");
+        en("editor.hint", "Drag to move, drag the corner to resize (size %s). Buttons show or hide each line.");
+        en("editor.reset", "Reset size and lines");
+        en("line.player", "Player");
+        en("line.local_time", "Local time");
+        en("line.playtime", "Playtime");
+        en("line.tps", "TPS");
+        en("line.day", "Day");
+        en("line.weather", "Weather");
+        en("line.dimension", "Dimension");
+        en("line.biome", "Biome");
+        en("line.xyz", "Coordinates");
+        en("line.chunk", "Chunk");
+        en("line.light", "Light");
+        en("line.kardashev", "Kardashev");
+        en("line.wireless", "Wireless energy");
     }
 
     private static void en(String key, String english) {

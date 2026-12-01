@@ -1576,5 +1576,21 @@
   "typeomega.info_hud.command.hidden": "O HUD esconde a linha %s.",
   "typeomega.info_hud.command.unknown": "Não existe a linha %s no HUD. Linhas: %s.",
   "typeomega.info_hud.command.list": "Tamanho do HUD %s. Linhas (verde aparece, vermelho escondida): %s",
-  "typeomega.info_hud.command.reset": "HUD de volta ao tamanho normal com todas as linhas."
+  "typeomega.info_hud.command.reset": "HUD de volta ao tamanho normal com todas as linhas.",
+  "typeomega.info_hud.editor.title": "Editor do HUD de Informações",
+  "typeomega.info_hud.editor.hint": "Arraste para mover, arraste o canto para redimensionar (tamanho %s). Os botões mostram ou escondem cada linha.",
+  "typeomega.info_hud.editor.reset": "Restaurar tamanho e linhas",
+  "typeomega.info_hud.line.player": "Jogador",
+  "typeomega.info_hud.line.local_time": "Hora local",
+  "typeomega.info_hud.line.playtime": "Tempo de jogo",
+  "typeomega.info_hud.line.tps": "TPS",
+  "typeomega.info_hud.line.day": "Dia",
+  "typeomega.info_hud.line.weather": "Clima",
+  "typeomega.info_hud.line.dimension": "Dimensão",
+  "typeomega.info_hud.line.biome": "Bioma",
+  "typeomega.info_hud.line.xyz": "Coordenadas",
+  "typeomega.info_hud.line.chunk": "Chunk",
+  "typeomega.info_hud.line.light": "Luz",
+  "typeomega.info_hud.line.kardashev": "Kardashev",
+  "typeomega.info_hud.line.wireless": "Energia sem fio"
 }

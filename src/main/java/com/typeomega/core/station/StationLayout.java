@@ -5,19 +5,16 @@ package com.typeomega.core.station;
  * Construct station (GTNewHorizons/TinkersConstruct, CraftingStationGui: selectChestLayout, createRectangularLayout,
  * createLShapedLayout and their scoring; LGPL-3.0, original code by SlimeKnights under MIT).
  * <p>
- * EN: Up to 60 slots keep the classic six columns. A bigger container tries every width from five columns up, as a
- * rectangle or as an "L" whose top rows run over the crafting table, and keeps the complete layout that uses the
- * least of the screen; only when none fits does the lower part scroll. The containers touching the station are one
- * sequence of slots, the way GTNH joins the two halves of a double chest.
+ * EN: Up to 60 slots keep the classic six columns. A bigger container gets the GTNH shape: a 15 x 3 band over the
+ * crafting table and the rest in six columns on the left, scrolling when it does not fit. The containers touching
+ * the station are one sequence of slots, the way GTNH joins the two halves of a double chest.
  * <p>
- * PT: Até 60 slots ficam nas seis colunas clássicas. Um contêiner maior testa todas as larguras a partir de cinco
- * colunas, em retângulo ou em "L" com as linhas de cima passando por cima da mesa, e fica com o layout completo que
- * ocupa menos tela; só quando nenhum cabe a parte de baixo rola. Os contêineres encostados na estação são uma
- * sequência só de slots, como o GTNH junta as duas metades de um baú duplo.
+ * PT: Até 60 slots ficam nas seis colunas clássicas. Um contêiner maior ganha a forma do GTNH: uma faixa de 15 x 3
+ * por cima da mesa e o resto em seis colunas à esquerda, rolando quando não cabe. Os contêineres encostados na
+ * estação são uma sequência só de slots, como o GTNH junta as duas metades de um baú duplo.
  * <p>
- * ZH: 不超过 60 格时保持经典的六列。更大的容器会从五列开始尝试每种宽度，矩形或上方几行越过合成台的“L”形，
- * 选择占用屏幕最少的完整布局；只有都放不下时，下半部分才滚动。贴着合成站的多个容器合为一个槽位序列，
- * 就像 GTNH 合并大箱子的两半。
+ * ZH: 不超过 60 格时保持经典的六列。更大的容器采用 GTNH 的形状：合成台上方 15 x 3 的横条，其余在左侧六列中，
+ * 放不下时滚动。贴着合成站的多个容器合为一个槽位序列，就像 GTNH 合并大箱子的两半。
  * <p>
  * Coordinates are relative to the crafting table's top-left corner, which stays centred on the screen.
  */
@@ -31,13 +28,10 @@ public final class StationLayout {
     public static final int CRAFT_HEIGHT = 166;
     static final int DEFAULT_COLUMNS = 6;
     static final int CLASSIC_MAX_ROWS = 10;
-    static final int MIN_COLUMNS = 5;
-    static final int MAX_OVERHANG_ROWS = 7;
-    static final int VERTICAL_MARGIN = 22;
-    /** Room kept on the left for the viewer's favorites (NEI bookmarks in GTNH, EMI favorites here). */
-    static final int FAVORITES_WIDTH = 2 + 7 + 2 * SLOT;
+    static final int TOP_COLUMNS = 15;
+    static final int TOP_ROWS = 3;
+    static final int VERTICAL_MARGIN = 12;
     static final int SEPARATOR = 4;
-    static final double UNUSED_SLOT_PENALTY = 0.01;
 
     /**
      * @param left       panel left; {@code top} its top
@@ -79,42 +73,29 @@ public final class StationLayout {
     private StationLayout() {}
 
     public static Layout of(int screenWidth, int screenHeight, int slots) {
-        int craftLeft = (screenWidth - CRAFT_WIDTH) / 2;
         int craftTop = (screenHeight - CRAFT_HEIGHT) / 2;
-        int availableChestWidth = Math.max(1, craftLeft - FAVORITES_WIDTH);
         int availableHeight = Math.max(1, screenHeight - VERTICAL_MARGIN * 2);
-        int availableWidth = availableChestWidth + CRAFT_WIDTH;
-        int maxColumns = Math.max(MIN_COLUMNS, (availableChestWidth - BORDER * 2) / SLOT);
         var g = new Geometry(screenHeight, craftTop, slots);
-
-        if (slots <= DEFAULT_COLUMNS * CLASSIC_MAX_ROWS) {
-            return g.rectangle(DEFAULT_COLUMNS, ceilDiv(slots, DEFAULT_COLUMNS), false, Integer.MAX_VALUE,
-                    Integer.MAX_VALUE);
-        }
-        Layout best = null;
-        for (int columns = MIN_COLUMNS; columns <= maxColumns; columns++) {
-            best = betterComplete(best, g.rectangle(columns, ceilDiv(slots, columns), false, availableWidth,
-                    availableHeight));
-            for (int over = 1; over <= MAX_OVERHANG_ROWS; over++) {
-                best = betterComplete(best, g.lShape(columns, over, Integer.MAX_VALUE, false, availableWidth,
-                        availableHeight));
-            }
-        }
-        if (best != null) return best;
-
-        Layout fallback = null;
         int maxVisibleRows = Math.max(1, (availableHeight - HEADER - BORDER * 2) / SLOT);
-        int maxLowerRows = Math.max(1, (screenHeight - VERTICAL_MARGIN - craftTop) / SLOT);
-        for (int columns = MIN_COLUMNS; columns <= maxColumns; columns++) {
-            fallback = betterScrolling(fallback, g.rectangle(columns, maxVisibleRows, true, availableWidth,
-                    availableHeight));
-            for (int over = 1; over <= MAX_OVERHANG_ROWS; over++) {
-                fallback = betterScrolling(fallback, g.lShape(columns, over, maxLowerRows, true, availableWidth,
-                        availableHeight));
-            }
+        // EN: As in GTNH: the left panel never grows past six columns; a big container gets a top band of 15 x 3
+        // over the table and the rest scrolls in the six columns.
+        // PT: Como no GTNH: o painel da esquerda nunca passa de seis colunas; um contêiner grande ganha uma faixa de
+        // 15 x 3 por cima da mesa e o resto rola nas seis colunas.
+        // ZH: 与 GTNH 相同：左侧面板最多六列；大容器在合成台上方有 15 x 3 的横条，其余在六列中滚动。
+        if (slots <= DEFAULT_COLUMNS * CLASSIC_MAX_ROWS) {
+            Layout plain = g.rectangle(DEFAULT_COLUMNS, ceilDiv(slots, DEFAULT_COLUMNS), false, Integer.MAX_VALUE,
+                    Integer.MAX_VALUE);
+            if (plain.fits()) return plain;
+            return g.rectangle(DEFAULT_COLUMNS, maxVisibleRows, true, Integer.MAX_VALUE, Integer.MAX_VALUE);
         }
-        if (fallback != null) return fallback;
-        return g.rectangle(MIN_COLUMNS, maxVisibleRows, true, Integer.MAX_VALUE, Integer.MAX_VALUE);
+        int lowerRoom = (screenHeight - VERTICAL_MARGIN - craftTop - BORDER) / SLOT;
+        int remaining = slots - TOP_COLUMNS * TOP_ROWS;
+        int lowerRows = Math.max(1, Math.min(ceilDiv(remaining, DEFAULT_COLUMNS), lowerRoom));
+        boolean scrolling = lowerRows < ceilDiv(remaining, DEFAULT_COLUMNS);
+        Layout band = g.lShape(DEFAULT_COLUMNS, TOP_COLUMNS, TOP_ROWS, lowerRows, scrolling, Integer.MAX_VALUE,
+                Integer.MAX_VALUE);
+        if (band != null && band.fits()) return band;
+        return g.rectangle(DEFAULT_COLUMNS, maxVisibleRows, true, Integer.MAX_VALUE, Integer.MAX_VALUE);
     }
 
     /** The shapes of GTNH's createRectangularLayout and createLShapedLayout, placed for one screen. */
@@ -135,9 +116,8 @@ public final class StationLayout {
                     Math.max(0, visibleCapacity - slots), visibleCapacity);
         }
 
-        Layout lShape(int columns, int overhangRows, int visibleLowerRows, boolean scrolling, int availableWidth,
-                      int availableHeight) {
-            int topColumns = columns + ceilDiv(CRAFT_WIDTH, SLOT);
+        Layout lShape(int columns, int topColumns, int overhangRows, int visibleLowerRows, boolean scrolling,
+                      int availableWidth, int availableHeight) {
             int topCapacity = topColumns * overhangRows;
             int remaining = slots - topCapacity;
             if (remaining <= 0) return null;
@@ -162,27 +142,6 @@ public final class StationLayout {
             int combinedTop = craftTop - craftingTopOffset;
             return combinedTop >= VERTICAL_MARGIN && combinedTop + combinedHeight <= screenHeight - VERTICAL_MARGIN;
         }
-    }
-
-    private static Layout betterComplete(Layout current, Layout candidate) {
-        if (candidate == null || !candidate.fits()) return current;
-        if (current == null) return candidate;
-        double cur = current.score() + current.unused() * UNUSED_SLOT_PENALTY;
-        double cand = candidate.score() + candidate.unused() * UNUSED_SLOT_PENALTY;
-        if (cand < cur) return candidate;
-        if (cand > cur) return current;
-        if (candidate.unused() < current.unused()) return candidate;
-        if (candidate.unused() > current.unused()) return current;
-        if (!candidate.lShaped() && current.lShaped()) return candidate;
-        return current;
-    }
-
-    private static Layout betterScrolling(Layout current, Layout candidate) {
-        if (candidate == null || !candidate.fits()) return current;
-        if (current == null || candidate.visibleCapacity() > current.visibleCapacity()) return candidate;
-        if (candidate.visibleCapacity() < current.visibleCapacity()) return current;
-        if (candidate.score() < current.score()) return candidate;
-        return current;
     }
 
     private static double score(int width, int height, int availableWidth, int availableHeight) {

@@ -1576,5 +1576,21 @@
   "typeomega.info_hud.command.hidden": "HUD 已隐藏 %s 行。",
   "typeomega.info_hud.command.unknown": "HUD 中没有名为 %s 的行。可用行：%s。",
   "typeomega.info_hud.command.list": "HUD 尺寸 %s。各行（绿色显示，红色隐藏）：%s",
-  "typeomega.info_hud.command.reset": "HUD 已恢复默认尺寸并显示所有行。"
+  "typeomega.info_hud.command.reset": "HUD 已恢复默认尺寸并显示所有行。",
+  "typeomega.info_hud.editor.title": "世界信息 HUD 编辑器",
+  "typeomega.info_hud.editor.hint": "拖动以移动，拖动角落以缩放（尺寸 %s）。按钮可显示或隐藏每一行。",
+  "typeomega.info_hud.editor.reset": "重置尺寸和行",
+  "typeomega.info_hud.line.player": "玩家",
+  "typeomega.info_hud.line.local_time": "本地时间",
+  "typeomega.info_hud.line.playtime": "游戏时长",
+  "typeomega.info_hud.line.tps": "TPS",
+  "typeomega.info_hud.line.day": "天数",
+  "typeomega.info_hud.line.weather": "天气",
+  "typeomega.info_hud.line.dimension": "维度",
+  "typeomega.info_hud.line.biome": "生物群系",
+  "typeomega.info_hud.line.xyz": "坐标",
+  "typeomega.info_hud.line.chunk": "区块",
+  "typeomega.info_hud.line.light": "光照",
+  "typeomega.info_hud.line.kardashev": "卡尔达肖夫",
+  "typeomega.info_hud.line.wireless": "无线能量"
 }

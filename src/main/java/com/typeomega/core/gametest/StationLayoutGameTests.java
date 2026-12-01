@@ -29,6 +29,17 @@ public final class StationLayoutGameTests {
     }
 
     @GameTest(template = TEMPLATE, batch = "station", timeoutTicks = 20)
+    public static void bigStorageUsesTheGtnhBandAndSixColumns(GameTestHelper h) {
+        for (int slots : new int[] { 81, 270, 540 }) {
+            var layout = StationLayout.of(W, H, slots);
+            h.assertTrue(layout.lShaped() && layout.columns() == 6 && layout.topColumns() == 15 &&
+                    layout.overhangRows() == 3, slots + " slots: 6 columns on the left, 15 x 3 on top, got " + layout);
+        }
+        h.assertTrue(StationLayout.of(W, H, 540).scrolling(), "540 slots scroll in the six columns");
+        h.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = "station", timeoutTicks = 20)
     public static void bigStorageStaysOnScreenAndOffTheTable(GameTestHelper h) {
         for (int slots : new int[] { 81, 108, 270, 540 }) {
             var layout = StationLayout.of(W, H, slots);
