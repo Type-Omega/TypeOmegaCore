@@ -32,30 +32,39 @@ public final class SubsidiaryPackages {
         }
     }
 
-    private static final Map<String, List<Entry>> NORMAL = Map.of(
-            "prospector", List.of(new Entry("gtceu:prospector.hv", 1, CHARGED_HV)),
-            "hand_tools", List.of(Entry.of("gtceu:steel_hammer"), Entry.of("gtceu:steel_file"),
-                    Entry.of("gtceu:steel_mortar")),
-            "wrench", List.of(Entry.of("gtceu:steel_wrench")),
-            "saw", List.of(Entry.of("gtceu:steel_saw")),
-            "screwdriver", List.of(Entry.of("gtceu:steel_screwdriver")),
-            "wire_tools", List.of(Entry.of("gtceu:steel_wire_cutter"), Entry.of("gtceu:steel_knife"),
-                    Entry.of("gtceu:steel_crowbar"), Entry.of("gtceu:rubber_mallet")),
-            "coke", List.of(Entry.of("gtceu:coke_block", 16)),
-            "bronze", List.of(Entry.of("gtceu:bronze_ingot", 16)));
+    private static final Map<String, List<Entry>> NORMAL = Map.ofEntries(
+            Map.entry("prospector", List.of(new Entry("gtceu:prospector.hv", 1, CHARGED_HV))),
+            Map.entry("hand_tools", List.of(Entry.of("gtceu:steel_hammer"), Entry.of("gtceu:steel_file"),
+                    Entry.of("gtceu:steel_mortar"))),
+            Map.entry("wrench", List.of(Entry.of("gtceu:steel_wrench"))),
+            Map.entry("saw", List.of(Entry.of("gtceu:steel_saw"))),
+            Map.entry("screwdriver", List.of(Entry.of("gtceu:steel_screwdriver"))),
+            Map.entry("wire_tools", List.of(Entry.of("gtceu:steel_wire_cutter"), Entry.of("gtceu:steel_knife"),
+                    Entry.of("gtceu:steel_crowbar"), Entry.of("gtceu:rubber_mallet"))),
+            Map.entry("coke", List.of(Entry.of("gtceu:coke_block", 16))),
+            Map.entry("bronze", List.of(Entry.of("gtceu:bronze_ingot", 16))),
+            Map.entry("steel", List.of(Entry.of("gtceu:steel_ingot", 16))),
+            Map.entry("rubber", List.of(Entry.of("gtceu:rubber_plate", 16))),
+            Map.entry("vacuum_tubes", List.of(Entry.of("gtceu:vacuum_tube", 4))),
+            Map.entry("wrought_iron", List.of(Entry.of("gtceu:wrought_iron_ingot", 16))));
 
-    private static final Map<String, List<Entry>> EASY = Map.of(
-            "prospector", List.of(new Entry("gtceu:prospector.hv", 1, CHARGED_HV)),
-            "hand_tools", List.of(Entry.of("gtceu:neutronium_hammer"), Entry.of("gtceu:neutronium_file"),
-                    Entry.of("gtceu:steel_mortar")),
-            "wrench", List.of(Entry.of("gtceu:neutronium_wrench")),
-            "saw", List.of(Entry.of("gtceu:neutronium_saw")),
-            "screwdriver", List.of(Entry.of("gtceu:neutronium_screwdriver")),
-            "wire_tools", List.of(Entry.of("gtceu:neutronium_wire_cutter"), Entry.of("gtceu:neutronium_knife"),
-                    Entry.of("gtceu:neutronium_crowbar"), Entry.of("gtceu:rubber_mallet")),
-            "coke", List.of(Entry.of("gtceu:coke_block", 64)),
-            "bronze", List.of(Entry.of("gtceu:bronze_ingot", 64), Entry.of("minecraft:iron_ingot", 32),
-                    Entry.of("minecraft:copper_ingot", 32), Entry.of("gtceu:tin_ingot", 16)));
+    private static final Map<String, List<Entry>> EASY = Map.ofEntries(
+            Map.entry("prospector", List.of(new Entry("gtceu:prospector.hv", 1, CHARGED_HV))),
+            Map.entry("hand_tools", List.of(Entry.of("gtceu:neutronium_hammer"), Entry.of("gtceu:neutronium_file"),
+                    Entry.of("gtceu:steel_mortar"))),
+            Map.entry("wrench", List.of(Entry.of("gtceu:neutronium_wrench"))),
+            Map.entry("saw", List.of(Entry.of("gtceu:neutronium_saw"))),
+            Map.entry("screwdriver", List.of(Entry.of("gtceu:neutronium_screwdriver"))),
+            Map.entry("wire_tools",
+                    List.of(Entry.of("gtceu:neutronium_wire_cutter"), Entry.of("gtceu:neutronium_knife"),
+                            Entry.of("gtceu:neutronium_crowbar"), Entry.of("gtceu:rubber_mallet"))),
+            Map.entry("coke", List.of(Entry.of("gtceu:coke_block", 64))),
+            Map.entry("bronze", List.of(Entry.of("gtceu:bronze_ingot", 64), Entry.of("minecraft:iron_ingot", 32),
+                    Entry.of("minecraft:copper_ingot", 32), Entry.of("gtceu:tin_ingot", 16))),
+            Map.entry("steel", List.of(Entry.of("gtceu:steel_ingot", 64))),
+            Map.entry("rubber", List.of(Entry.of("gtceu:rubber_plate", 64))),
+            Map.entry("vacuum_tubes", List.of(Entry.of("gtceu:vacuum_tube", 16))),
+            Map.entry("wrought_iron", List.of(Entry.of("gtceu:wrought_iron_ingot", 64))));
 
     private SubsidiaryPackages() {}
 
