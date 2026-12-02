@@ -31,7 +31,8 @@ public final class MegaRenderConfig {
                 .translation("typeomega.config.mega_loop_volume")
                 .defineInRange("megaLoopVolume", 0.35, 0.0, 1.0);
         SKY_EVENTS_ENABLED = builder
-                .comment("Render dynamic sky ambience in star systems (nebulae, star pulses, shooting stars, quasars).")
+                .comment("Render dynamic sky events in star systems (auroras, constellations, drifting nebulae, " +
+                        "shooting stars, quasars). Disable to keep only the fixed backdrop for low-end devices.")
                 .translation("typeomega.config.sky_events_enabled")
                 .define("skyEventsEnabled", true);
         SKY_EVENT_INTENSITY = builder

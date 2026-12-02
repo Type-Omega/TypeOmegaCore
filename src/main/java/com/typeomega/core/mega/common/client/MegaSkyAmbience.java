@@ -7,6 +7,7 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.typeomega.core.mega.system.SkyStarNetwork.Sky;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
+import com.typeomega.core.mega.system.SystemSkyLayout;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -24,7 +25,8 @@ public final class MegaSkyAmbience {
     private MegaSkyAmbience() {}
 
     /** Renders all background sky ambience layers while {@code glow} additive blend and depthMask(false) are active. */
-    public static void drawAmbience(RenderLevelStageEvent event, Sky sky, float time, ShaderInstance glow) {
+    public static void drawAmbience(RenderLevelStageEvent event, Sky sky, SystemSkyLayout layout, float time,
+                                    ShaderInstance glow) {
         if (!MegaRenderConfig.skyEventsEnabled()) return;
         float intensity = MegaRenderConfig.skyEventIntensity();
         if (intensity <= 0.01f) return;
@@ -33,19 +35,23 @@ public final class MegaSkyAmbience {
         var proj = new Matrix4f(event.getProjectionMatrix());
         long millis = Util.getMillis();
 
-        drawNebulae(basePose, proj, sky.kind(), time, intensity, glow);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.blendFunc(
+                com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+        drawNebulae(basePose, proj, layout, time, intensity, glow);
         drawShootingStars(basePose, proj, millis, intensity, glow);
         drawQuasar(basePose, proj, sky.kind(), millis, intensity, glow);
         VertexBuffer.unbind();
     }
 
-    private static void drawNebulae(Matrix4f basePose, Matrix4f proj, Kind kind, float time, float intensity,
-                                    ShaderInstance glow) {
+    private static void drawNebulae(Matrix4f basePose, Matrix4f proj, SystemSkyLayout layout, float time,
+                                    float intensity, ShaderInstance glow) {
         // EN: Slow drift (0.002 rad/s) keeps the backdrop alive without distracting from factory builds.
         // PT: Deriva lenta (0,002 rad/s) mantém o fundo vivo sem distrair da construção da fábrica.
         // ZH: 缓慢漂移（0.002 rad/s）让背景保持生机而不分散建造注意力。
         float drift = time * 0.002f;
-        float[][] palette = nebulaPalette(kind);
+        float[][] palette = new float[][] { layout.nebulaPrimary, layout.nebulaSecondary };
         for (int i = 0; i < 3; i++) {
             float az = drift + i * 2.094f;
             float el = 0.22f + 0.18f * (i % 2);
@@ -56,7 +62,7 @@ public final class MegaSkyAmbience {
             float size = (44f + i * 10f);
             float alpha = (0.11f + 0.03f * (i % 2)) * intensity;
             set(glow, 7, scaled(palette[0], alpha), scaled(palette[1], alpha * 0.6f),
-                    new float[] { 0.45f, 1 / 5.5f, 2.5f, 0 }, new float[4], new float[] { size, 6f, 6f, 0 });
+                    new float[] { 0.45f, 0f, 2.5f, 0 }, new float[4], new float[] { size, 0f, 0f, 0 });
             draw(MegaFxMeshes.quad(), m, proj, glow);
         }
     }

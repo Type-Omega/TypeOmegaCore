@@ -4,7 +4,7 @@
 //   0 star photosphere   1 (unused)   2 prominence ribbon   3 jet   4 force field / shell   5 accretion disk
 //   6 event horizon   7 glow billboard (corona, bloom, photon ring)   8 particle   9 beam   10 planet
 //   11 photon sphere   12 lensed halo billboard   13 spaghettification stream   14 neutron star crust
-//   15 dipole field arc   16 gravity well grid   17 orbiting particle
+//   15 dipole field arc   16 gravity well grid   17 orbiting particle   18 pixel planet   19 pixel ring   20 milky way band
 // Additive modes write premultiplied colour with alpha 1 (blend: src alpha, one).
 uniform float Time;
 uniform float Mode;
@@ -312,6 +312,67 @@ vec3 planet() {
     return col * (0.08 + 0.95 * light) * Params.x + ColorA.rgb * rim * 0.25;
 }
 
+vec4 pixelPlanet() {
+    // Params = (pixelRes, style, brightness, seed); Params2.xyz = light dir in quad space; Shape.rgb = accent.
+    float res = max(8.0, Params.x);
+    vec2 q = (floor(objPos.xy * res) + 0.5) / res;
+    float r2 = dot(q, q);
+    if (r2 > 1.0) discard;
+    vec3 n = vec3(q.x, q.y, sqrt(max(0.0, 1.0 - r2)));
+    float seed = Params.w;
+    int style = int(Params.y + 0.5);
+    vec3 col;
+    if (style == 0) {
+        float warp = fbm(vec3(n.x * 2.5, n.y * 4.0, seed));
+        float bands = 0.5 + 0.5 * sin(n.y * 14.0 + warp * 2.8);
+        col = mix(ColorB.rgb, ColorA.rgb, smoothstep(0.25, 0.75, bands));
+        float spot = step(0.84, noise(n * 4.5 + vec3(seed * 2.1)));
+        col = mix(col, Shape.rgb, spot * 0.85);
+    } else if (style == 1) {
+        float cont = fbm(n * 2.8 + vec3(seed * 1.7));
+        col = mix(ColorB.rgb, ColorA.rgb, smoothstep(0.38, 0.65, cont));
+        float polar = smoothstep(0.76, 0.88, abs(n.y) + cont * 0.12);
+        col = mix(col, Shape.rgb, polar);
+    } else if (style == 2) {
+        vec2 w = worley(n * 4.2 + vec3(seed), 0.0);
+        float crater = smoothstep(0.18, 0.42, w.x);
+        col = mix(ColorB.rgb, ColorA.rgb, crater);
+    } else {
+        vec2 w = worley(n * 3.5 + vec3(seed * 1.3), 0.0);
+        float crack = 1.0 - smoothstep(0.0, 0.10, w.y - w.x);
+        col = mix(ColorB.rgb, ColorA.rgb, 0.4 + 0.6 * noise(n * 3.0 + vec3(seed)));
+        col = mix(col, Shape.rgb, crack * 0.7);
+    }
+    float ndotl = dot(n, normalize(Params2.xyz));
+    float light = 0.14 + 0.92 * smoothstep(-0.15, 0.65, ndotl);
+    float rim = pow(1.0 - n.z, 2.5) * max(0.0, ndotl + 0.25) * 0.35;
+    return vec4((col * light + ColorA.rgb * rim) * Params.z, 1.0);
+}
+
+vec4 pixelRing() {
+    // Params = (pixelRes, innerR, outerR, brightness)
+    float res = max(12.0, Params.x);
+    vec2 q = (floor(objPos.xy * res) + 0.5) / res;
+    float r = length(q);
+    if (r < Params.y || r > Params.z) discard;
+    float t = (r - Params.y) / max(1e-3, Params.z - Params.y);
+    float band = 0.5 + 0.5 * sin(t * 22.0);
+    vec3 col = mix(ColorB.rgb, ColorA.rgb, band);
+    float a = (0.55 + 0.35 * band) * smoothstep(0.0, 0.12, t) * smoothstep(1.0, 0.85, t);
+    return vec4(col * a * Params.w, 1.0);
+}
+
+vec4 milkyWay() {
+    // Params = (brightness, bandWidth, dustScale, seed)
+    vec3 n = normalize(objPos);
+    float band = exp(-pow(n.y / max(0.05, Params.y), 2.0));
+    if (band < 0.01) discard;
+    float wisp = 0.55 + 0.55 * fbm(n * Params.z + vec3(Params.w));
+    float rift = 1.0 - 0.45 * smoothstep(0.45, 0.85, fbm(n * (Params.z * 2.1) + vec3(Params.w + 3.7)));
+    vec3 col = mix(ColorB.rgb, ColorA.rgb, clamp(wisp * band, 0.0, 1.0));
+    return vec4(col * band * wisp * rift * Params.x, 1.0);
+}
+
 void main() {
     int mode = int(Mode + 0.5);
     if (mode == 0) fragColor = vec4(star(), 1.0);
@@ -331,5 +392,8 @@ void main() {
     else if (mode == 15) fragColor = arc();
     else if (mode == 16) fragColor = well();
     else if (mode == 17) fragColor = particle();
+    else if (mode == 18) fragColor = pixelPlanet();
+    else if (mode == 19) fragColor = pixelRing();
+    else if (mode == 20) fragColor = milkyWay();
     else fragColor = vec4(ColorA.rgb, 1.0);
 }

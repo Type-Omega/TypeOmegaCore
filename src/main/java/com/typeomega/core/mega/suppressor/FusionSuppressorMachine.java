@@ -185,6 +185,8 @@ public class FusionSuppressorMachine extends MegaMachine {
         if (on && !pay(level, eut * 20)) on = false;
         long points = 0;
         if (on) {
+            star.suppression = (float) Math.max(0.0, Math.min(1.0, suppressionPct / 100.0));
+            star.suppressionTick = level.getServer().getTickCount();
             points = SuppressorPhysics.research(suppressionPct, light, phases);
             addResearch(level, points);
             deficit = Math.max(0, Math.min(SuppressorPhysics.DEFICIT_FULL,

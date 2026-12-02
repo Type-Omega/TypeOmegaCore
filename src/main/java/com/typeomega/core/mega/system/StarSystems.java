@@ -50,6 +50,12 @@ public final class StarSystems extends SavedData {
         public double metallicity = 1;
         /** Spin of a black hole, a = Jc / GM² (0 to 0.998). */
         public double spin = 0.6;
+        /** Live suppression fraction (0..1) from an active Fusion Suppressor, not saved. */
+        public transient float suppression;
+        /** Server tick when {@link #suppression} was last updated, not saved. */
+        public transient long suppressionTick;
+        /** Server tick when a Star Lifter last lifted mass from this star, not saved. */
+        public transient long liftedTick;
 
         /** A star that belongs to no system (Creative Environment Hatch). */
         public static Star simulated(Kind kind, double mass) {
@@ -122,7 +128,22 @@ public final class StarSystems extends SavedData {
     public static StarSystems get(MinecraftServer server) {
         var out = server.overworld().getDataStorage().computeIfAbsent(StarSystems::load, StarSystems::new, NAME);
         out.server = server;
+        out.ensureNexus();
         return out;
+    }
+
+    /**
+     * EN: Ensures the Nexus System starts with a G-type yellow dwarf (1 M☉) on first load without overwriting
+     * existing worlds (even if the Nexus star was later altered or disintegrated).
+     * PT: Garante que o Sistema Nexus comece com uma anã amarela tipo G (1 M☉) no primeiro carregamento sem
+     * sobrescrever mundos existentes (mesmo que a estrela do Nexus tenha sido alterada ou desintegrada depois).
+     * ZH: 确保连结星系在首次加载时即拥有一颗 G 型黄矮星（1 M☉），且不覆盖已有存档（即使之后被改造或解体）。
+     */
+    private void ensureNexus() {
+        if (!stars.containsKey(NEXUS.location())) {
+            stars.put(NEXUS.location(), new Star(Kind.YELLOW_DWARF, 1.0, 0.5, null, 0));
+            setDirty();
+        }
     }
 
     private static StarSystems load(CompoundTag tag) {

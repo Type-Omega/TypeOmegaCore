@@ -181,7 +181,10 @@ public class StarLifterMachine extends MegaMachine {
                 instability = LifterPhysics.INTEGRITY / 2;
             }
             var server = level.getServer();
-            if (server != null) com.typeomega.core.mega.system.StarSystems.get(server).changed();
+            if (server != null) {
+                star.liftedTick = server.getTickCount();
+                com.typeomega.core.mega.system.StarSystems.get(server).changed();
+            }
         } else {
             instability = Math.max(0, instability - 10);
             repair();
