@@ -37,6 +37,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.balance.TypeOmegaBalance.apply();
         TypeOmegaItems.init();
         com.typeomega.core.route.FamilyHulls.init();
+        com.typeomega.core.trophy.MilestoneTrophies.init();
         com.typeomega.core.organ.TypeOmegaOrgans.init();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.balance.ExtraRegeneration::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.SystemWipe::onServerAboutToStart);
@@ -94,8 +95,9 @@ public final class TypeOmegaMod {
         }
         com.typeomega.core.mega.system.SkyStarNetwork.register();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.SkyStarNetwork::onServerTick);
-        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent e) ->
-                com.typeomega.core.mega.system.StarSystems.get(e.getServer()));
+        MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.server.ServerStartedEvent e) -> com.typeomega.core.mega.system.StarSystems
+                        .get(e.getServer()));
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.VisitedPlanets::onChangedDimension);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.VisitedPlanets::onLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.VisitedPlanets::onClone);

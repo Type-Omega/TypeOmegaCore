@@ -1598,5 +1598,13 @@
   "item.typeomega.lv_thermal_hull": "LV 热能机壳",
   "item.typeomega.lv_fluid_hull": "LV 流体机壳",
   "item.typeomega.lv_precision_hull": "LV 精密机壳",
-  "item.typeomega.lv_electromagnetic_hull": "LV 电磁机壳"
+  "item.typeomega.lv_electromagnetic_hull": "LV 电磁机壳",
+  "typeomega.trophy.first_fire": "第一把火",
+  "typeomega.trophy.steam_age": "蒸汽时代",
+  "typeomega.trophy.electricity": "电力",
+  "typeomega.trophy.industrial_steel": "工业钢",
+  "typeomega.trophy.medium_voltage": "中压",
+  "typeomega.trophy.power_grid": "电网",
+  "typeomega.trophy.first_landing": "首次登陆",
+  "typeomega.trophy.fusion": "聚变"
 }

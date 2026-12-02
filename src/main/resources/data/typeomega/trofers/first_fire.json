@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "base": "#3A3A3A",
+    "accent": "#CD7F32"
+  },
+  "display": {
+    "scale": 0.6
+  },
+  "item": {
+    "id": "minecraft:campfire",
+    "Count": 1
+  },
+  "name": {
+    "translate": "typeomega.trophy.first_fire",
+    "color": "#CD7F32"
+  }
+}

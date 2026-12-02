@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "base": "#3A3A3A",
+    "accent": "#C0C0C0"
+  },
+  "display": {
+    "scale": 0.6
+  },
+  "item": {
+    "id": "ad_astra:tier_1_rocket",
+    "Count": 1
+  },
+  "name": {
+    "translate": "typeomega.trophy.first_landing",
+    "color": "#C0C0C0"
+  }
+}

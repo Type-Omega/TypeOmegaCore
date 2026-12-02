@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "base": "#3A3A3A",
+    "accent": "#FF6400"
+  },
+  "display": {
+    "scale": 0.6
+  },
+  "item": {
+    "id": "gtceu:electric_blast_furnace",
+    "Count": 1
+  },
+  "name": {
+    "translate": "typeomega.trophy.industrial_steel",
+    "color": "#FF6400"
+  }
+}

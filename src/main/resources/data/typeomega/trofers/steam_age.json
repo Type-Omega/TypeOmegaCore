@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "base": "#3A3A3A",
+    "accent": "#CD7F32"
+  },
+  "display": {
+    "scale": 0.6
+  },
+  "item": {
+    "id": "gtceu:lp_steam_solid_boiler",
+    "Count": 1
+  },
+  "name": {
+    "translate": "typeomega.trophy.steam_age",
+    "color": "#CD7F32"
+  }
+}

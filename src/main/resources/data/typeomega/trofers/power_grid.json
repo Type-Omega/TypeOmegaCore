@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "base": "#3A3A3A",
+    "accent": "#FFFF1E"
+  },
+  "display": {
+    "scale": 0.6
+  },
+  "item": {
+    "id": "gtceu:hv_transformer_1a",
+    "Count": 1
+  },
+  "name": {
+    "translate": "typeomega.trophy.power_grid",
+    "color": "#FFFF1E"
+  }
+}

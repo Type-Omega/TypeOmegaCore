@@ -1598,5 +1598,13 @@
   "item.typeomega.lv_thermal_hull": "Hull Térmico LV",
   "item.typeomega.lv_fluid_hull": "Hull de Fluidos LV",
   "item.typeomega.lv_precision_hull": "Hull de Precisão LV",
-  "item.typeomega.lv_electromagnetic_hull": "Hull Eletromagnético LV"
+  "item.typeomega.lv_electromagnetic_hull": "Hull Eletromagnético LV",
+  "typeomega.trophy.first_fire": "Primeiro Fogo",
+  "typeomega.trophy.steam_age": "A Era do Vapor",
+  "typeomega.trophy.electricity": "Eletricidade",
+  "typeomega.trophy.industrial_steel": "Aço Industrial",
+  "typeomega.trophy.medium_voltage": "Média Tensão",
+  "typeomega.trophy.power_grid": "A Rede Elétrica",
+  "typeomega.trophy.first_landing": "Primeiro Pouso",
+  "typeomega.trophy.fusion": "Fusão"
 }
