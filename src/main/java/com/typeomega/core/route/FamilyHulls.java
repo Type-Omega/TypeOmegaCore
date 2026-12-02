@@ -137,8 +137,11 @@ public final class FamilyHulls {
                         .inputItems(GTItems.ELECTRIC_PISTON_LV.asStack());
                 case THERMAL -> builder.inputItems(TagPrefix.wireGtDouble, GTMaterials.Copper, 4);
                 case FLUID -> builder.inputItems(GTItems.ELECTRIC_PUMP_LV.asStack(2)).inputItems(Items.GLASS, 2);
+                // EN: No emitter: the LV Assembler closes chapter 0.2 and must not wait for brass and quartzite.
+                // PT: Sem emissor: a LV Assembler fecha o capítulo 0,2 e não pode esperar o latão e o quartzito.
+                // ZH: 不含发射器：LV 组装机是 0.2 章的结尾，不能等待黄铜和石英岩。
                 case PRECISION -> builder.inputItems(GTItems.ROBOT_ARM_LV.asStack())
-                        .inputItems(GTItems.CONVEYOR_MODULE_LV.asStack()).inputItems(GTItems.EMITTER_LV.asStack());
+                        .inputItems(GTItems.CONVEYOR_MODULE_LV.asStack());
                 case ELECTROMAGNETIC -> builder.inputItems(TagPrefix.wireGtDouble, GTMaterials.Tin, 2)
                         .inputItems(TagPrefix.rod, GTMaterials.IronMagnetic);
             }
