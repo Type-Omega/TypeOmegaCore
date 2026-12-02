@@ -60,7 +60,7 @@ public final class MegaSkyAmbience {
             float cz = (float) (Math.sin(az) * Math.cos(el)) * DIST;
             var m = new Matrix4f(basePose).translate(cx, cy, cz);
             float size = (44f + i * 10f);
-            float alpha = (0.11f + 0.03f * (i % 2)) * intensity;
+            float alpha = (0.2f + 0.05f * (i % 2)) * intensity;
             set(glow, 7, scaled(palette[0], alpha), scaled(palette[1], alpha * 0.6f),
                     new float[] { 0.45f, 0f, 2.5f, 0 }, new float[4], new float[] { size, 0f, 0f, 0 });
             draw(MegaFxMeshes.quad(), m, proj, glow);
@@ -72,9 +72,9 @@ public final class MegaSkyAmbience {
         // EN: Deterministic 12 s time windows so meteors need no per-frame state or allocations.
         // PT: Janelas determinísticas de 12 s dispensam estado ou alocações por quadro para meteoros.
         // ZH: 采用 12 秒确定性时间窗，无需每帧分配或维护流星状态。
-        long window = millis / 12_000L;
-        float phase = (millis % 12_000L) / 1000f;
-        float start = 1.5f + hash01(window * 31L) * 7.5f;
+        long window = millis / 6_000L;
+        float phase = (millis % 6_000L) / 1000f;
+        float start = 0.8f + hash01(window * 31L) * 4.0f;
         float dur = 0.85f;
         if (phase < start || phase > start + dur) return;
 

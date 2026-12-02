@@ -56,14 +56,17 @@ final class MegaSkyBackdrop {
                 .scale(DIST_BG + 2f);
         set(glow, 20, new float[] { 0.58f + 0.32f * p[0], 0.62f + 0.28f * p[1], 0.78f + 0.20f * p[2], 1f },
                 new float[] { 0.35f + 0.35f * s[0], 0.38f + 0.32f * s[1], 0.60f + 0.30f * s[2], 1f },
-                new float[] { 0.24f, 0.22f, 4.2f, (layout.seed & 0xFFFFL) * 0.01f }, null, null);
+                new float[] { 0.62f, 0.26f, 4.2f, (layout.seed & 0xFFFFL) * 0.01f }, null, null);
         draw(MegaFxMeshes.sphere(), mwModel, proj, glow);
 
-        for (int i = 0; i < 3; i++) {
-            Vector3f dir = milkyWayPoint(layout, i * 2.1f + 0.5f, (i - 1) * 0.06f).mul(DIST_BG);
+        // EN: Five seed-tinted nebula clouds along the band, bright enough to read as colour, not as haze.
+        // PT: Cinco nuvens de nebulosa com a cor da seed ao longo da faixa, fortes o bastante para ler como cor.
+        // ZH: 沿银河带分布五团按种子着色的星云，亮度足以呈现颜色而非薄雾。
+        for (int i = 0; i < 5; i++) {
+            Vector3f dir = milkyWayPoint(layout, i * 1.26f + 0.5f, ((i % 3) - 1) * 0.07f).mul(DIST_BG);
             var m = new Matrix4f(pose).translate(dir.x, dir.y, dir.z);
-            float size = 44f + i * 8f;
-            float a = 0.22f + 0.05f * (i % 2);
+            float size = 40f + (i % 3) * 10f;
+            float a = 0.36f + 0.08f * (i % 2);
             set(glow, 7, new float[] { p[0] * a, p[1] * a, p[2] * a, 1 },
                     new float[] { s[0] * a * 0.7f, s[1] * a * 0.7f, s[2] * a * 0.7f, 1 },
                     new float[] { 0.45f, 0f, 2.2f, 0 }, new float[4], new float[] { size, 0f, 0f, 0 });
@@ -147,9 +150,12 @@ final class MegaSkyBackdrop {
 
         // Aurora only near an active star or magnetar (neutron star).
         if (layout.hasAurora && auroraVbo != null && kind.shines()) {
-            float pulse = (0.72f + 0.28f * (float) Math.sin(time * 0.85f)) * Math.min(1f, intensity);
+            float pulse = (0.78f + 0.22f * (float) Math.sin(time * 0.85f)) * Math.min(1f, intensity);
             RenderSystem.setShaderColor(1f, 1f, 1f, pulse);
-            drawVbo(auroraVbo, pose, proj, posColor);
+            // EN: The curtain sways slowly around the vertical axis so it reads as moving light.
+            // PT: A cortina balança devagar em torno do eixo vertical, para parecer luz em movimento.
+            // ZH: 极光帘绕竖直轴缓慢摆动，看起来像流动的光。
+            drawVbo(auroraVbo, new Matrix4f(pose).rotateY(0.05f * (float) Math.sin(time * 0.11f)), proj, posColor);
         }
 
         // Constellations fade in when the player gazes near the constellation's sky direction.
@@ -248,7 +254,7 @@ final class MegaSkyBackdrop {
             float ray0 = 0.45f + 0.55f * (float) Math.pow(0.5 + 0.5 * Math.sin(t0 * 64.0), 2.0);
             float ray1 = 0.45f + 0.55f * (float) Math.pow(0.5 + 0.5 * Math.sin(t1 * 64.0), 2.0);
             float env = (float) Math.sin(0.5 * (t0 + t1) * Math.PI);
-            float peak = 0.26f * env * 0.5f * (ray0 + ray1);
+            float peak = 0.75f * env * 0.5f * (ray0 + ray1);
             Vector3f b0 = sphere(a0 + w0, 0.20f + w0 * 0.3f).mul(DIST_BG - 4f);
             Vector3f b1 = sphere(a1 + w1, 0.20f + w1 * 0.3f).mul(DIST_BG - 4f);
             Vector3f m0 = sphere(a0 + w0 * 0.4f, 0.28f + w0 * 0.4f).mul(DIST_BG - 4f);

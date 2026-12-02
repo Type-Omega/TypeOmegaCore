@@ -103,6 +103,12 @@ public final class MegaSkyStar {
         var model = new Matrix4f(pose).translate(DIR.x * DISTANCE, DIR.y * DISTANCE, DIR.z * DISTANCE);
 
         RenderSystem.disableBlend();
+        // EN: Without depth the back half of the sphere drew over the front and showed as a second, offset disc;
+        // culling keeps only the near hemisphere.
+        // PT: Sem profundidade, a metade de trás da esfera era desenhada por cima da frente e aparecia como um segundo
+        // disco deslocado; o descarte de faces deixa só o hemisfério da frente.
+        // ZH: 没有深度测试时，球体背面会画在正面之上，显示为偏移的第二个圆盘；开启面剔除后只保留朝向镜头的半球。
+        RenderSystem.enableCull();
         var body = new Matrix4f(model).scale(r);
         boolean hole = sky.kind() == Kind.BLACK_HOLE;
         float sup = sky.suppression();
@@ -135,6 +141,7 @@ public final class MegaSkyStar {
             draw(MegaFxMeshes.sphere(), body, proj, opaque);
         }
 
+        RenderSystem.disableCull();
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         float pulse = starPulse(sky.kind(), sup, time) * liftDim;
