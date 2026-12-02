@@ -75,7 +75,7 @@ public final class FamilyHulls {
             LV.add(TypeOmegaMod.REGISTRATE.item(name, p -> new HullItem(p, family))
                     .lang("LV " + family.english + " Hull")
                     .model((ctx, prov) -> prov.getBuilder(ctx.getName())
-                            .parent(new ModelFile.UncheckedModelFile("gtceu:block/machine/lv_machine_hull")))
+                            .parent(new ModelFile.UncheckedModelFile("gtceu:block/casings/voltage/lv")))
                     .register());
         }
     }

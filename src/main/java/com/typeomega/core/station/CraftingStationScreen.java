@@ -29,6 +29,7 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
 
     private StationLayout.Layout layout;
     private int scroll;
+    private boolean draggingSlider;
     private int[] firstIndex = new int[0];
 
     public CraftingStationScreen(CraftingStationMenu menu, Inventory inventory, Component title) {
@@ -111,6 +112,54 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
+    /** Slider track on screen: x, y, height; null when the panel does not scroll. */
+    private int @org.jetbrains.annotations.Nullable [] sliderRect() {
+        var l = layout;
+        if (l == null || !l.scrolling()) return null;
+        int sy = topPos + l.top() + B + StationLayout.HEADER;
+        if (l.lShaped()) sy += l.overhangRows() * StationLayout.SLOT + l.separator();
+        return new int[] { leftPos + l.left() + B + l.columns() * StationLayout.SLOT, sy,
+                l.visibleRows() * StationLayout.SLOT };
+    }
+
+    private void dragSlider(double mouseY) {
+        int[] r = sliderRect();
+        if (r == null) return;
+        double t = (mouseY - r[1] - 8) / Math.max(1, r[2] - 17);
+        scroll = (int) Math.round(Math.max(0, Math.min(1, t)) * layout.scrollMax());
+        relayout();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int[] r = sliderRect();
+        if (button == 0 && r != null && mouseX >= r[0] && mouseX < r[0] + StationLayout.SLIDER && mouseY >= r[1] &&
+                mouseY < r[1] + r[2]) {
+            draggingSlider = true;
+            dragSlider(mouseY);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingSlider) {
+            dragSlider(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (draggingSlider && button == 0) {
+            draggingSlider = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
     private boolean insidePanel(double mouseX, double mouseY) {
         if (layout == null) return false;
         double x = mouseX - leftPos, y = mouseY - topPos;
@@ -161,7 +210,8 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
         int first = (l.lShaped() ? l.topCapacity() : 0) + scroll * l.columns();
         int count = Math.max(0, Math.min(l.slots() - first, l.visibleRows() * l.columns()));
         slotRows(g, sx, sy, l.columns(), count);
-        if (l.scrolling()) slider(g, sx + l.columns() * StationLayout.SLOT, sy, l.visibleRows() * StationLayout.SLOT);
+        int[] r = sliderRect();
+        if (r != null) slider(g, r[0], r[1], r[2]);
     }
 
     /** Slot backgrounds row by row; the rest of the last row is drawn as empty panel, as GTNH does. */
