@@ -7,8 +7,7 @@
     "scale": 0.6
   },
   "item": {
-    "id": "minecraft:campfire",
-    "Count": 1
+    "item": "minecraft:campfire"
   },
   "name": {
     "translate": "typeomega.trophy.first_fire",

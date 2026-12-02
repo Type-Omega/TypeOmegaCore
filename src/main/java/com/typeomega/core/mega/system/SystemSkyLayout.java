@@ -140,7 +140,8 @@ public final class SystemSkyLayout {
     private static List<Body> nexusBodies(int visitedMask) {
         List<Body> out = new ArrayList<>();
         // EN: Fixed Nexus trio: ringed violet gas giant, terracotta super-earth, and a close cratered moon.
-        // PT: Trio fixo do Nexus: gigante gasoso violeta com anéis, super-terra terracota e uma lua próxima com crateras.
+        // PT: Trio fixo do Nexus: gigante gasoso violeta com anéis, super-terra terracota e uma lua próxima com
+        // crateras.
         // ZH: 连结星系固定三星组：带环紫罗兰气态巨行星、赤褐类地行星与近距离陨石坑卫星。
         float[] d1 = unitFromSpherical(2.35f, 0.38f);
         out.add(new Body(d1[0], d1[1], d1[2], 0.115f, 20, BodyStyle.GAS_GIANT,

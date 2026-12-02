@@ -7,8 +7,7 @@
     "scale": 0.6
   },
   "item": {
-    "id": "gtceu:lv_steam_turbine",
-    "Count": 1
+    "item": "gtceu:lv_steam_turbine"
   },
   "name": {
     "translate": "typeomega.trophy.electricity",

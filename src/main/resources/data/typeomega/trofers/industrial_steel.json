@@ -7,8 +7,7 @@
     "scale": 0.6
   },
   "item": {
-    "id": "gtceu:electric_blast_furnace",
-    "Count": 1
+    "item": "gtceu:electric_blast_furnace"
   },
   "name": {
     "translate": "typeomega.trophy.industrial_steel",

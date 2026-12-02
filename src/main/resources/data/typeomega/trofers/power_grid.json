@@ -7,8 +7,7 @@
     "scale": 0.6
   },
   "item": {
-    "id": "gtceu:hv_transformer_1a",
-    "Count": 1
+    "item": "gtceu:hv_transformer_1a"
   },
   "name": {
     "translate": "typeomega.trophy.power_grid",
