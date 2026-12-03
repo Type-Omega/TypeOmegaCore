@@ -88,14 +88,19 @@ public final class StellarChamberScreen {
     }
 
     private static String starName(StellarChamberMachine m) {
-        return m.selected() == 0 ? MegaScreen.tr(P, "home") : MegaScreen.tr(P, "slot", m.selected());
+        return m.selected() == 0 ? Component.translatable(P + ".home").getString() :
+                Component.translatable(P + ".slot", m.selected()).getString();
     }
 
     private static String ticker(StellarChamberMachine m) {
         if (v(m, 6) > 0) return Component.translatable(P + ".budget", fmt(v(m, 0)), fmt(v(m, 1)), (int) v(m, 3))
                 .getString();
-        String why = m.blocked().isEmpty() ? "no_star" : m.blocked();
-        return Component.translatable(P + ".idle." + why).getString();
+        return Component.translatable(P + ".idle." + why(m)).getString();
+    }
+
+    private static String why(StellarChamberMachine m) {
+        if (!m.isFormed()) return "unformed";
+        return m.blocked().isEmpty() ? "no_star" : m.blocked();
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -111,8 +116,7 @@ public final class StellarChamberScreen {
         ellipse(g, cx, cy, 38 * Math.abs(Math.cos(t * 0.5)), 38, ring, 0);
         ellipse(g, cx, cy, 46, 14, ring, on ? 0 : 3);
         if (on) MegaArt.star(g, cx, cy, 10, v(m, 7));
-        else text(g, Component.translatable(P + ".idle." + (m.blocked().isEmpty() ? "no_star" : m.blocked()))
-                .getString(), x + 4, y + 112, RED, true);
+        else text(g, Component.translatable(P + ".idle." + why(m)).getString(), x + 4, y + 112, RED, true);
     }
 
     @OnlyIn(Dist.CLIENT)

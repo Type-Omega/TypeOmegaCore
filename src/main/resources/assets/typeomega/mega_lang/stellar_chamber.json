@@ -113,5 +113,10 @@
   "One chamber per star; containment needs Barrow BV-.",
   "Uma câmara por estrela; a contenção exige Barrow BV-.",
   "每颗恒星一座恒星舱；收容需要 Barrow BV-。"
+ ],
+ "typeomega.stellar_chamber.idle.unformed": [
+  "The structure is not complete",
+  "A estrutura não está completa",
+  "结构尚未完整"
  ]
 }

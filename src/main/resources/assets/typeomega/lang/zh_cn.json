@@ -1650,5 +1650,6 @@
   "typeomega.stellar_chamber.ui.manual.2": "恒星上每座巨构每秒需求 1 单位。",
   "typeomega.stellar_chamber.ui.manual.3": "超出预算时全部按同一份额减速；不会爆炸。",
   "typeomega.stellar_chamber.ui.manual.4": "没有恒星舱时，巨构在母星上以 25% 运行。",
-  "typeomega.stellar_chamber.ui.manual.5": "每颗恒星一座恒星舱；收容需要 Barrow BV-。"
+  "typeomega.stellar_chamber.ui.manual.5": "每颗恒星一座恒星舱；收容需要 Barrow BV-。",
+  "typeomega.stellar_chamber.idle.unformed": "结构尚未完整"
 }

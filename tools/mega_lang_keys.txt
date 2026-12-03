@@ -847,6 +847,7 @@ typeomega.stellar_chamber.idle.barrow
 typeomega.stellar_chamber.idle.disabled
 typeomega.stellar_chamber.idle.no_star
 typeomega.stellar_chamber.idle.taken
+typeomega.stellar_chamber.idle.unformed
 typeomega.stellar_chamber.next_star
 typeomega.stellar_chamber.share
 typeomega.stellar_chamber.slot

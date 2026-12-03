@@ -1650,5 +1650,6 @@
   "typeomega.stellar_chamber.ui.manual.2": "Cada megaestrutura na estrela pede 1 unidade por segundo.",
   "typeomega.stellar_chamber.ui.manual.3": "Acima do orçamento todas desaceleram na mesma parcela; nada explode.",
   "typeomega.stellar_chamber.ui.manual.4": "Sem câmara, as megaestruturas rodam a 25% na estrela de casa.",
-  "typeomega.stellar_chamber.ui.manual.5": "Uma câmara por estrela; a contenção exige Barrow BV-."
+  "typeomega.stellar_chamber.ui.manual.5": "Uma câmara por estrela; a contenção exige Barrow BV-.",
+  "typeomega.stellar_chamber.idle.unformed": "A estrutura não está completa"
 }

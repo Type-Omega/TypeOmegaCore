@@ -1307,6 +1307,7 @@
   "typeomega.stellar_chamber.idle.disabled": "Disabled",
   "typeomega.stellar_chamber.idle.no_star": "No star in this slot",
   "typeomega.stellar_chamber.idle.taken": "Another Stellar Chamber already holds this star",
+  "typeomega.stellar_chamber.idle.unformed": "The structure is not complete",
   "typeomega.stellar_chamber.next_star": "[Next star]",
   "typeomega.stellar_chamber.share": "Every linked megastructure runs at %s%%",
   "typeomega.stellar_chamber.slot": "star %s",
