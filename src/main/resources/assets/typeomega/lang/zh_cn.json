@@ -1638,5 +1638,17 @@
   "typeomega.stellar_chamber.idle.disabled": "已停用",
   "typeomega.stellar_chamber.idle.taken": "另一座恒星舱已收容这颗恒星",
   "typeomega.machine.stellar_chamber.tooltip.humor": "给恒星套上缰绳，缰绳还有预算",
-  "typeomega.machine.stellar_chamber.tooltip.conduits": "第 2 阶段增加 %s 条导管，每座关联巨构一条，按其预算份额亮起"
+  "typeomega.machine.stellar_chamber.tooltip.conduits": "第 2 阶段增加 %s 条导管，每座关联巨构一条，按其预算份额亮起",
+  "typeomega.stellar_chamber.ui.hologram": "全息影像",
+  "typeomega.stellar_chamber.ui.budget": "预算",
+  "typeomega.stellar_chamber.ui.demand": "需求",
+  "typeomega.stellar_chamber.ui.share": "份额",
+  "typeomega.stellar_chamber.ui.linked": "已关联",
+  "typeomega.stellar_chamber.ui.manual_title": "恒星舱手册",
+  "typeomega.stellar_chamber.ui.manual.0": "恒星舱收容你团队的一颗恒星；用“下一颗恒星”选择。",
+  "typeomega.stellar_chamber.ui.manual.1": "每秒预算取决于恒星类型和质量；Barrow BVI- 使其翻倍。",
+  "typeomega.stellar_chamber.ui.manual.2": "恒星上每座巨构每秒需求 1 单位。",
+  "typeomega.stellar_chamber.ui.manual.3": "超出预算时全部按同一份额减速；不会爆炸。",
+  "typeomega.stellar_chamber.ui.manual.4": "没有恒星舱时，巨构在母星上以 25% 运行。",
+  "typeomega.stellar_chamber.ui.manual.5": "每颗恒星一座恒星舱；收容需要 Barrow BV-。"
 }

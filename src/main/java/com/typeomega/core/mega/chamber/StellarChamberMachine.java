@@ -173,6 +173,11 @@ public class StellarChamberMachine extends MegaMachine {
     }
 
     @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(net.minecraft.world.entity.player.Player player) {
+        return StellarChamberScreen.create(this, player);
+    }
+
+    @Override
     public void handleDisplayClick(String data, ClickData click) {
         if (click.isRemote) return;
         if ("next_star".equals(data)) nextStar();
