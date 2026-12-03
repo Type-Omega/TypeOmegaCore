@@ -51,7 +51,7 @@ public final class SeederScreen {
                 Component.literal(MegaScreen.tr(P, "phases", m.phases(), SeederPhysics.PHASES)),
                 () -> String.format("%.2fx", v(m, 1)), () -> THEME.accent());
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126,
-                (g, x, y) -> seederView(g, m, x + 80, y + 60)));
+                () -> (g, x, y) -> seederView(g, m, x + 80, y + 60)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 173, 0, 201, 152, Component.translatable(P + ".ui.flux_tip"),

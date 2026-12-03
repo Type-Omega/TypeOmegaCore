@@ -49,7 +49,8 @@ public final class GigaforgeScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 178, 152,
                 Component.translatable(P + ".ui.phases", m.phases(), GigaforgePhysics.PHASES),
                 () -> m.phases() + "/" + GigaforgePhysics.PHASES, () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, (g, x, y) -> rig(g, m, x, y + 12)));
+        left.addWidget(
+                MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, () -> (g, x, y) -> rig(g, m, x, y + 12)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 183, 0, 191, 152, Component.translatable(P + ".ui.rate_tip"),

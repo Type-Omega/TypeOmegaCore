@@ -52,6 +52,11 @@ public class DisintegratorMachine extends MegaMachine {
 
     private static final Map<ControllerKey, Long> ACTIVE = new ConcurrentHashMap<>();
 
+    /** GameTests: forgets the active Disintegrators another test left in the shared world. */
+    public static void clearActiveForTests() {
+        ACTIVE.clear();
+    }
+
     @Persisted
     @DescSynced
     private int target = -1;

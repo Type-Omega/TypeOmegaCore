@@ -55,14 +55,15 @@ public final class StellarHoopScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 212, 152,
                 Component.translatable("typeomega.mega.ui.tab.operation"),
                 () -> MegaScreen.tr(P, "height", m.heightPct()), () -> THEME.text());
-        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 196, 112, (g, x, y) -> display(g, m, x, y)));
+        left.addWidget(
+                MegaToolScreen.paint(8, ToolControls.PANE_TOP, 196, 112, () -> (g, x, y) -> display(g, m, x, y)));
         op.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 216, 0, 158, 152,
                 Component.translatable("gtna.ui.o.sh_lever"),
                 () -> String.format(Locale.ROOT, "%.2f MK", v(m, 1) / 1e6), () -> 0xFFFFC0A0);
         right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 142, 92,
-                (g, x, y) -> diveControls(g, m, x, y)));
+                () -> (g, x, y) -> diveControls(g, m, x, y)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 8, 118, 68, 20,
                 Component.literal("▼ Dive"), c -> MegaScreen.act(m, "dive", c)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 82, 118, 68, 20,
@@ -89,7 +90,7 @@ public final class StellarHoopScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 224, 174,
                 Component.translatable("typeomega.mega.ui.tab.telemetry"),
                 () -> MegaScreen.tr(P, "height", m.heightPct()), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 208, 144, (g, x, y) -> {
+        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 208, 144, () -> (g, x, y) -> {
             chart(g, m, x + 6, y + 8);
             int tier = (int) v(m, 4);
             text(g, MegaScreen.tr(P, "coolant." + tier), x + 6, y + 72, THEME.text(), false);
@@ -102,7 +103,7 @@ public final class StellarHoopScreen {
         var right = MegaToolScreen.pane(THEME, 230, 0, 144, 174,
                 Component.translatable(P + ".shields"),
                 () -> String.format("%.0f%%", m.integrity() / 10.0), () -> m.integrity() > 300 ? GREEN : RED);
-        right.addWidget(MegaToolScreen.paint(10, ToolControls.PANE_TOP, 124, 144, (g, x, y) -> side(g, m, x, y)));
+        right.addWidget(MegaToolScreen.paint(10, ToolControls.PANE_TOP, 124, 144, () -> (g, x, y) -> side(g, m, x, y)));
         tel.addWidget(right);
 
         tel.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw,

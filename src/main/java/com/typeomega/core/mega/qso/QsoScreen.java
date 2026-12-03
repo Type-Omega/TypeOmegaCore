@@ -52,13 +52,13 @@ public final class QsoScreen {
                 () -> String.format("%.0f%%", 100 * Math.min(1, v(m, 0) / Math.max(1, v(m, 1)))),
                 () -> THEME.accent());
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 144, 126,
-                (g, x, y) -> sight(g, m, x + 72, y + 60)));
+                () -> (g, x, y) -> sight(g, m, x + 72, y + 60)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 157, 0, 217, 152, Component.translatable(P + ".ui.negentropy"),
                 () -> sci(v(m, 4)), () -> THEME.accentBright());
         right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 205, 16,
-                (g, x, y) -> chargeBar(g, m, x, y, 205)));
+                () -> (g, x, y) -> chargeBar(g, m, x, y, 205)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 46, 40, 18, Component.literal("-"),
                 c -> MegaScreen.act(m, "draw_down", c)));
         right.addWidget(MegaToolScreen.kpiCard(THEME, 50, 46, 117, 18, Component.literal("Draw"),

@@ -51,13 +51,13 @@ public final class MatrioshkaScreen {
                 Component.literal(tr("phases", m.phases(), MatrioshkaShells.PHASES)),
                 () -> tr("clock", m.clockPct()), () -> m.clockPct() > 100 ? 0xFFFACC15 : THEME.textDim());
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 140, 126,
-                (g, x, y) -> shellsArt(g, m, x + 70, y + 60)));
+                () -> (g, x, y) -> shellsArt(g, m, x + 70, y + 60)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 153, 0, 221, 152, Component.literal(tr("cwu")),
                 () -> sci(m.usedCwut()) + " / " + sci(m.maxCwut()), () -> THEME.accent());
         right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 209, 92,
-                (g, x, y) -> bars(g, m, x, y, 209)));
+                () -> (g, x, y) -> bars(g, m, x, y, 209)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 122, 42, 18, Component.literal("-"),
                 c -> MegaScreen.act(m, "clock_down", c)));
         right.addWidget(MegaToolScreen.kpiCard(THEME, 52, 122, 117, 18, Component.literal("Clock"),
@@ -83,7 +83,7 @@ public final class MatrioshkaScreen {
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.literal(tr("mb_shells_title")),
                 () -> m.phases() + "/" + MatrioshkaShells.PHASES, () -> THEME.accent());
-        pane.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, pw - 12, ph - 26, (g, x, y) -> {
+        pane.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, pw - 12, ph - 26, () -> (g, x, y) -> {
             int[] col = { 4, 54, 112, 176, 238, 294 };
             String[] head = { "col_shell", "col_radius", "col_temp", "col_cwu", "col_integrity", "col_state" };
             for (int c = 0; c < col.length; c++) text(g, tr(head[c]), x + col[c], y, THEME.accent(), true);

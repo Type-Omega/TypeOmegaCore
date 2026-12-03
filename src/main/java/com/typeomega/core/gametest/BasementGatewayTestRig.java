@@ -103,6 +103,7 @@ final class BasementGatewayTestRig {
             MegaTestRig.hatch(helper, m, 1, GTMachines.FLUID_EXPORT_HATCH[GTValues.LuV]);
             helper.assertTrue(m.checkPatternWithLock(), "Basement Gateway forms: " + MegaTestRig.error(m));
             m.onStructureFormed();
+            DisintegratorMachine.clearActiveForTests();
 
             UUID owner = UUID.randomUUID();
             StellarEngineTestRig.power(helper, owner);
@@ -111,7 +112,7 @@ final class BasementGatewayTestRig {
             m.testSecond(owner);
             helper.assertTrue(m.totalDust() == 0 && m.totalGasMb() == 0 && !m.isRunning() &&
                     "no_disintegrator".equals(m.blocked()),
-                    "Basement Gateway does not produce without an active Disintegrator");
+                    "Basement Gateway does not produce without an active Disintegrator: " + m.blocked());
             helper.succeed();
         } finally {
             MegaMachine.anyDimensionForTests = false;

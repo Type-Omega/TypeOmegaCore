@@ -58,7 +58,8 @@ public final class StarLifterScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 168, 152,
                 Component.literal(MegaScreen.tr(P, "mode." + m.mode().name().toLowerCase(Locale.ROOT))),
                 () -> String.format("%.2e kg/s", v(m, 0)), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126, (g, x, y) -> display(g, m, x, y)));
+        left.addWidget(
+                MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126, () -> (g, x, y) -> display(g, m, x, y)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 173, 0, 201, 152, Component.translatable("gtna.ui.o.sl_rate"),
@@ -73,7 +74,7 @@ public final class StarLifterScreen {
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 46, 189, 18,
                 Component.translatable(P + ".ui.mode." + m.mode().name().toLowerCase(Locale.ROOT)),
                 c -> MegaScreen.act(m, "mode", c)));
-        right.addWidget(MegaToolScreen.paint(6, 70, 189, 76, (g, x, y) -> barsAndSpectrum(g, m, x, y, 189)));
+        right.addWidget(MegaToolScreen.paint(6, 70, 189, 76, () -> (g, x, y) -> barsAndSpectrum(g, m, x, y, 189)));
         page.addWidget(right);
 
         page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.literal("Mass"),
@@ -93,7 +94,7 @@ public final class StarLifterScreen {
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.s.title"),
                 () -> m.phases() + "/4", () -> THEME.accent());
-        pane.addWidget(MegaToolScreen.paint(8, 24, pw - 16, ph - 32, (g, x, y) -> {
+        pane.addWidget(MegaToolScreen.paint(8, 24, pw - 16, ph - 32, () -> (g, x, y) -> {
             double kelvin = v(m, 5) > 0 ? v(m, 5) : 5800;
             MegaArt.star(g, x + 36, y + 52, (int) Math.round(24 * Math.max(0.5, v(m, 19))), kelvin);
             int lx = x + 84, ly = y + 6;

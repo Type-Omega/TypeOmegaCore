@@ -93,7 +93,7 @@ public final class MegaToolScreen {
                                    Supplier<String> rightTag, IntSupplier rightColor) {
         var g = ToolControls.pane(theme, x, y, w, h, title);
         if (rightTag != null) {
-            g.addWidget(paint(w - 72, 4, 68, 10, (gfx, px, py) -> OriginalScreen.right(gfx, rightTag.get(),
+            g.addWidget(paint(w - 72, 4, 68, 10, () -> (gfx, px, py) -> OriginalScreen.right(gfx, rightTag.get(),
                     px + 67, py, rightColor != null ? rightColor.getAsInt() : theme.accentBright())));
         }
         return g;
@@ -104,7 +104,7 @@ public final class MegaToolScreen {
                                       Supplier<String> value, IntSupplier valueColor) {
         var g = new WidgetGroup(x, y, w, h);
         g.addWidget(new ImageWidget(0, 0, w, h, ToolTextures.card(theme, false)));
-        g.addWidget(paint(0, 0, w, h, (gfx, px, py) -> {
+        g.addWidget(paint(0, 0, w, h, () -> (gfx, px, py) -> {
             int ty = py + (h - 8) / 2;
             OriginalScreen.text(gfx, label.getString(), px + 5, ty, theme.textDim(), true);
             OriginalScreen.right(gfx, value.get(), px + w - 5, ty,
@@ -119,7 +119,7 @@ public final class MegaToolScreen {
         int h = 16;
         var g = new WidgetGroup(x, y, w, h);
         g.addWidget(new ImageWidget(0, 0, w, h, ToolTextures.display(theme)));
-        g.addWidget(paint(0, 0, w, h, (gfx, px, py) -> {
+        g.addWidget(paint(0, 0, w, h, () -> (gfx, px, py) -> {
             String r = right == null ? "" : right.get();
             int rightW = r.isEmpty() ? 0 : Minecraft.getInstance().font.width(r) + 10;
             String clipped = clip(left.get(), w - 10 - rightW);
@@ -185,7 +185,7 @@ public final class MegaToolScreen {
         var pane = pane(theme, 0, 0, pw, ph, Component.translatable(prefix + ".ui.manual_title"),
                 () -> (page[0] + 1) + " / " + pages, () -> theme.textDim());
         pane.addWidget(paint(ToolControls.PANE_PAD, ToolControls.PANE_TOP, pw - 2 * ToolControls.PANE_PAD,
-                ph - ToolControls.PANE_TOP - 24, (gfx, px, py) -> {
+                ph - ToolControls.PANE_TOP - 24, () -> (gfx, px, py) -> {
                     var font = Minecraft.getInstance().font;
                     int ly = py + 2;
                     int maxW = pw - 2 * ToolControls.PANE_PAD - 8;
@@ -214,8 +214,9 @@ public final class MegaToolScreen {
         window.tab(Component.translatable("typeomega.mega.ui.tab.manual"), root);
     }
 
-    public static Widget paint(int x, int y, int w, int h, Painter painter) {
-        return new OriginalScreen.Paint(x, y, w, h, painter);
+    /** A painted widget; the painter is made on first draw (see {@link LazyPainter}). */
+    public static Widget paint(int x, int y, int w, int h, java.util.function.Supplier<Painter> painter) {
+        return new OriginalScreen.Paint(x, y, w, h, new LazyPainter(painter));
     }
 
     /** Formats status badge: red when blocked or unformed, green when active. */

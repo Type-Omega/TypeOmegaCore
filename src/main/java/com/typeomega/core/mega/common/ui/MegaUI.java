@@ -57,7 +57,7 @@ public final class MegaUI {
     public static WidgetGroup window(Look l, MegaMachine m, int w, int h, int tx, int ty) {
         var root = new WidgetGroup(0, 0, w, h);
         root.addWidget(new ImageWidget(0, 0, w, h, l.tex("frame")));
-        root.addWidget(paint(tx, ty, w - tx, 12, (g, x, y) -> OriginalScreen.text(g,
+        root.addWidget(paint(tx, ty, w - tx, 12, () -> (g, x, y) -> OriginalScreen.text(g,
                 m.getBlockState().getBlock().getName().getString(), x, y, l.glow(), true)));
         return root;
     }
@@ -66,8 +66,9 @@ public final class MegaUI {
         return new ModularUI(root.getSizeWidth(), root.getSizeHeight(), m, player).widget(root);
     }
 
-    public static Widget paint(int x, int y, int w, int h, Painter painter) {
-        return new OriginalScreen.Paint(x, y, w, h, painter);
+    /** A painted widget; the painter is made on first draw (see {@link LazyPainter}). */
+    public static Widget paint(int x, int y, int w, int h, java.util.function.Supplier<Painter> painter) {
+        return new OriginalScreen.Paint(x, y, w, h, new LazyPainter(painter));
     }
 
     // ------------------------------------------------------------------ controls
@@ -122,7 +123,7 @@ public final class MegaUI {
     public static Widget lever(Look l, int x, int y, int h, DoubleSupplier frac, Consumer<ClickData> up,
                                Consumer<ClickData> down, String tipKey) {
         var group = new WidgetGroup(x, y, 16, h);
-        group.addWidget(paint(0, 0, 16, h, (g, px, py) -> {
+        group.addWidget(paint(0, 0, 16, h, () -> (g, px, py) -> {
             g.fill(px + 6, py + 2, px + 10, py + h - 2, OriginalScreen.dim(l.base(), 0.6));
             g.fill(px + 7, py + 3, px + 9, py + h - 3, l.line());
             for (int k = 0; k <= 10; k++) {
@@ -145,7 +146,7 @@ public final class MegaUI {
                               Consumer<ClickData> turn, String tipKey) {
         int size = r * 2 + 40;
         var group = new WidgetGroup(cx - size / 2, cy - r - 12, size, r * 2 + 24);
-        group.addWidget(paint(0, 0, size, r * 2 + 24, (g, px, py) -> {
+        group.addWidget(paint(0, 0, size, r * 2 + 24, () -> (g, px, py) -> {
             int ox = px + size / 2, oy = py + r + 12;
             OriginalScreen.disc(g, ox, oy, r, OriginalScreen.dim(l.base(), 1.4));
             OriginalScreen.ellipse(g, ox, oy, r, r, l.line(), 0);
@@ -283,7 +284,7 @@ public final class MegaUI {
      */
     public static WidgetGroup manual(Look l, int x, int y, int w, int h, String prefix, int lines, int perPage,
                                      OriginalScreen.Nav nav) {
-        return overlay(x, y, w, h, () -> "manual".equals(nav.open), manualPainter(l, w, h, prefix, lines, perPage,
+        return overlay(x, y, w, h, () -> "manual".equals(nav.open), () -> manualPainter(l, w, h, prefix, lines, perPage,
                 nav), group -> {
                     int pages = (lines + perPage - 1) / perPage;
                     group.addWidget(OriginalScreen.hit(w / 2 - 40, h - 18, 26, 14,
@@ -295,7 +296,8 @@ public final class MegaUI {
     }
 
     /** A group shown only while {@code open}, painted by {@code painter}, with extra widgets. */
-    public static WidgetGroup overlay(int x, int y, int w, int h, BooleanSupplier open, Painter painter,
+    public static WidgetGroup overlay(int x, int y, int w, int h, BooleanSupplier open,
+                                      java.util.function.Supplier<Painter> painter,
                                       Consumer<WidgetGroup> extra) {
         var group = new WidgetGroup(x, y, w, h) {
 

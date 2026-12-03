@@ -46,7 +46,8 @@ public final class StellarChamberScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 178, 152, Component.translatable(P + ".ui.hologram"),
                 () -> starName(m), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, (g, x, y) -> hologram(g, m, x, y)));
+        left.addWidget(
+                MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, () -> (g, x, y) -> hologram(g, m, x, y)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 183, 0, 191, 152, Component.translatable(P + ".ui.budget"),
@@ -60,7 +61,7 @@ public final class StellarChamberScreen {
                 Component.translatable(P + ".ui.share"), () -> pct(v(m, 2)),
                 () -> v(m, 2) < 1 ? MegaToolScreen.WARN : MegaToolScreen.OK));
         right.addWidget(
-                MegaToolScreen.paint(6, ToolControls.PANE_TOP + 72, 179, 40, (g, x, y) -> conduits(g, m, x, y)));
+                MegaToolScreen.paint(6, ToolControls.PANE_TOP + 72, 179, 40, () -> (g, x, y) -> conduits(g, m, x, y)));
         page.addWidget(right);
 
         page.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 0, 156, 128, 20,

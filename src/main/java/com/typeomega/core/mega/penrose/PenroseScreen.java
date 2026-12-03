@@ -52,7 +52,7 @@ public final class PenroseScreen {
                 Component.literal(MegaScreen.tr(P, "phases", m.phases(), PenrosePhysics.PHASES)),
                 () -> String.format("a=%.3f", v(m, 1)), () -> 0xFFC78CFF);
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126,
-                (g, x, y) -> sphereView(g, m, x + 80, y + 60)));
+                () -> (g, x, y) -> sphereView(g, m, x + 80, y + 60)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 173, 0, 201, 152, Component.translatable(P + ".ui.draw_tip"),

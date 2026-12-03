@@ -48,14 +48,14 @@ public final class NidavellirScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 166, 152, Component.translatable(P + ".ui.rings"),
                 () -> MegaScreen.tr(P, "speed", String.format("%.0f", v(m, 1))), () -> 0xFFBFE0FF);
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 158, 102, (g, x, y) -> forge(g, m, x, y)));
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 158, 102, () -> (g, x, y) -> forge(g, m, x, y)));
         left.addWidget(MegaToolScreen.kpiCard(THEME, 6, 126, 154, 20, Component.translatable(P + ".ui.parallel"),
                 () -> String.format("%.0f×", v(m, 0)), () -> THEME.accent()));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 171, 0, 203, 152, Component.translatable(P + ".ui.press_pane"),
                 () -> MegaScreen.tr(P, "per_batch", String.format("%.0f", v(m, 2))), () -> THEME.textDim());
-        right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 191, 14, (g, x, y) -> {
+        right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 191, 14, () -> (g, x, y) -> {
             text(g, MegaScreen.tr(P, "compression"), x, y, THEME.textDim(), true);
             right(g, m.compression() + " / " + NidavellirPhysics.COMPRESSION_MAX, x + 191, y, THEME.accent());
         }));
@@ -66,7 +66,7 @@ public final class NidavellirScreen {
         right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 155, 38, 42, 18, Component.literal("+"),
                 c -> MegaScreen.act(m, "press", c)));
 
-        right.addWidget(MegaToolScreen.paint(6, 66, 191, 78, (g, x, y) -> hopper(g, m, x, y)));
+        right.addWidget(MegaToolScreen.paint(6, 66, 191, 78, () -> (g, x, y) -> hopper(g, m, x, y)));
         page.addWidget(right);
 
         page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.forged_lbl"),

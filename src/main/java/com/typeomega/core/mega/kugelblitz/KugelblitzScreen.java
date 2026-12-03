@@ -51,7 +51,8 @@ public final class KugelblitzScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 178, 152, Component.translatable(P + ".ui.mass"),
                 () -> String.format(Locale.ROOT, "%.3g kg", m.mass()), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, (g, x, y) -> display(g, m, x, y)));
+        left.addWidget(
+                MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, () -> (g, x, y) -> display(g, m, x, y)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 183, 0, 191, 152, Component.literal("Hawking"),
@@ -91,7 +92,7 @@ public final class KugelblitzScreen {
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.mass"),
                 () -> m.phases() + "/3", () -> THEME.accent());
-        pane.addWidget(MegaToolScreen.paint(8, 24, 24, 90, (g, x, y) -> massColumn(g, m, x, y)));
+        pane.addWidget(MegaToolScreen.paint(8, 24, 24, 90, () -> (g, x, y) -> massColumn(g, m, x, y)));
         pane.addWidget(MegaToolScreen.kpiCard(THEME, 40, 24, pw - 48, 22, Component.translatable(P + ".ui.mass"),
                 () -> String.format(Locale.ROOT, "%.3g kg", m.mass()), () -> THEME.accentBright()));
         pane.addWidget(MegaToolScreen.kpiCard(THEME, 40, 50, pw - 48, 22, Component.literal("Hawking T"),
