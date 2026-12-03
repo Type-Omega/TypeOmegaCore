@@ -13,12 +13,9 @@ import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Blocks;
 
 import com.typeomega.core.mega.PsiStore;
 import com.typeomega.core.mega.common.MegaMachine;
@@ -33,7 +30,7 @@ import java.util.List;
 /**
  * Controller of the Interstellar System Creator (D-319): gathers a hydrogen cloud, collapses it, lights it
  * with the Fusion Candle and settles it into a new star system (a dimension slot) with the chosen star and metal
- * content. The systems an owner has made set the Dimensional era. The screen also travels to the systems.
+ * content. The systems an owner has made set the Dimensional era. The screen shows the systems.
  */
 public class SystemCreatorMachine extends MegaMachine {
 
@@ -220,7 +217,7 @@ public class SystemCreatorMachine extends MegaMachine {
             case STABILIZE -> {
                 if (targetSlot < 0) next(Stage.IDLE);
                 else if (++stageSeconds >= CreatorPhysics.STABILIZE_SECONDS) {
-                    if (store.create(targetSlot, k, networkOwner, level.random.nextLong(), metallicity()))
+                    if (store.create(starTeam(), targetSlot, k, networkOwner, level.random.nextLong(), metallicity()))
                         message = "made";
                     else message = "slot_taken";
                     selected = targetSlot;
@@ -241,14 +238,14 @@ public class SystemCreatorMachine extends MegaMachine {
     private void refreshSystems(StarSystems store, net.minecraft.server.MinecraftServer server) {
         double[] v = new double[23];
         for (int i = -1; i < StarSystems.SLOTS; i++) {
-            var star = store.star(i < 0 ? StarSystems.NEXUS : StarSystems.slot(i));
+            var star = store.star(i < 0 ? StarSystems.homeKey(starTeam()) : StarSystems.slotKey(starTeam(), i));
             int e = (i + 1) * 3;
             v[e] = star == null || star.kind == Kind.NONE ? -1 : star.kind.ordinal();
             v[e + 1] = star == null ? 0 : star.mass;
             v[e + 2] = star == null ? 0 : star.metallicity;
         }
         if (networkOwner != null) {
-            v[21] = store.madeBy(networkOwner);
+            v[21] = networkOwner == null ? 0 : store.madeBy(networkOwner, starTeam());
             v[22] = PsiStore.get(server).balance(networkOwner);
         }
         systems = v;
@@ -266,7 +263,7 @@ public class SystemCreatorMachine extends MegaMachine {
             return;
         }
         var store = StarSystems.get(level.getServer());
-        int slot = store.freeSlot();
+        int slot = store.freeSlot(starTeam());
         if (slot < 0) {
             message = "no_slot";
             return;
@@ -286,26 +283,6 @@ public class SystemCreatorMachine extends MegaMachine {
         targetSlot = slot;
         message = "";
         next(Stage.GATHER);
-    }
-
-    /** Takes a player to a system: the Nexus (-1) or a made slot, onto a small landing platform. */
-    public void travel(ServerPlayer player, int slot) {
-        var server = player.getServer();
-        if (server == null) return;
-        var store = StarSystems.get(server);
-        var key = slot < 0 ? StarSystems.NEXUS : StarSystems.slot(slot);
-        var star = store.star(key);
-        ServerLevel target = server.getLevel(key);
-        if (target == null || star == null || star.kind == Kind.NONE) {
-            message = "no_system";
-            return;
-        }
-        BlockPos base = new BlockPos(0, 100, 0);
-        for (int x = -4; x <= 4; x++)
-            for (int z = -4; z <= 4; z++)
-                if (target.getBlockState(base.offset(x, 0, z)).isAir())
-                    target.setBlockAndUpdate(base.offset(x, 0, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-        player.teleportTo(target, 0.5, 101, 0.5, player.getYRot(), player.getXRot());
     }
 
     @VisibleForTesting

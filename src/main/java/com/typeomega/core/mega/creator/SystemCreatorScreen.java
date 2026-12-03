@@ -5,7 +5,6 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -115,10 +114,6 @@ public final class SystemCreatorScreen {
         }
         tab.addWidget(pane);
 
-        tab.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 0, 152, 140, 22,
-                Component.translatable(P + ".ui.travel"), c -> {
-                    if (!c.isRemote && player instanceof ServerPlayer sp) m.travel(sp, m.selected());
-                }));
         tab.addWidget(MegaToolScreen.powerButton(THEME, 264, 152, 110, 22, m));
         tab.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> stageLabel(m),
                 () -> m.isFormed() ? THEME.text() : RED,

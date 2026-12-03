@@ -132,7 +132,14 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         // Estelar deixar escolher outra estrela do time.
         // ZH: D-471：不再有星系维度；在恒星舱允许选择团队的其他恒星之前，所有巨构都作用于母星。
         return com.typeomega.core.mega.system.StarSystems.get(level.getServer())
-                .star(com.typeomega.core.mega.system.StarSystems.NEXUS);
+                .star(com.typeomega.core.mega.system.StarSystems.homeKey(starTeam()));
+    }
+
+    /** The team whose stars this megastructure works on (its owner's FTB team), or null without an owner. */
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID starTeam() {
+        java.util.UUID owner = getOwnerUUID();
+        return owner == null ? null : com.typeomega.core.kardashev.KardashevLedger.teamOf(owner);
     }
 
     // ------------------------------------------------------------------ lifecycle

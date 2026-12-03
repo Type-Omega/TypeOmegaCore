@@ -161,7 +161,7 @@ public class DisintegratorMachine extends MegaMachine {
         int here = -1;
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
-            var s = systems.star(StarSystems.slot(i));
+            var s = systems.star(StarSystems.slotKey(starTeam(), i));
             if (i == here || s == null || s.kind == Kind.NONE) continue;
             if (networkOwner != null && !networkOwner.equals(s.owner)) continue;
             out.add(i);
@@ -181,7 +181,7 @@ public class DisintegratorMachine extends MegaMachine {
     @Override
     protected boolean megaSecond(ServerLevel level) {
         var systems = StarSystems.get(level.getServer());
-        var star = target < 0 ? null : systems.star(StarSystems.slot(target));
+        var star = target < 0 ? null : systems.star(StarSystems.slotKey(starTeam(), target));
         if (star != null && (star.kind == Kind.NONE || star.generation != targetGeneration)) {
             target = -1;
             taken = 0;
@@ -204,7 +204,7 @@ public class DisintegratorMachine extends MegaMachine {
                     spent = chunk / 20;
                     working = true;
                     if (taken >= 1 - 1e-9) {
-                        systems.clear(target);
+                        systems.clear(starTeam(), target);
                         erased++;
                         target = -1;
                         taken = 0;
@@ -271,7 +271,7 @@ public class DisintegratorMachine extends MegaMachine {
     }
 
     public void pick(ServerLevel level, int slot) {
-        var s = StarSystems.get(level.getServer()).star(StarSystems.slot(slot));
+        var s = StarSystems.get(level.getServer()).star(StarSystems.slotKey(starTeam(), slot));
         if (s == null || s.kind == Kind.NONE) return;
         target = slot;
         targetGeneration = s.generation;

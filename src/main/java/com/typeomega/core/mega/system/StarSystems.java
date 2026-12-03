@@ -169,14 +169,36 @@ public final class StarSystems extends SavedData {
         return s;
     }
 
-    /** Puts a new star in an empty (or emptied) slot. */
-    public boolean create(int slot, Kind kind, UUID owner, long seed) {
-        return create(slot, kind, owner, seed, 1);
+    // ------------------------------------------------------------------ team stars (D-471)
+
+    // EN: Stars belong to the team (D-471): a home star created on first use and up to SLOTS lit by the Interstellar
+    // System Creator. A null team (GameTests, machines without an owner) keeps the old shared keys.
+    // PT: As estrelas são do time (D-471): uma estrela de casa criada no primeiro uso e até SLOTS acesas pelo
+    // Interstellar System Creator. Time nulo (GameTests, máquinas sem dono) mantém as chaves compartilhadas antigas.
+    // ZH: 恒星归团队所有（D-471）：首次使用时创建母星，另可由星际系统创造器点亮至多 SLOTS 颗。团队为空时（GameTest、
+    // 无主机器）沿用旧的共享键。
+    public static ResourceLocation homeKey(@Nullable UUID team) {
+        return team == null ? NEXUS.location() : TypeOmegaMod.id("team/" + team + "/home");
     }
 
-    /** Puts a new star of metallicity {@code z} in an empty (or emptied) slot. */
-    public boolean create(int slot, Kind kind, UUID owner, long seed, double z) {
-        var key = slot(slot).location();
+    public static ResourceLocation slotKey(@Nullable UUID team, int index) {
+        return team == null ? slot(index).location() : TypeOmegaMod.id("team/" + team + "/slot_" + (index + 1));
+    }
+
+    /** The star under {@code key}; a home key gets its yellow dwarf the first time it is asked for. */
+    @Nullable
+    public Star star(ResourceLocation key) {
+        var s = stars.get(key);
+        if (s == null && (key.equals(NEXUS.location()) || key.getPath().endsWith("/home"))) {
+            s = new Star(Kind.YELLOW_DWARF, 1.0, 0.5, null, 0);
+            stars.put(key, s);
+            setDirty();
+        }
+        return s;
+    }
+
+    public boolean create(@Nullable UUID team, int slot, Kind kind, UUID owner, long seed, double z) {
+        var key = slotKey(team, slot);
         var old = stars.get(key);
         if (old != null && old.kind != Kind.NONE) return false;
         var s = new Star(kind, kind.mass, kind.mainSequence() ? 1.0 : 0, owner, seed);
@@ -187,20 +209,48 @@ public final class StarSystems extends SavedData {
         return true;
     }
 
-    /** First slot without a star, or -1. */
-    public int freeSlot() {
+    public int freeSlot(@Nullable UUID team) {
         for (int i = 0; i < SLOTS; i++) {
-            var s = stars.get(slot(i).location());
+            var s = stars.get(slotKey(team, i));
             if (s == null || s.kind == Kind.NONE) return i;
         }
         return -1;
     }
 
+    public void clear(@Nullable UUID team, int slot) {
+        var s = stars.get(slotKey(team, slot));
+        if (s != null) {
+            s.kind = Kind.NONE;
+            s.owner = null;
+            setDirty();
+        }
+    }
+
+    /** Puts a new star in an empty (or emptied) slot. */
+    public boolean create(int slot, Kind kind, UUID owner, long seed) {
+        return create(slot, kind, owner, seed, 1);
+    }
+
+    /** Puts a new star of metallicity {@code z} in an empty (or emptied) slot. */
+    public boolean create(int slot, Kind kind, UUID owner, long seed, double z) {
+        return create(null, slot, kind, owner, seed, z);
+    }
+
+    /** First slot without a star, or -1. */
+    public int freeSlot() {
+        return freeSlot(null);
+    }
+
     /** Systems an owner has made: the level of the Dimensional era (D-312). */
     public int madeBy(UUID owner) {
+        return madeBy(owner, null);
+    }
+
+    /** Stars an owner has lit in {@code team}'s slots (a null team: the shared ones). */
+    public int madeBy(UUID owner, @Nullable UUID team) {
         int n = 0;
         for (int i = 0; i < SLOTS; i++) {
-            var s = stars.get(slot(i).location());
+            var s = stars.get(slotKey(team, i));
             if (s != null && owner.equals(s.owner) && s.kind != Kind.NONE) n++;
         }
         return n;
@@ -208,12 +258,7 @@ public final class StarSystems extends SavedData {
 
     /** Empties a slot (the Disintegrator; GameTests clean up with it). */
     public void clear(int slot) {
-        var s = stars.get(slot(slot).location());
-        if (s != null) {
-            s.kind = Kind.NONE;
-            s.owner = null;
-            setDirty();
-        }
+        clear(null, slot);
     }
 
     public void changed() {
