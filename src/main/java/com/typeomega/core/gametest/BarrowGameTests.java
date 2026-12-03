@@ -28,4 +28,17 @@ public final class BarrowGameTests {
         h.assertTrue(BarrowScale.level(0b0010000) == 4, "out of order: nuclei alone gives nuclei");
         h.succeed();
     }
+
+    @GameTest(template = "qa_empty_5x5", batch = "barrow", timeoutTicks = 20)
+    public static void kardashevTrophiesAreGivenOncePerType(GameTestHelper h) {
+        var player = net.minecraftforge.common.util.FakePlayerFactory.get(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "trophy_test"));
+        var trophies = new com.typeomega.core.trophy.KardashevTrophies();
+        boolean trofers = !com.typeomega.core.trophy.KardashevTrophies.trophy(1).isEmpty();
+        int first = trophies.give(player, 2);
+        h.assertTrue(first == (trofers ? 2 : 0), "type II gives two trophies when Trofers is loaded: " + first);
+        h.assertTrue(trophies.give(player, 2) == 0, "nothing is given twice");
+        h.assertTrue(trophies.give(player, 3) == (trofers ? 1 : 0), "reaching type III gives one more");
+        h.succeed();
+    }
 }

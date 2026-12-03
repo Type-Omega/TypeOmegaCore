@@ -1612,5 +1612,12 @@
   "typeomega.barrow.level.3": "原子",
   "typeomega.barrow.level.4": "原子核",
   "typeomega.barrow.level.5": "基本粒子",
-  "typeomega.barrow.level.6": "时空"
+  "typeomega.barrow.level.6": "时空",
+  "typeomega.trophy.kardashev_given": "你的队伍达到了%s：奖杯已放入背包",
+  "typeomega.trophy.kardashev_1": "卡尔达肖夫 I 型",
+  "typeomega.trophy.kardashev_2": "卡尔达肖夫 II 型",
+  "typeomega.trophy.kardashev_3": "卡尔达肖夫 III 型",
+  "typeomega.trophy.kardashev_4": "卡尔达肖夫 IV 型",
+  "typeomega.trophy.kardashev_5": "卡尔达肖夫 V 型",
+  "typeomega.trophy.kardashev_6": "卡尔达肖夫 VI 型"
 }

@@ -1612,5 +1612,12 @@
   "typeomega.barrow.level.3": "Átomos",
   "typeomega.barrow.level.4": "Núcleos",
   "typeomega.barrow.level.5": "Partículas",
-  "typeomega.barrow.level.6": "Espaço-tempo"
+  "typeomega.barrow.level.6": "Espaço-tempo",
+  "typeomega.trophy.kardashev_given": "Seu time alcançou %s: troféu adicionado ao inventário",
+  "typeomega.trophy.kardashev_1": "Kardashev Tipo I",
+  "typeomega.trophy.kardashev_2": "Kardashev Tipo II",
+  "typeomega.trophy.kardashev_3": "Kardashev Tipo III",
+  "typeomega.trophy.kardashev_4": "Kardashev Tipo IV",
+  "typeomega.trophy.kardashev_5": "Kardashev Tipo V",
+  "typeomega.trophy.kardashev_6": "Kardashev Tipo VI"
 }

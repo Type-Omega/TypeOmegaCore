@@ -39,6 +39,8 @@ public final class TypeOmegaMod {
         com.typeomega.core.route.FamilyHulls.init();
         com.typeomega.core.trophy.MilestoneTrophies.init();
         com.typeomega.core.barrow.BarrowScale.init();
+        com.typeomega.core.trophy.KardashevTrophies.init();
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.trophy.KardashevTrophies::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.barrow.BarrowLedger::onServerTick);
         com.typeomega.core.organ.TypeOmegaOrgans.init();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.balance.ExtraRegeneration::onPlayerTick);

@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "base": "#1E1E28",
+    "accent": "#4FC3F7"
+  },
+  "display": {
+    "scale": 0.6
+  },
+  "item": {
+    "item": "typeomega:kardashev_meter"
+  },
+  "name": {
+    "translate": "typeomega.trophy.kardashev_2",
+    "color": "#4FC3F7"
+  }
+}
