@@ -139,15 +139,15 @@ public final class KardashevScreenGameTests {
     }
 
     @GameTest(template = TEMPLATE, batch = "kardashev", timeoutTicks = 20)
-    public static void hudStatsTravelInTwentyBytesAndFormThreeLines(GameTestHelper h) {
-        var stats = new KardashevHudStats(84, 89, true, 1, 62_000f, 49_000f);
+    public static void hudStatsTravelInTwentyBytesAndFormFourLines(GameTestHelper h) {
+        var stats = new KardashevHudStats(84, 89, true, 1, 62_000f, 49_000f, 2);
         var buffer = new FriendlyByteBuf(Unpooled.buffer());
         stats.write(buffer);
         h.assertTrue(buffer.readableBytes() <= 20, "one second of HUD is " + buffer.readableBytes() + " bytes");
         h.assertTrue(KardashevHudStats.read(buffer).equals(stats), "the stats survive the packet");
-        h.assertTrue(KardashevUiText.hud(stats).size() == 3, "three lines: K, flow and the next type");
-        h.assertTrue(KardashevUiText.hud(new KardashevHudStats(500, 599, false, 15, 0, 0)).size() == 3,
-                "the last type still draws three lines");
+        h.assertTrue(KardashevUiText.hud(stats).size() == 4, "four lines: K, flow, the next type and Barrow");
+        h.assertTrue(KardashevUiText.hud(new KardashevHudStats(500, 599, false, 15, 0, 0, 0)).size() == 4,
+                "the last type still draws four lines");
 
         UUID player = UUID.randomUUID();
         h.assertTrue(!KardashevHudNet.subscribed(player), "nobody gets packets by default");

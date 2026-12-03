@@ -39,8 +39,8 @@ public record KardashevView(KardashevData.Reading reading, double[] lastSecond, 
         return sum;
     }
 
-    public KardashevHudStats hud() {
+    public KardashevHudStats hud(int barrow) {
         return new KardashevHudStats(reading.kHundredths(), reading.capHundredths(), reading.capped(),
-                reading.megastructures(), (float) generatedPerSecond(), (float) spentPerSecond());
+                reading.megastructures(), (float) generatedPerSecond(), (float) spentPerSecond(), barrow);
     }
 }

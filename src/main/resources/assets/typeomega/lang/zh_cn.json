@@ -1603,5 +1603,14 @@
   "typeomega.trophy.medium_voltage": "中压",
   "typeomega.trophy.power_grid": "电网",
   "typeomega.trophy.first_landing": "首次登陆",
-  "typeomega.trophy.fusion": "聚变"
+  "typeomega.trophy.fusion": "聚变",
+  "typeomega.barrow.hud": "巴罗：%s · %s",
+  "typeomega.barrow.reached": "已达到巴罗等级 %s：掌控%s",
+  "typeomega.barrow.level.0": "物体",
+  "typeomega.barrow.level.1": "基因",
+  "typeomega.barrow.level.2": "分子",
+  "typeomega.barrow.level.3": "原子",
+  "typeomega.barrow.level.4": "原子核",
+  "typeomega.barrow.level.5": "基本粒子",
+  "typeomega.barrow.level.6": "时空"
 }

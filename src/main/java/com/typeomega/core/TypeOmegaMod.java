@@ -38,6 +38,8 @@ public final class TypeOmegaMod {
         TypeOmegaItems.init();
         com.typeomega.core.route.FamilyHulls.init();
         com.typeomega.core.trophy.MilestoneTrophies.init();
+        com.typeomega.core.barrow.BarrowScale.init();
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.barrow.BarrowLedger::onServerTick);
         com.typeomega.core.organ.TypeOmegaOrgans.init();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.balance.ExtraRegeneration::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onChangedDimension);

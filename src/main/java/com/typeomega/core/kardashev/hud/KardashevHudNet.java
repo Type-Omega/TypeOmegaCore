@@ -28,7 +28,7 @@ import java.util.function.Supplier;
  */
 public final class KardashevHudNet {
 
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final int SEND_TICKS = 20;
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(TypeOmegaMod.MOD_ID, "kardashev_hud"), () -> VERSION, VERSION::equals,
@@ -78,7 +78,8 @@ public final class KardashevHudNet {
         for (UUID id : SUBSCRIBERS) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null) continue;
-            var stats = data.view(KardashevLedger.teamOf(id), gameTime).hud();
+            UUID team = KardashevLedger.teamOf(id);
+            var stats = data.view(team, gameTime).hud(com.typeomega.core.barrow.BarrowLedger.get(server).level(team));
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Stats(stats));
         }
     }

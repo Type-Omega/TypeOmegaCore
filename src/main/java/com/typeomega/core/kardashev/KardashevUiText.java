@@ -239,6 +239,9 @@ public final class KardashevUiText {
                 power(stats.spentPerSecond()).withStyle(ChatFormatting.RED));
         Component third = next.last() ? tr("hud.last") : tr("hud.next", KardashevText.type(next.nextType()),
                 number(next.gapHundredths() / 100.0, 2), next.megasInType());
-        return List.of(first, flow, third);
+        Component barrow = Component.translatable("typeomega.barrow.hud",
+                com.typeomega.core.barrow.BarrowScale.LEVELS[stats.barrow()].label(),
+                com.typeomega.core.barrow.BarrowScale.name(stats.barrow())).withStyle(ChatFormatting.LIGHT_PURPLE);
+        return List.of(first, flow, third, barrow);
     }
 }

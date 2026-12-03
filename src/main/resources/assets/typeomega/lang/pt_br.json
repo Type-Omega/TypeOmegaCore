@@ -1603,5 +1603,14 @@
   "typeomega.trophy.medium_voltage": "Média Tensão",
   "typeomega.trophy.power_grid": "A Rede Elétrica",
   "typeomega.trophy.first_landing": "Primeiro Pouso",
-  "typeomega.trophy.fusion": "Fusão"
+  "typeomega.trophy.fusion": "Fusão",
+  "typeomega.barrow.hud": "Barrow: %s · %s",
+  "typeomega.barrow.reached": "Escala de Barrow %s alcançada: domínio de %s",
+  "typeomega.barrow.level.0": "Objetos",
+  "typeomega.barrow.level.1": "Genes",
+  "typeomega.barrow.level.2": "Moléculas",
+  "typeomega.barrow.level.3": "Átomos",
+  "typeomega.barrow.level.4": "Núcleos",
+  "typeomega.barrow.level.5": "Partículas",
+  "typeomega.barrow.level.6": "Espaço-tempo"
 }
