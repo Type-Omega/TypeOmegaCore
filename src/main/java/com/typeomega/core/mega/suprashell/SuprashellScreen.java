@@ -53,7 +53,7 @@ public final class SuprashellScreen {
                 Component.translatable("typeomega.mega.ui.tab.operation"),
                 () -> MegaScreen.tr(P, "radius", String.format("%.1f", m.radius())), () -> THEME.accent());
         left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 94,
-                (g, x, y) -> well(g, m, x + 22, y)));
+                () -> (g, x, y) -> well(g, m, x + 22, y)));
         left.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 8, 120, 80, 20,
                 Component.translatable(P + ".ui.closer"), c -> MegaScreen.act(m, "closer", c)));
         left.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 96, 120, 80, 20,
@@ -64,7 +64,7 @@ public final class SuprashellScreen {
                 Component.translatable(P + ".hosted"),
                 () -> MegaScreen.tr(P, "room", (int) v(m, 0), (int) Math.max(1, v(m, 1))),
                 () -> v(m, 0) > Math.max(1, v(m, 1)) ? RED : THEME.text());
-        right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 122, (g, x, y) -> {
+        right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 122, () -> (g, x, y) -> {
             modules(g, m, x, y);
             room(g, m, x, y + 100);
         }));
@@ -90,7 +90,7 @@ public final class SuprashellScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 184, 174,
                 Component.translatable("typeomega.mega.ui.tab.telemetry"),
                 () -> MegaScreen.tr(P, "radius", String.format("%.1f", m.radius())), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 144, (g, x, y) -> {
+        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 144, () -> (g, x, y) -> {
             double r = m.radius();
             text(g, MegaScreen.tr(P, "radius", String.format("%.1f", r)), x + 2, y + 6, THEME.accent(), false);
             text(g, MegaScreen.tr(P, "tau", String.format("%.3f", ShellPhysics.tau(r))), x + 2, y + 22, THEME.text(),
@@ -105,7 +105,8 @@ public final class SuprashellScreen {
                 Component.translatable(P + ".hosted"),
                 () -> MegaScreen.tr(P, "room", (int) v(m, 0), (int) Math.max(1, v(m, 1))),
                 () -> v(m, 0) > Math.max(1, v(m, 1)) ? RED : THEME.text());
-        right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 144, (g, x, y) -> modules(g, m, x, y)));
+        right.addWidget(
+                MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 144, () -> (g, x, y) -> modules(g, m, x, y)));
         tel.addWidget(right);
 
         tel.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw,

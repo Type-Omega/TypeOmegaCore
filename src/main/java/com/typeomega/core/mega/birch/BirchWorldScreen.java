@@ -51,13 +51,13 @@ public final class BirchWorldScreen {
                 () -> MegaScreen.tr(P, "paradoxes", m.paradoxes()),
                 () -> m.paradoxes() > 0 ? 0xFFFF9A9A : THEME.textDim());
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 158, 126,
-                (g, x, y) -> debtGauge(g, m, x + 79, y + 60)));
+                () -> (g, x, y) -> debtGauge(g, m, x + 79, y + 60)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 171, 0, 203, 152, Component.translatable(P + ".ui.loop_pane"),
                 () -> sci(BirchPhysics.repayment(m.repay())) + " EU/s", () -> THEME.accentBright());
         right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP, 191, 96,
-                (g, x, y) -> loopClock(g, m, x + 95, y + 48)));
+                () -> (g, x, y) -> loopClock(g, m, x + 95, y + 48)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 122, 42, 18, Component.literal("-"),
                 c -> MegaScreen.act(m, "less", c)));
         right.addWidget(MegaToolScreen.kpiCard(THEME, 52, 122, 99, 18, Component.translatable(P + ".ui.repay"),
@@ -83,7 +83,7 @@ public final class BirchWorldScreen {
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.habitat_pane"),
                 () -> MegaScreen.tr(P, "era." + (int) v(m, 10)), () -> THEME.accent());
-        pane.addWidget(MegaToolScreen.paint(8, 24, pw - 16, 20, (g, x, y) -> habitatBar(g, m, x, y, pw - 16)));
+        pane.addWidget(MegaToolScreen.paint(8, 24, pw - 16, 20, () -> (g, x, y) -> habitatBar(g, m, x, y, pw - 16)));
         pane.addWidget(MegaToolScreen.kpiCard(THEME, 8, 48, pw - 16, 22, Component.translatable(P + ".ui.debt"),
                 () -> sci(v(m, 3)) + " / " + sci(v(m, 4)), () -> THEME.accentBright()));
         pane.addWidget(

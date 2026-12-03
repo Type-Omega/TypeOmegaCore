@@ -54,13 +54,13 @@ public final class StellarEngineScreen {
                 () -> v(m, 6) > 0 ? "ON" : m.caplanOn() ? "WAIT" : "OFF",
                 () -> v(m, 6) > 0 ? GREEN : m.caplanOn() ? YELLOW : THEME.textDim());
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 140, 126,
-                (g, x, y) -> engineView(g, m, x, y)));
+                () -> (g, x, y) -> engineView(g, m, x, y)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 153, 0, 221, 152, Component.literal(region(curRegion(m))),
                 () -> tr("beta", m.betaPct()), () -> m.betaPct() > EnginePhysics.BETA_SAFE ? YELLOW : THEME.textDim());
         right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 209, 92,
-                (g, x, y) -> bars(g, m, x, y, 209)));
+                () -> (g, x, y) -> bars(g, m, x, y, 209)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 122, 36, 18, Component.literal("-"),
                 c -> MegaScreen.act(m, "beta_down", c)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 46, 122, 36, 18, Component.literal("+"),
@@ -87,7 +87,7 @@ public final class StellarEngineScreen {
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable("gtna.ui.o.eng_map_title"),
                 () -> region(curRegion(m)), () -> THEME.accent());
         pane.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, pw - 8, ph - 22,
-                (g, x, y) -> drawGalaxy(g, m, x, y, pw - 8)));
+                () -> (g, x, y) -> drawGalaxy(g, m, x, y, pw - 8)));
         page.addWidget(pane);
         return page;
     }

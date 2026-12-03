@@ -49,18 +49,18 @@ public final class YggdrasilScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 148, 152, Component.translatable(P + ".ui.layer"),
                 () -> String.format("%.1f H", m.depth()), () -> 0xFFFFD27A);
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 140, 84,
-                (g, x, y) -> planet(g, m, x + 70, y + 40)));
+                () -> (g, x, y) -> planet(g, m, x + 70, y + 40)));
         left.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 108, 65, 16,
                 Component.translatable(P + ".ui.higher"), c -> MegaScreen.act(m, "higher", c)));
         left.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 77, 108, 65, 16,
                 Component.translatable(P + ".ui.deeper"), c -> MegaScreen.act(m, "deeper", c)));
-        left.addWidget(MegaToolScreen.paint(6, 130, 136, 14, (g, x, y) -> centre(g,
+        left.addWidget(MegaToolScreen.paint(6, 130, 136, 14, () -> (g, x, y) -> centre(g,
                 MegaScreen.tr(P, "best", String.format("%.1f", v(m, 4))), x + 68, y + 2, THEME.text())));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 153, 0, 221, 152, Component.translatable(P + ".ui.growth"),
                 () -> String.format("%.0f%%", v(m, 2) * 100), () -> THEME.accent());
-        right.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 213, 128, (g, x, y) -> chart(g, m, x, y)));
+        right.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 213, 128, () -> (g, x, y) -> chart(g, m, x, y)));
         page.addWidget(right);
 
         page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.translatable(P + ".ui.harvest_lbl"),
@@ -81,7 +81,7 @@ public final class YggdrasilScreen {
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.balance"),
                 () -> String.format("%.1f H", m.depth()), () -> 0xFFFFD27A);
         pane.addWidget(MegaToolScreen.paint(ToolControls.PANE_PAD, ToolControls.PANE_TOP + 2, pw - 10, ph - 26,
-                (g, x, y) -> {
+                () -> (g, x, y) -> {
                     double light = YggdrasilPhysics.light(v(m, 3), m.depth());
                     double lightSat = light / (light + YggdrasilPhysics.K_I);
                     double carbon = YggdrasilPhysics.carbon(m.depth());

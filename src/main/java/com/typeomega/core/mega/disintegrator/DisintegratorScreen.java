@@ -53,7 +53,7 @@ public final class DisintegratorScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 152, 152, Component.translatable(P + ".ui.cutaway_pane"),
                 () -> v(m, 0) < 0 ? "—" : String.format("%.1f%%", v(m, 1) * 100), () -> THEME.accent());
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 144, 126,
-                (g, x, y) -> cutaway(g, m, x + 72, y + 60)));
+                () -> (g, x, y) -> cutaway(g, m, x + 72, y + 60)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 157, 0, 217, 152, Component.translatable(P + ".ui.target"),

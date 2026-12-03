@@ -1638,5 +1638,18 @@
   "typeomega.stellar_chamber.idle.disabled": "Desligada",
   "typeomega.stellar_chamber.idle.taken": "Outra Câmara Estelar já contém esta estrela",
   "typeomega.machine.stellar_chamber.tooltip.humor": "Uma estrela na coleira, e a coleira tem orçamento",
-  "typeomega.machine.stellar_chamber.tooltip.conduits": "A fase 2 acrescenta %s condutos, um por megaestrutura ligada, que acendem com a parcela do orçamento"
+  "typeomega.machine.stellar_chamber.tooltip.conduits": "A fase 2 acrescenta %s condutos, um por megaestrutura ligada, que acendem com a parcela do orçamento",
+  "typeomega.stellar_chamber.ui.hologram": "Holograma",
+  "typeomega.stellar_chamber.ui.budget": "Orçamento",
+  "typeomega.stellar_chamber.ui.demand": "Demanda",
+  "typeomega.stellar_chamber.ui.share": "Parcela",
+  "typeomega.stellar_chamber.ui.linked": "Ligadas",
+  "typeomega.stellar_chamber.ui.manual_title": "Manual da Câmara Estelar",
+  "typeomega.stellar_chamber.ui.manual.0": "A câmara contém uma estrela do seu time; escolha com Próxima estrela.",
+  "typeomega.stellar_chamber.ui.manual.1": "O orçamento por segundo vem do tipo e da massa da estrela; Barrow BVI- dobra.",
+  "typeomega.stellar_chamber.ui.manual.2": "Cada megaestrutura na estrela pede 1 unidade por segundo.",
+  "typeomega.stellar_chamber.ui.manual.3": "Acima do orçamento todas desaceleram na mesma parcela; nada explode.",
+  "typeomega.stellar_chamber.ui.manual.4": "Sem câmara, as megaestruturas rodam a 25% na estrela de casa.",
+  "typeomega.stellar_chamber.ui.manual.5": "Uma câmara por estrela; a contenção exige Barrow BV-.",
+  "typeomega.stellar_chamber.idle.unformed": "A estrutura não está completa"
 }

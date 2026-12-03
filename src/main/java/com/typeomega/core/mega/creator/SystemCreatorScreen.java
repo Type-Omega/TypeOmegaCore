@@ -60,13 +60,13 @@ public final class SystemCreatorScreen {
                 Component.translatable("typeomega.mega.ui.tab.operation"),
                 () -> kindName(m.kind()), () -> THEME.accent());
         left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 132, 124,
-                (g, x, y) -> core(g, m, x + 66, y + 62)));
+                () -> (g, x, y) -> core(g, m, x + 66, y + 62)));
         op.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 154, 0, 220, 152,
                 Component.translatable(P + ".era"),
                 () -> MegaScreen.tr(P, "made", (int) m.systems()[21]), () -> THEME.text());
-        right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 204, 68, (g, x, y) -> {
+        right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 204, 68, () -> (g, x, y) -> {
             hrChart(g, m, x, y);
             cost(g, m, x + 70, y + 4);
             era(g, m, x + 142, y + 4);
@@ -75,7 +75,7 @@ public final class SystemCreatorScreen {
                 .setHoverTooltips(P + ".ui.kind.tip"));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 10, 92, 96, 20,
                 Component.translatable(P + ".ui.metal.tip"), c -> MegaScreen.act(m, "metal", c)));
-        right.addWidget(MegaToolScreen.paint(114, 96, 96, 14, (g, x, y) -> text(g,
+        right.addWidget(MegaToolScreen.paint(114, 96, 96, 14, () -> (g, x, y) -> text(g,
                 MegaScreen.tr(P, "metal", CreatorPhysics.METALLICITY[m.zIndex()]), x, y, THEME.text(), false)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 10, 118, 96, 20,
                 Component.translatable(P + ".ui.forge"), c -> MegaScreen.act(m, "forge", c)));
@@ -106,7 +106,7 @@ public final class SystemCreatorScreen {
                 Component.translatable(P + ".ui.travel"),
                 () -> MegaScreen.tr(P, "made", (int) m.systems()[21]), () -> THEME.accent());
         pane.addWidget(MegaToolScreen.paint(45, ToolControls.PANE_TOP + 16, 284, 72,
-                (g, x, y) -> orrery(g, m, x, y)));
+                () -> (g, x, y) -> orrery(g, m, x, y)));
         for (int i = -1; i < StarSystems.SLOTS; i++) {
             final int slot = i;
             pane.addWidget(hit(50 + (i + 1) * 40, ToolControls.PANE_TOP + 17, 30, 30,

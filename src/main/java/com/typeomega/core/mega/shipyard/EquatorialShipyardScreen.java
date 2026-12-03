@@ -51,7 +51,7 @@ public final class EquatorialShipyardScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 152, 152, Component.translatable(P + ".ui.radar_pane"),
                 () -> ((int) v(m, 2)) + "/" + ((int) v(m, 3)), () -> THEME.accent());
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 144, 126,
-                (g, x, y) -> radar(g, m, x + 72, y + 60)));
+                () -> (g, x, y) -> radar(g, m, x + 72, y + 60)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 157, 0, 217, 152, Component.translatable(P + ".ui.slipway_pane"),

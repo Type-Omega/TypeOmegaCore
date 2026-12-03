@@ -50,13 +50,14 @@ public final class HraeScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 146, 152, Component.translatable(P + ".ui.horizon"),
                 () -> String.format("a=%.3f", v(m, 1)), () -> 0xFFC78CFF);
         left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 138, 126,
-                (g, x, y) -> kerr(g, m, x + 69, y + 54)));
+                () -> (g, x, y) -> kerr(g, m, x + 69, y + 54)));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 151, 0, 223, 152, Component.translatable(P + ".ui.streams"),
                 () -> String.format("Edd. %.0f%%", 100 * totalEut(m) / Math.max(1, v(m, 7))),
                 () -> THEME.accent());
-        right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 211, 90, (g, x, y) -> streams(g, m, x, y)));
+        right.addWidget(
+                MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 211, 90, () -> (g, x, y) -> streams(g, m, x, y)));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 122, 46, 18, Component.literal("-10%"),
                 c -> MegaScreen.act(m, "less", c)));
         right.addWidget(MegaToolScreen.kpiCard(THEME, 56, 122, 111, 18,

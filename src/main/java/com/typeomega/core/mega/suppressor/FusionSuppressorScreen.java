@@ -51,20 +51,20 @@ public final class FusionSuppressorScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 214, 102, Component.translatable(P + ".ui.flux"),
                 () -> String.format("%.0f%%", m.starKind().mainSequence() ? 100 - 85 * m.suppressionPct() / 100.0 : 0),
                 () -> THEME.accentBright());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 206, 78, (g, x, y) -> scope(g, m, x, y)));
+        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 206, 78, () -> (g, x, y) -> scope(g, m, x, y)));
         page.addWidget(left);
 
         var starPane = MegaToolScreen.pane(THEME, 219, 0, 155, 102,
                 Component.literal("★"), () -> String.format("%.1f M☉", v(m, 2)), () -> 0xFFFFD27A);
         starPane.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 147, 78,
-                (g, x, y) -> star(g, m, x + 73, y + 39)));
+                () -> (g, x, y) -> star(g, m, x + 73, y + 39)));
         page.addWidget(starPane);
 
         var botLeft = MegaToolScreen.pane(THEME, 0, 106, 130, 46, Component.translatable(P + ".ui.deficit"),
                 () -> String.format("%.0f%%", 100.0 * m.deficit() / SuppressorPhysics.DEFICIT_FULL),
                 () -> m.ready() ? 0xFFFCA5A5 : THEME.accent());
         botLeft.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 122, 24,
-                (g, x, y) -> MegaToolScreen.bar(g, THEME, x + 4, y + 6, 114, 10,
+                () -> (g, x, y) -> MegaToolScreen.bar(g, THEME, x + 4, y + 6, 114, 10,
                         m.deficit() / (double) SuppressorPhysics.DEFICIT_FULL,
                         m.ready() ? 0xFFEF4444 : THEME.accent(), -1, 0)));
         page.addWidget(botLeft);

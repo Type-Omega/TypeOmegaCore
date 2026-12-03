@@ -60,7 +60,7 @@ public final class StellarHarvesterScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 184, 152,
                 Component.translatable("typeomega.mega.ui.tab.operation"),
                 () -> String.format("%.2f M☉", v(m, 1)), () -> THEME.text());
-        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 122, (g, x, y) -> {
+        left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 122, () -> (g, x, y) -> {
             boost(g, m, x, y + 26);
             core(g, m, x + 94, y + 58);
         }));
@@ -70,7 +70,7 @@ public final class StellarHarvesterScreen {
                 Component.translatable(P + ".left"),
                 () -> time(v(m, 7)), () -> THEME.accent());
         heatPane.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 86,
-                (g, x, y) -> controlInfo(g, m, x, y)));
+                () -> (g, x, y) -> controlInfo(g, m, x, y)));
         heatPane.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 10, 118, 78, 20,
                 Component.literal("-"), c -> MegaScreen.act(m, "cooler", c)));
         heatPane.addWidget(ToolControls.button(THEME, ToolStyle.PRIMARY, 96, 118, 78, 20,
@@ -98,14 +98,14 @@ public final class StellarHarvesterScreen {
                 Component.translatable("typeomega.mega.ui.tab.telemetry"),
                 () -> String.format("%.2f M☉", v(m, 1)), () -> THEME.text());
         left.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 144,
-                (g, x, y) -> telemetryLeft(g, m, x, y)));
+                () -> (g, x, y) -> telemetryLeft(g, m, x, y)));
         tel.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 190, 0, 184, 174,
                 Component.translatable(P + ".left"),
                 () -> time(v(m, 7)), () -> THEME.accent());
         right.addWidget(MegaToolScreen.paint(8, ToolControls.PANE_TOP, 168, 144,
-                (g, x, y) -> telemetryRight(g, m, x, y)));
+                () -> (g, x, y) -> telemetryRight(g, m, x, y)));
         tel.addWidget(right);
 
         tel.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw,

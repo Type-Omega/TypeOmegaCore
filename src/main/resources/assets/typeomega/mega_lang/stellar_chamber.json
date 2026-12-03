@@ -53,5 +53,70 @@
   "Another Stellar Chamber already holds this star",
   "Outra Câmara Estelar já contém esta estrela",
   "另一座恒星舱已收容这颗恒星"
+ ],
+ "typeomega.stellar_chamber.ui.hologram": [
+  "Hologram",
+  "Holograma",
+  "全息影像"
+ ],
+ "typeomega.stellar_chamber.ui.budget": [
+  "Budget",
+  "Orçamento",
+  "预算"
+ ],
+ "typeomega.stellar_chamber.ui.demand": [
+  "Demand",
+  "Demanda",
+  "需求"
+ ],
+ "typeomega.stellar_chamber.ui.share": [
+  "Share",
+  "Parcela",
+  "份额"
+ ],
+ "typeomega.stellar_chamber.ui.linked": [
+  "Linked",
+  "Ligadas",
+  "已关联"
+ ],
+ "typeomega.stellar_chamber.ui.manual_title": [
+  "Stellar Chamber manual",
+  "Manual da Câmara Estelar",
+  "恒星舱手册"
+ ],
+ "typeomega.stellar_chamber.ui.manual.0": [
+  "The chamber holds one star of your team; pick it with Next star.",
+  "A câmara contém uma estrela do seu time; escolha com Próxima estrela.",
+  "恒星舱收容你团队的一颗恒星；用“下一颗恒星”选择。"
+ ],
+ "typeomega.stellar_chamber.ui.manual.1": [
+  "Budget per second comes from the star's kind and mass; Barrow BVI- doubles it.",
+  "O orçamento por segundo vem do tipo e da massa da estrela; Barrow BVI- dobra.",
+  "每秒预算取决于恒星类型和质量；Barrow BVI- 使其翻倍。"
+ ],
+ "typeomega.stellar_chamber.ui.manual.2": [
+  "Each megastructure on the star asks 1 unit per second.",
+  "Cada megaestrutura na estrela pede 1 unidade por segundo.",
+  "恒星上每座巨构每秒需求 1 单位。"
+ ],
+ "typeomega.stellar_chamber.ui.manual.3": [
+  "Above the budget every one slows down by the same share; nothing explodes.",
+  "Acima do orçamento todas desaceleram na mesma parcela; nada explode.",
+  "超出预算时全部按同一份额减速；不会爆炸。"
+ ],
+ "typeomega.stellar_chamber.ui.manual.4": [
+  "Without a chamber, megastructures run at 25% on the home star.",
+  "Sem câmara, as megaestruturas rodam a 25% na estrela de casa.",
+  "没有恒星舱时，巨构在母星上以 25% 运行。"
+ ],
+ "typeomega.stellar_chamber.ui.manual.5": [
+  "One chamber per star; containment needs Barrow BV-.",
+  "Uma câmara por estrela; a contenção exige Barrow BV-.",
+  "每颗恒星一座恒星舱；收容需要 Barrow BV-。"
+ ],
+ "typeomega.stellar_chamber.idle.unformed": [
+  "The structure is not complete",
+  "A estrutura não está completa",
+  "结构尚未完整"
  ]
 }
