@@ -20,7 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.disintegrator.DisintegratorMachine;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
-import com.typeomega.core.mega.system.StarSystems;
 
 import java.util.List;
 import java.util.Map;
@@ -80,7 +79,7 @@ public class BasementGatewayMachine extends MegaMachine {
     @Override
     public boolean inPlace() {
         if (getLevel() == null) return false;
-        if (!anyDimension() && !StarSystems.isSystem(getLevel().dimension())) return false;
+        if (!anyDimension() && !(getLevel() != null)) return false;
         if (getLevel().isClientSide) return view[0] > 0;
         var star = star();
         return star != null && star.kind != Kind.NONE;
@@ -126,7 +125,7 @@ public class BasementGatewayMachine extends MegaMachine {
 
     private static ResourceLocation dimKey(ServerLevel level) {
         var dim = level.dimension().location();
-        return anyDimensionForTests && !StarSystems.isSystem(level.dimension()) ? StarSystems.NEXUS.location() : dim;
+        return dim;
     }
 
     private ControllerKey key(ServerLevel level) {

@@ -67,7 +67,7 @@ public class HraeMachine extends MegaMachine {
     @Override
     public boolean inPlace() {
         if (anyDimension()) return true;
-        if (getLevel() == null || !StarSystems.isSystem(getLevel().dimension())) return false;
+        if (getLevel() == null || !(getLevel() != null)) return false;
         // The client cannot read the star: it trusts the synced mass, set only around a hole.
         if (getLevel().isClientSide) return view[0] > 0;
         var star = star();

@@ -16,7 +16,6 @@ import net.minecraft.world.item.Item;
 
 import com.typeomega.core.mega.common.MegaCapture;
 import com.typeomega.core.mega.common.MegaMachine;
-import com.typeomega.core.mega.system.StarSystems;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.HashSet;
@@ -76,7 +75,7 @@ public class KugelblitzMachine extends MegaMachine {
     /** Makes its own hole: works in any star system. */
     @Override
     public boolean inPlace() {
-        return anyDimension() || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
+        return anyDimension() || getLevel() != null && (getLevel() != null);
     }
 
     public double mass() {

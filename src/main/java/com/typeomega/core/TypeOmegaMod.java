@@ -40,7 +40,6 @@ public final class TypeOmegaMod {
         com.typeomega.core.trophy.MilestoneTrophies.init();
         com.typeomega.core.organ.TypeOmegaOrgans.init();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.balance.ExtraRegeneration::onPlayerTick);
-        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.SystemWipe::onServerAboutToStart);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onChangedDimension);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onClone);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onTravel);
@@ -93,20 +92,13 @@ public final class TypeOmegaMod {
             MinecraftForge.EVENT_BUS
                     .addListener(com.typeomega.core.data.rocket.AdAstraRecipeFilter::onDatapackSync);
         }
-        com.typeomega.core.mega.system.SkyStarNetwork.register();
-        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.SkyStarNetwork::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.server.ServerStartedEvent e) -> com.typeomega.core.mega.system.StarSystems
                         .get(e.getServer()));
-        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.VisitedPlanets::onChangedDimension);
-        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.VisitedPlanets::onLoggedIn);
-        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.system.VisitedPlanets::onClone);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                     net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
                     com.typeomega.core.mega.common.client.MegaRenderConfig.SPEC, "typeomega-mega-client.toml");
-            MinecraftForge.EVENT_BUS.addListener(
-                    com.typeomega.core.mega.common.client.MegaSkyStar::onRenderLevelStage);
             if (com.typeomega.core.mega.TypeOmegaMegastructures.available()) {
                 // The dynamic render type has to exist before the machine models load.
                 var ignored = com.typeomega.core.mega.common.client.MegaRenderer.Render.TYPE;

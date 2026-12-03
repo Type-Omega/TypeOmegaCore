@@ -71,11 +71,7 @@ final class DisintegratorTestRig {
                     "taking the star erases the system");
             helper.assertTrue(gas.tank.getFluidInTank(0).getAmount() > 0 || m.owedGas() > 0,
                     "the star pours out as gas");
-            helper.assertTrue(com.typeomega.core.mega.system.SystemWipe.pending(server(helper), slot),
-                    "the erased system's terrain is marked for wiping at the next start");
             systems.create(slot, Kind.RED_DWARF, owner, 7);
-            helper.assertTrue(!com.typeomega.core.mega.system.SystemWipe.pending(server(helper), slot),
-                    "making a new star in the slot first cancels the wipe");
             MegaTestRig.lit(helper, m, "projector_n", "projector_s", "pocket_field");
             MegaTestRig.capturesAndReleases(helper, m);
             helper.succeed();

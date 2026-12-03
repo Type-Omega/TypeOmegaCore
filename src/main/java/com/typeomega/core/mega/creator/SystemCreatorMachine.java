@@ -91,7 +91,7 @@ public class SystemCreatorMachine extends MegaMachine {
     /** Works in any star system. */
     @Override
     public boolean inPlace() {
-        return anyDimension() || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
+        return anyDimension() || getLevel() != null && (getLevel() != null);
     }
 
     public Kind kind() {

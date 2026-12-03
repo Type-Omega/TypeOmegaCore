@@ -121,10 +121,6 @@ public final class StarSystems extends SavedData {
         return -1;
     }
 
-    public static boolean isSystem(ResourceKey<Level> dimension) {
-        return dimension == NEXUS || slotOf(dimension) >= 0;
-    }
-
     public static StarSystems get(MinecraftServer server) {
         var out = server.overworld().getDataStorage().computeIfAbsent(StarSystems::load, StarSystems::new, NAME);
         out.server = server;
@@ -164,7 +160,6 @@ public final class StarSystems extends SavedData {
      */
     @Nullable
     public Star star(ResourceKey<Level> dimension) {
-        if (!isSystem(dimension)) return null;
         var s = stars.get(dimension.location());
         if (s == null && dimension == NEXUS) {
             s = new Star(Kind.YELLOW_DWARF, 1.0, 0.5, null, 0);
@@ -184,7 +179,6 @@ public final class StarSystems extends SavedData {
         var key = slot(slot).location();
         var old = stars.get(key);
         if (old != null && old.kind != Kind.NONE) return false;
-        if (server != null) SystemWipe.cancel(server, slot);
         var s = new Star(kind, kind.mass, kind.mainSequence() ? 1.0 : 0, owner, seed);
         s.generation = old == null ? 1 : old.generation + 1;
         s.metallicity = z;
@@ -226,9 +220,9 @@ public final class StarSystems extends SavedData {
         setDirty();
     }
 
-    /** The star of the system a level is in, or null outside the star systems (or without a server). */
+    /** The home star (D-471: stars no longer live in dimensions), or null without a server. */
     @Nullable
     public static Star of(Level level) {
-        return level.getServer() == null ? null : get(level.getServer()).star(level.dimension());
+        return level.getServer() == null ? null : get(level.getServer()).star(NEXUS);
     }
 }

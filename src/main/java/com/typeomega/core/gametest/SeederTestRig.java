@@ -121,11 +121,12 @@ final class SeederTestRig {
         helper.succeed();
     }
 
-    static void rejectsNonSystemDimension(GameTestHelper helper) {
+    static void worksAtTheBase(GameTestHelper helper) {
         MegaMachine.anyDimensionForTests = false;
         SeederMachine m = MegaTestRig.build(helper, SeederMachine.SHAPE,
                 TypeOmegaMegastructures.PLANETARY_SEEDER_NEXUS_DEF, 1, 49);
-        helper.assertTrue(!m.inPlace(), "Planetary Seeder Nexus rejects overworld/non-system dimension");
+        // D-471: the star-system dimensions are gone, so the Seeder works at the base (the Overworld here).
+        helper.assertTrue(m.inPlace(), "Planetary Seeder Nexus works outside the old star-system dimensions");
         helper.succeed();
     }
 

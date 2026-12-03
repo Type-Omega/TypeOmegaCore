@@ -44,7 +44,7 @@ public final class SeederGameTests {
     }
 
     @GameTest(template = TEMPLATE, batch = "seeder_wrong", timeoutTicks = 2400)
-    public static void rejectsNonSystemDimension(GameTestHelper helper) {
-        if (!skip(helper)) SeederTestRig.rejectsNonSystemDimension(helper);
+    public static void worksAtTheBase(GameTestHelper helper) {
+        if (!skip(helper)) SeederTestRig.worksAtTheBase(helper);
     }
 }

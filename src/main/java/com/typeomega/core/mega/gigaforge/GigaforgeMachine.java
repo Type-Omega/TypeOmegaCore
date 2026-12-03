@@ -18,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
 
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
-import com.typeomega.core.mega.system.StarSystems;
 
 import java.util.List;
 
@@ -68,7 +67,7 @@ public class GigaforgeMachine extends MegaMachine {
     @Override
     public boolean inPlace() {
         if (getLevel() == null) return false;
-        if (!anyDimension() && !StarSystems.isSystem(getLevel().dimension())) return false;
+        if (!anyDimension() && !(getLevel() != null)) return false;
         if (getLevel().isClientSide) return view[0] > 0;
         var star = star();
         return star != null && star.kind == Kind.NEUTRON_STAR;

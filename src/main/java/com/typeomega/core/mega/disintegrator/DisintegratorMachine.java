@@ -97,7 +97,7 @@ public class DisintegratorMachine extends MegaMachine {
 
     @Override
     public boolean inPlace() {
-        return anyDimension() || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
+        return anyDimension() || getLevel() != null && (getLevel() != null);
     }
 
     public int target() {
@@ -148,7 +148,7 @@ public class DisintegratorMachine extends MegaMachine {
 
     private static ResourceLocation dimKey(ServerLevel level) {
         var dim = level.dimension().location();
-        return anyDimensionForTests && !StarSystems.isSystem(level.dimension()) ? StarSystems.NEXUS.location() : dim;
+        return dim;
     }
 
     private ControllerKey key(ServerLevel level) {
@@ -158,7 +158,7 @@ public class DisintegratorMachine extends MegaMachine {
     /** Made systems of this machine's owner, other than the one it stands in. */
     List<Integer> targets(ServerLevel level) {
         var systems = StarSystems.get(level.getServer());
-        int here = StarSystems.slotOf(level.dimension());
+        int here = -1;
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
             var s = systems.star(StarSystems.slot(i));
@@ -205,7 +205,6 @@ public class DisintegratorMachine extends MegaMachine {
                     working = true;
                     if (taken >= 1 - 1e-9) {
                         systems.clear(target);
-                        com.typeomega.core.mega.system.SystemWipe.request(level.getServer(), target);
                         erased++;
                         target = -1;
                         taken = 0;

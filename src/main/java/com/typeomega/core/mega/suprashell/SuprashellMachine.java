@@ -17,7 +17,6 @@ import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaModules;
 import com.typeomega.core.mega.common.MegaRecipeEngine;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
-import com.typeomega.core.mega.system.StarSystems;
 
 import java.util.List;
 
@@ -77,7 +76,7 @@ public class SuprashellMachine extends MegaMachine {
         if (getLevel() != null && getLevel().isClientSide) return view[1] > 0;
         var star = star();
         return star != null && star.kind == Kind.BLACK_HOLE && (anyDimension() ||
-                StarSystems.isSystem(getLevel().dimension()));
+                (getLevel() != null));
     }
 
     public double radius() {

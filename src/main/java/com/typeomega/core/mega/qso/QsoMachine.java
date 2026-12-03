@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import com.typeomega.core.mega.EraStore;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
-import com.typeomega.core.mega.system.StarSystems;
 
 import java.util.List;
 
@@ -77,7 +76,7 @@ public class QsoMachine extends MegaMachine {
         if (getLevel() != null && getLevel().isClientSide) return view[7] > 0;
         var star = star();
         return star != null && star.kind == Kind.BLACK_HOLE && (anyDimension() ||
-                StarSystems.isSystem(getLevel().dimension()));
+                (getLevel() != null));
     }
 
     public double charge() {

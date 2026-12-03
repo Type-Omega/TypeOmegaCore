@@ -82,7 +82,7 @@ public class StellarHoopMachine extends MegaMachine {
     @Override
     public boolean inPlace() {
         return anyDimension() || getLevel() != null &&
-                com.typeomega.core.mega.system.StarSystems.isSystem(getLevel().dimension());
+                (getLevel() != null);
     }
 
     public int heightPct() {

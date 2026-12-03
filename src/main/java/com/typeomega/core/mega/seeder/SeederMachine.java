@@ -20,7 +20,6 @@ import com.raishxn.gtna.common.data.GTNARecipeType;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaRecipeEngine;
 import com.typeomega.core.mega.system.StarPhysics;
-import com.typeomega.core.mega.system.StarSystems;
 
 import java.util.List;
 import java.util.Map;
@@ -84,7 +83,7 @@ public class SeederMachine extends MegaMachine {
     // ZH: 行星播种枢纽可在任意恒星系中运行（世界树兰花的前置伴生千吨级巨构，D-446 A6）。
     @Override
     public boolean inPlace() {
-        return anyDimension() || (getLevel() != null && StarSystems.isSystem(getLevel().dimension()));
+        return anyDimension() || (getLevel() != null && (getLevel() != null));
     }
 
     public int fluxPct() {
@@ -123,7 +122,7 @@ public class SeederMachine extends MegaMachine {
 
     private static ResourceLocation dimKey(ServerLevel level) {
         var dim = level.dimension().location();
-        return anyDimensionForTests && !StarSystems.isSystem(level.dimension()) ? StarSystems.NEXUS.location() : dim;
+        return dim;
     }
 
     static List<GTRecipeType> types() {

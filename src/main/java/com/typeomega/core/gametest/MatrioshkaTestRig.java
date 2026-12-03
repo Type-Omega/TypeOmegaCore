@@ -63,11 +63,8 @@ final class MatrioshkaTestRig {
             helper.assertTrue(checked > 100, "checked " + checked + " cells");
 
             UUID owner = UUID.randomUUID();
+            // D-471: no star-system dimension any more; the Matrioshka works at the base, on the home star.
             MegaMachine.anyDimensionForTests = false;
-            m.testSecond(owner);
-            helper.assertTrue(!m.isRunning() && m.getMaxCWUt() == 0, "no CWU outside the Nexus System");
-
-            MegaMachine.anyDimensionForTests = true;
             m.testSecond(owner);
             helper.assertTrue(m.phases() == 1, "phase 1: " + m.phases());
             int expected = MatrioshkaShells.totalCwut(1, shape.radius);

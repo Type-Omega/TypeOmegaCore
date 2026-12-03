@@ -68,7 +68,7 @@ public class StellarHarvesterMachine extends MegaMachine {
         if (getLevel() != null && getLevel().isClientSide) return view[0] >= 0 && view[2] > 0 || view[8] > 0;
         var star = star();
         return star != null && star.kind.mainSequence() && (anyDimension() ||
-                StarSystems.isSystem(getLevel().dimension()));
+                (getLevel() != null));
     }
 
     public double heat() {

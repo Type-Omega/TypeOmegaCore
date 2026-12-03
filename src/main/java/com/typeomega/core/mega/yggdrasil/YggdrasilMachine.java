@@ -19,7 +19,6 @@ import com.raishxn.gtna.common.data.GTNARecipeType;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaRecipeEngine;
 import com.typeomega.core.mega.system.StarPhysics;
-import com.typeomega.core.mega.system.StarSystems;
 
 import java.util.List;
 
@@ -75,7 +74,7 @@ public class YggdrasilMachine extends MegaMachine {
 
     @Override
     public boolean inPlace() {
-        return anyDimension() || getLevel() != null && StarSystems.isSystem(getLevel().dimension());
+        return anyDimension() || getLevel() != null && (getLevel() != null);
     }
 
     public double depth() {

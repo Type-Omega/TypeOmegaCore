@@ -8,15 +8,12 @@ import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 
 import com.raishxn.gtna.common.machine.multiblock.originals.OriginalMachine;
-import com.typeomega.core.TypeOmegaMod;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /**
@@ -30,8 +27,6 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(MegaMachine.class,
             OriginalMachine.MANAGED_FIELD_HOLDER);
 
-    public static final ResourceKey<Level> NEXUS_SYSTEM = ResourceKey.create(Registries.DIMENSION,
-            TypeOmegaMod.id("nexus_system"));
     /** Seconds between phase counts while it runs (a count reads every position of the structure). */
     static final int RECOUNT_SECONDS = 30;
 
@@ -96,9 +91,9 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         return isCaptured() ? capturedPhases : 0;
     }
 
-    /** Where it works: the Nexus System unless a megastructure says otherwise. */
+    /** Where it works: anywhere at the base (D-471 removed the star-system dimensions). */
     public boolean inPlace() {
-        return anyDimension() || getLevel() != null && getLevel().dimension() == NEXUS_SYSTEM;
+        return anyDimension() || getLevel() != null;
     }
 
     // EN: A Creative Environment Hatch (dev only) lets the megastructure work outside the star systems,
@@ -131,10 +126,13 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         if (!(getLevel() instanceof ServerLevel level)) return null;
         var env = environment();
         if (env != null) return MegaEnvironment.star(level, env);
-        var dim = level.dimension();
-        if (anyDimensionForTests && !com.typeomega.core.mega.system.StarSystems.isSystem(dim))
-            dim = com.typeomega.core.mega.system.StarSystems.NEXUS;
-        return com.typeomega.core.mega.system.StarSystems.get(level.getServer()).star(dim);
+        // EN: D-471: no star-system dimensions; every megastructure works on the home star until the Stellar Chamber
+        // lets it pick another star of its team.
+        // PT: D-471: sem dimensões de sistema estelar; toda megaestrutura trabalha na estrela de casa até a Câmara
+        // Estelar deixar escolher outra estrela do time.
+        // ZH: D-471：不再有星系维度；在恒星舱允许选择团队的其他恒星之前，所有巨构都作用于母星。
+        return com.typeomega.core.mega.system.StarSystems.get(level.getServer())
+                .star(com.typeomega.core.mega.system.StarSystems.NEXUS);
     }
 
     // ------------------------------------------------------------------ lifecycle

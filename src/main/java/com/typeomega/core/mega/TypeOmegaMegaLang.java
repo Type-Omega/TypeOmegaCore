@@ -18,12 +18,6 @@ public final class TypeOmegaMegaLang {
                 "Computation in use: %s of %s CWU/t");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.matrioshka.psi",
                 "Ψ of the owner: %s thought cycles");
-        TypeOmegaMod.REGISTRATE.addRawLang("dimension.typeomega.nexus_system",
-                "Nexus System");
-        TypeOmegaMod.REGISTRATE.addRawLang("planet.typeomega.nexus_system",
-                "Nexus System");
-        TypeOmegaMod.REGISTRATE.addRawLang("solar_system.typeomega.nexus_system",
-                "Nexus System");
         // Matrioshka screen
         TypeOmegaMod.REGISTRATE.addRawLang("gtna.ui.o.mb_clock_down",
                 "Clock -");
