@@ -46,6 +46,12 @@ public final class BarrowLedger extends SavedData {
         return team == null ? 0 : BarrowScale.level(masks.getOrDefault(team, 0));
     }
 
+    /** GameTests: puts {@code team} at {@code level} (every milestone up to it held). */
+    public void setLevelForTests(UUID team, int level) {
+        masks.put(team, level <= 0 ? 0 : (1 << (level + 1)) - 2);
+        setDirty();
+    }
+
     /** Marks the milestones the player holds for the player's team; tells the player about each new one. */
     public void check(ServerPlayer player) {
         UUID team = KardashevLedger.teamOf(player.getUUID());

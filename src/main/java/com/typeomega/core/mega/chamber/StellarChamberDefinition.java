@@ -1,0 +1,17 @@
+package com.typeomega.core.mega.chamber;
+
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+
+import com.typeomega.core.mega.common.MegaDefinition;
+
+/** Registration of the Stellar Chamber; loaded only with GTNA (see TypeOmegaMegastructures). */
+public final class StellarChamberDefinition {
+
+    private StellarChamberDefinition() {}
+
+    public static MultiblockMachineDefinition register() {
+        return MegaDefinition.register(StellarChamberMachine.SHAPE, StellarChamberMachine::new,
+                GTCEu.id("block/casings/fusion/fusion_casing"));
+    }
+}

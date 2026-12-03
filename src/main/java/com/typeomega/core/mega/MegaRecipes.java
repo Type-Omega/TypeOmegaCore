@@ -214,6 +214,19 @@ public final class MegaRecipes {
                 .save(provider);
     }
 
+    /** Provisional (D-472): fusion-tier containment, at Barrow BV- (the LuV fusion reactor). */
+    private static void stellarChamber(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("stellar_chamber"))
+                .inputItems(com.gregtechceu.gtceu.common.data.GTBlocks.FUSION_CASING.asStack(64))
+                .inputItems(com.gregtechceu.gtceu.common.data.GTBlocks.SUPERCONDUCTING_COIL.asStack(32))
+                .inputItems(GTItems.FIELD_GENERATOR_LuV.asStack(16))
+                .inputItems(CustomTags.ZPM_CIRCUITS, 8)
+                .inputFluids(GTMaterials.NiobiumTitanium.getFluid(9216))
+                .outputItems(TypeOmegaMegastructures.STELLAR_CHAMBER_DEF.asStack())
+                .EUt(GTValues.VA[GTValues.LuV]).duration(6000)
+                .save(provider);
+    }
+
     /** Provisional (D-320): field generators to damp the core, sensors to read its neutrinos. */
     private static void fusionSuppressor(Consumer<FinishedRecipe> provider) {
         GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("fusion_suppressor"))
@@ -297,6 +310,7 @@ public final class MegaRecipes {
         if (TypeOmegaMegastructures.BASEMENT_GATEWAY_DEF != null) basementGateway(provider);
         if (TypeOmegaMegastructures.BIRCH_WORLD_DEF != null) birchWorld(provider);
         if (TypeOmegaMegastructures.QSO_DEF != null) qso(provider);
+        if (TypeOmegaMegastructures.STELLAR_CHAMBER_DEF != null) stellarChamber(provider);
         if (TypeOmegaMegastructures.MATRIOSHKA_BRAIN == null) return;
         GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("matrioshka_brain"))
                 .inputItems(GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY.asStack(16))

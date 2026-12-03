@@ -8,6 +8,7 @@ import net.minecraft.network.chat.MutableComponent;
 
 import com.typeomega.core.data.TypeOmegaTooltips;
 import com.typeomega.core.mega.birch.BirchPhysics;
+import com.typeomega.core.mega.chamber.StarBudget;
 import com.typeomega.core.mega.disintegrator.DisintegratorPhysics;
 import com.typeomega.core.mega.gateway.BasementGatewayPhysics;
 import com.typeomega.core.mega.gigaforge.GigaforgePhysics;
@@ -19,6 +20,7 @@ import com.typeomega.core.mega.qso.QsoPhysics;
 import com.typeomega.core.mega.seeder.SeederPhysics;
 import com.typeomega.core.mega.shipyard.EquatorialShipyardPhysics;
 import com.typeomega.core.mega.suprashell.ShellPhysics;
+import com.typeomega.core.mega.system.StarPhysics.Kind;
 import com.typeomega.core.mega.yard.YardPhysics;
 import com.typeomega.core.mega.yggdrasil.YggdrasilPhysics;
 
@@ -58,6 +60,7 @@ public final class MegaTooltips {
         TypeOmegaTooltips.register("basement_gateway", MegaTooltips::basementGateway);
         TypeOmegaTooltips.register("birch_world", MegaTooltips::birch);
         TypeOmegaTooltips.register("qso", MegaTooltips::qso);
+        TypeOmegaTooltips.register("stellar_chamber", MegaTooltips::stellarChamber);
     }
 
     private static List<Component> equatorialShipyard() {
@@ -106,6 +109,21 @@ public final class MegaTooltips {
                 .line(own(id, "pulsar"))
                 .line(own(id, "energy"))
                 .warning(own(id, "waits"));
+        return finish(b, id);
+    }
+
+    private static List<Component> stellarChamber() {
+        String id = "stellar_chamber";
+        var b = begin(id, "star_lifting", "megastructure")
+                .line(own(id, "purpose"))
+                .line(own(id, "budget"),
+                        value(num(StarBudget.budget(Kind.YELLOW_DWARF, Kind.YELLOW_DWARF.mass, false))),
+                        value(num(StarBudget.budget(Kind.BLUE_GIANT, Kind.BLUE_GIANT.mass, false))))
+                .line(own(id, "share"), value(num(StarBudget.DEFAULT_DEMAND)))
+                .line(own(id, "without"), value(pct(StarBudget.NO_CHAMBER_YIELD)))
+                .line(own(id, "barrow"))
+                .line(own(id, "one"))
+                .line(own(id, "conduits"), value(com.typeomega.core.mega.chamber.StellarChamberMachine.CONDUITS));
         return finish(b, id);
     }
 

@@ -22,6 +22,7 @@ public final class MegaLang {
             "equatorial_shipyard", "assembly_yard", "planetary_seeder_nexus",
             "yggdrasil",
             "stellar_harvester", "suprashell", "disintegrator", "basement_gateway", "birch_world", "qso",
+            "stellar_chamber",
             "multiblock_tooltips",
             "mega_tooltips", "giga_blocks", "giga_hulls" };
 

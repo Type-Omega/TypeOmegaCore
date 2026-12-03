@@ -1163,5 +1163,45 @@
   "Final quarterly report. Type Omega thanks you for your business, and for the universe.",
   "Relatório trimestral final. A Type Omega agradece a preferência, e o universo.",
   "最终季度报告。Type Omega 感谢您的惠顾，以及这个宇宙。"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.purpose": [
+  "Holds one star of your team in containment and gives it a manipulation budget",
+  "Mantém uma estrela do seu time em contenção e lhe dá um orçamento de manipulação",
+  "收容你团队的一颗恒星，并为其提供操控预算"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.budget": [
+  "Budget by the star's kind and mass: %s/s for a 1 M☉ yellow dwarf, %s/s for a blue giant",
+  "Orçamento pelo tipo e massa da estrela: %s/s numa anã amarela de 1 M☉, %s/s numa gigante azul",
+  "预算取决于恒星类型和质量：1 M☉ 黄矮星 %s/秒，蓝巨星 %s/秒"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.share": [
+  "Each megastructure on the star asks %s/s; above the budget all slow down by the same share",
+  "Cada megaestrutura na estrela pede %s/s; acima do orçamento todas desaceleram na mesma proporção",
+  "恒星上每座巨构需求 %s/秒；超出预算时全部按同一比例减速"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.without": [
+  "Without a chamber, megastructures use the home star at %s",
+  "Sem câmara, as megaestruturas usam a estrela de casa a %s",
+  "没有恒星舱时，巨构以 %s 效率使用母星"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.barrow": [
+  "Needs Barrow BV- (nuclei); BVI- (particles) doubles the budget",
+  "Exige Barrow BV- (núcleos); BVI- (partículas) dobra o orçamento",
+  "需要 Barrow BV-（原子核）；BVI-（粒子）使预算翻倍"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.one": [
+  "One chamber per star; the controller picks which star of the team it holds",
+  "Uma câmara por estrela; o controlador escolhe qual estrela do time ela contém",
+  "每颗恒星仅一座恒星舱；控制器选择收容团队的哪颗恒星"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.humor": [
+  "A star on a leash, and the leash has a budget",
+  "Uma estrela na coleira, e a coleira tem orçamento",
+  "给恒星套上缰绳，缰绳还有预算"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.conduits": [
+  "Phase 2 adds %s conduits, one per linked megastructure, that light with its share of the budget",
+  "A fase 2 acrescenta %s condutos, um por megaestrutura ligada, que acendem com a parcela do orçamento",
+  "第 2 阶段增加 %s 条导管，每座关联巨构一条，按其预算份额亮起"
  ]
 }

@@ -1,0 +1,57 @@
+{
+ "block.typeomega.stellar_chamber": [
+  "Stellar Chamber",
+  "Câmara Estelar",
+  "恒星舱"
+ ],
+ "typeomega.stellar_chamber.next_star": [
+  "[Next star]",
+  "[Próxima estrela]",
+  "[下一颗恒星]"
+ ],
+ "typeomega.stellar_chamber.home": [
+  "home star",
+  "estrela de casa",
+  "母星"
+ ],
+ "typeomega.stellar_chamber.slot": [
+  "star %s",
+  "estrela %s",
+  "恒星 %s"
+ ],
+ "typeomega.stellar_chamber.star": [
+  "Holding: %s",
+  "Contendo: %s",
+  "收容中：%s"
+ ],
+ "typeomega.stellar_chamber.budget": [
+  "Budget %s/s, demand %s/s from %s megastructures",
+  "Orçamento %s/s, demanda %s/s de %s megaestruturas",
+  "预算 %1$s/秒，需求 %2$s/秒，来自 %3$s 座巨构"
+ ],
+ "typeomega.stellar_chamber.share": [
+  "Every linked megastructure runs at %s%%",
+  "Toda megaestrutura ligada roda a %s%%",
+  "所有关联巨构以 %s%% 速度运行"
+ ],
+ "typeomega.stellar_chamber.idle.no_star": [
+  "No star in this slot",
+  "Nenhuma estrela nesta posição",
+  "该位置没有恒星"
+ ],
+ "typeomega.stellar_chamber.idle.barrow": [
+  "Needs Barrow BV- (nuclei)",
+  "Exige Barrow BV- (núcleos)",
+  "需要 Barrow BV-（原子核）"
+ ],
+ "typeomega.stellar_chamber.idle.disabled": [
+  "Disabled",
+  "Desligada",
+  "已停用"
+ ],
+ "typeomega.stellar_chamber.idle.taken": [
+  "Another Stellar Chamber already holds this star",
+  "Outra Câmara Estelar já contém esta estrela",
+  "另一座恒星舱已收容这颗恒星"
+ ]
+}

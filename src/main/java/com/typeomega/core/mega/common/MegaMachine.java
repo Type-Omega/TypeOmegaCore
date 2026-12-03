@@ -126,6 +126,7 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         if (!(getLevel() instanceof ServerLevel level)) return null;
         var env = environment();
         if (env != null) return MegaEnvironment.star(level, env);
+        usesStar = true;
         // EN: D-471: no star-system dimensions; every megastructure works on the home star until the Stellar Chamber
         // lets it pick another star of its team.
         // PT: D-471: sem dimensões de sistema estelar; toda megaestrutura trabalha na estrela de casa até a Câmara
@@ -139,6 +140,7 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     @org.jetbrains.annotations.Nullable
     public java.util.UUID starTeam() {
         java.util.UUID owner = getOwnerUUID();
+        if (owner == null) owner = testOwner;
         return owner == null ? null : com.typeomega.core.kardashev.KardashevLedger.teamOf(owner);
     }
 
@@ -228,6 +230,15 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
             }
             return;
         }
+        // EN: Megastructures on a star share its Stellar Chamber budget (D-472): a yield below 1 skips seconds of work.
+        // PT: Megas numa estrela dividem o orçamento da Câmara Estelar (D-472): rendimento abaixo de 1 pula segundos.
+        // ZH: 同一恒星上的巨构共享恒星舱预算（D-472）：产率低于 1 时跳过部分秒的工作。
+        double yield = starYield(level);
+        if (yield < 1) {
+            yieldCredit += yield;
+            if (yieldCredit < 1) return;
+            yieldCredit -= 1;
+        }
         running = megaSecond(level);
         // A finished phase brings its pieces in on the next capture.
         if (running && captured && phases > capturedPhases) release();
@@ -244,6 +255,24 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     private void playMegaSound(ServerLevel level, SoundEvent sound, float volume) {
         level.playSound(null, getPos(), sound, SoundSource.BLOCKS, volume,
                 TypeOmegaMegaSounds.pitchFor(shapeName()));
+    }
+
+    /** Set once {@link #star()} is asked for: only megastructures that work on a star share a chamber's budget. */
+    private transient boolean usesStar;
+    private transient double yieldCredit;
+
+    /** Fraction of full speed this second from the star's manipulation budget (D-472). */
+    protected double starYield(ServerLevel level) {
+        if (!usesStar || anyDimension()) return 1;
+        return com.typeomega.core.mega.chamber.StarBudget.claim(
+                com.typeomega.core.mega.system.StarSystems.homeKey(starTeam()),
+                net.minecraft.core.GlobalPos.of(level.dimension(), getPos()), manipulationDemand(),
+                level.getGameTime());
+    }
+
+    /** Manipulation units per second this megastructure asks of its star. */
+    public double manipulationDemand() {
+        return com.typeomega.core.mega.chamber.StarBudget.DEFAULT_DEMAND;
     }
 
     /** One second of work with the structure formed and in place; returns whether it runs (moving pieces turn). */
@@ -326,6 +355,15 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     public void setOwnerForTests(java.util.UUID owner) {
         networkOwner = owner;
     }
+
+    /** Dev aid: the stars of {@code owner}'s team instead of the shared ones (the owner stays unset). */
+    public void setStarOwnerForTests(java.util.UUID owner) {
+        testOwner = owner;
+    }
+
+    /** Owner set by {@link #setStarOwnerForTests}, for the team of the stars; never set in play. */
+    @org.jetbrains.annotations.Nullable
+    private transient java.util.UUID testOwner;
 
     /** One second of work for GameTests, as the owner {@code owner}. */
     @VisibleForTesting
