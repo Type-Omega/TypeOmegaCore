@@ -35,7 +35,7 @@ public final class MegaScreen {
      */
     public static WidgetGroup manual(Theme t, Nav nav, String prefix, String titleKey, int lines, int perPage) {
         int pages = (lines + perPage - 1) / perPage;
-        var group = panel(t, nav, "manual", titleKey, 292, 200, "slate", (g, x, y) -> {
+        var group = panel(t, nav, "manual", titleKey, 292, 200, "slate", () -> (g, x, y) -> {
             var font = net.minecraft.client.Minecraft.getInstance().font;
             int page = Math.min(nav.page, pages - 1);
             int ly = y + 20;
@@ -63,7 +63,7 @@ public final class MegaScreen {
     /** A wide panel with a table: header row, then the rows the supplier gives (first column left, others right). */
     public static WidgetGroup table(Theme t, Nav nav, String name, String titleKey, String[] header, int[] columns,
                                     Supplier<String[][]> rows, Supplier<int[]> colours) {
-        return panel(t, nav, name, titleKey, 380, 170, "panel_wide", (g, x, y) -> {
+        return panel(t, nav, name, titleKey, 380, 170, "panel_wide", () -> (g, x, y) -> {
             int ly = y + 20;
             for (int c = 0; c < header.length; c++) cell(g, header[c], x, ly, columns, c, t.accent());
             g.fill(x + 6, ly + 10, x + 374, ly + 11, t.line());

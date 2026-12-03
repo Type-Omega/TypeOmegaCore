@@ -22,7 +22,10 @@ import static com.typeomega.core.data.TypeOmegaTooltips.own;
 import static com.typeomega.core.data.TypeOmegaTooltips.shared;
 import static com.typeomega.core.data.TypeOmegaTooltips.start;
 import static com.typeomega.lib.tooltip.TooltipArg.emphasis;
+import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.highlight;
+import static com.typeomega.lib.tooltip.TooltipArg.speed;
+import static com.typeomega.lib.tooltip.TooltipArg.time;
 import static com.typeomega.lib.tooltip.TooltipArg.value;
 
 /** The three megastructures of Type 0: National Dispatch Center, Cosmodrome and Tokamak. */
@@ -48,10 +51,10 @@ public final class TypeZeroTooltips {
         var b = typeZero(1, "grid_dispatch", "megastructure")
                 .line(own(id, "purpose"), highlight(own(id, "transponder")))
                 .separator()
-                .line(own(id, "recipe"), value(GTValues.VA[GTValues.HV]), value(GTValues.VN[GTValues.HV]))
+                .line(own(id, "recipe"), eu(GTValues.VA[GTValues.HV]), eu(GTValues.VN[GTValues.HV]))
                 .warning(own(id, "gate"))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), value("x2"), value("x4"));
+                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
         return finish(b, id);
     }
 
@@ -63,7 +66,7 @@ public final class TypeZeroTooltips {
                 .separator()
                 .line(own(id, "link"), value(CosmodromeMachine.LINK_RANGE))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), value("x2"), value("x4"));
+                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
         return finish(b, id);
     }
 
@@ -79,11 +82,11 @@ public final class TypeZeroTooltips {
                                 value(TypeZeroRecipes.TRITIUM_BURNT)),
                         TooltipRow.of("D-He3", ChatFormatting.LIGHT_PURPLE,
                                 shared("eut").component(TypeZeroRecipes.DHE3_EUT)).effect(own(id, "dhe3")))
-                .line(own(id, "cycle"), value(TypeZeroRecipes.FUSION_TICKS / 20))
+                .line(own(id, "cycle"), time(TypeZeroRecipes.FUSION_TICKS / 20))
                 .line(own(id, "coolant"))
                 .separator()
-                .line(own(id, "start"), value(Fmt.num(TokamakMachine.START_EU)))
-                .warning(own(id, "cools"), value(TokamakMachine.COOL_AFTER_TICKS / 20))
+                .line(own(id, "start"), eu(Fmt.num(TokamakMachine.START_EU)))
+                .warning(own(id, "cools"), time(TokamakMachine.COOL_AFTER_TICKS / 20))
                 .line(own(id, "dynamos"), value(Tokamak.DYNAMOS), value(TypeZeroRecipes.DT_AMPS),
                         value(TypeZeroRecipes.DHE3_AMPS))
                 .warning(own(id, "no_overclock"), emphasis(own(id, "no")));

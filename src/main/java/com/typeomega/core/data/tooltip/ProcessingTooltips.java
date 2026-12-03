@@ -19,9 +19,12 @@ import static com.typeomega.core.data.TypeOmegaTooltips.finish;
 import static com.typeomega.core.data.TypeOmegaTooltips.own;
 import static com.typeomega.core.data.TypeOmegaTooltips.shared;
 import static com.typeomega.core.data.TypeOmegaTooltips.start;
+import static com.typeomega.lib.tooltip.TooltipArg.bonus;
 import static com.typeomega.lib.tooltip.TooltipArg.emphasis;
+import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.highlight;
-import static com.typeomega.lib.tooltip.TooltipArg.value;
+import static com.typeomega.lib.tooltip.TooltipArg.parallels;
+import static com.typeomega.lib.tooltip.TooltipArg.speed;
 
 /** Large Furnace, Ore Processing Plant, the four Plus factories, Rocket Assembler and the Fragment Collectors. */
 public final class ProcessingTooltips {
@@ -39,15 +42,15 @@ public final class ProcessingTooltips {
         TypeOmegaTooltips.register("large_fragment_collector", ProcessingTooltips::largeFragmentCollector);
     }
 
-    static Component parallels(int amount) {
-        return shared("parallels").component(value(amount));
+    static Component parallelText(int amount) {
+        return shared("parallels").component(com.typeomega.lib.tooltip.TooltipArg.parallels(amount));
     }
 
     /** Parallel rules and the GTCEu overclock every electric multiblock of the core shares. */
     static MultiblockTooltipBuilder electric(MultiblockTooltipBuilder b) {
         return b.line(shared("parallels_items"), emphasis(shared("not")))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), value("x2"), value("x4"));
+                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
     }
 
     private static List<Component> largeFurnace() {
@@ -55,10 +58,10 @@ public final class ProcessingTooltips {
         var b = start("furnace")
                 .line(own(id, "purpose"), highlight(own(id, "purpose.parallels")))
                 .separator()
-                .line(own(id, "parallels"), parallels(TierParallel.largeFurnace(GTValues.LV)),
-                        value(GTValues.VN[GTValues.LV]))
-                .line(own(id, "cap"), parallels(TierParallel.largeFurnace(GTValues.UV)),
-                        value(GTValues.VN[GTValues.UV]))
+                .line(own(id, "parallels"), parallelText(TierParallel.largeFurnace(GTValues.LV)),
+                        eu(GTValues.VN[GTValues.LV]))
+                .line(own(id, "cap"), parallelText(TierParallel.largeFurnace(GTValues.UV)),
+                        eu(GTValues.VN[GTValues.UV]))
                 .line(shared("parallel_hatch"), highlight(shared("parallel_hatch.name")));
         electric(b);
         return finish(b, id);
@@ -70,8 +73,8 @@ public final class ProcessingTooltips {
         var b = start("ore_processor")
                 .line(own(id, "purpose"), highlight(own(id, "purpose.water")))
                 .separator()
-                .line(own(id, "parallels"), parallels(mv), value(GTValues.VN[GTValues.MV]),
-                        value(TierParallel.orePlant(GTValues.HV) - mv))
+                .line(own(id, "parallels"), parallelText(mv), eu(GTValues.VN[GTValues.MV]),
+                        parallels(TierParallel.orePlant(GTValues.HV) - mv))
                 .warning(own(id, "no_hatches"), emphasis(own(id, "no")));
         electric(b);
         return finish(b, id);
@@ -81,9 +84,9 @@ public final class ProcessingTooltips {
         var b = start(id)
                 .line(own(id, "purpose"))
                 .separator()
-                .line(shared("plus.parallels"), parallels(TierParallel.plus(GTValues.LV)),
-                        value(GTValues.VN[GTValues.LV]), value(TierParallel.plus(GTValues.IV)),
-                        value(GTValues.VN[GTValues.IV]))
+                .line(shared("plus.parallels"), parallelText(TierParallel.plus(GTValues.LV)),
+                        eu(GTValues.VN[GTValues.LV]), parallels(TierParallel.plus(GTValues.IV)),
+                        eu(GTValues.VN[GTValues.IV]))
                 .line(shared("parallel_hatch"), highlight(shared("parallel_hatch.name")))
                 .line(shared("switch_type"));
         electric(b);
@@ -102,7 +105,7 @@ public final class ProcessingTooltips {
                 .separator()
                 .line(own(id, "pad"), highlight("3 x 3"))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), value("x2"), value("x4"));
+                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
         return finish(b, id);
     }
 
@@ -121,27 +124,27 @@ public final class ProcessingTooltips {
                         shared("seconds").component(seconds)).effect(own(id, "alone.effect")),
                         TooltipRow.of(own(id, "card"), ChatFormatting.GOLD, FragmentCollectorLogic.OPERATIONS,
                                 shared("seconds").component(seconds)).effect(own(id, "card.effect")))
-                .line(own(id, "energy"), value(GTValues.VA[GTValues.LV]), value(GTValues.VN[GTValues.LV]))
+                .line(own(id, "energy"), eu(GTValues.VA[GTValues.LV]), eu(GTValues.VN[GTValues.LV]))
                 .separator()
                 .line(own(id, "keep"), emphasis(own(id, "never")),
-                        value(Fmt.pct(FragmentCollectorLogic.DUPLICATE_CHANCE / 10000.0)))
+                        bonus(Fmt.pct(FragmentCollectorLogic.DUPLICATE_CHANCE / 10000.0)))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), value("x2"), value("x4"));
+                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
         return finish(b, id);
     }
 
     private static List<Component> largeFragmentCollector() {
         String id = "large_fragment_collector";
         var b = start("miner")
-                .line(own(id, "purpose"), value(FragmentCollectorLogic.LARGE_PARALLEL),
-                        value(GTValues.VN[GTValues.EV]))
+                .line(own(id, "purpose"), parallels(FragmentCollectorLogic.LARGE_PARALLEL),
+                        eu(GTValues.VN[GTValues.EV]))
                 .separator()
-                .line(own(id, "energy"), value(GTValues.VA[GTValues.EV]),
-                        value(FragmentCollectorLogic.OPERATIONS * FragmentCollectorLogic.LARGE_PARALLEL))
+                .line(own(id, "energy"), eu(GTValues.VA[GTValues.EV]),
+                        parallels(FragmentCollectorLogic.OPERATIONS * FragmentCollectorLogic.LARGE_PARALLEL))
                 .line(own(id, "parallel"), highlight(shared("parallel_hatch.name")))
-                .line(own(id, "keep"), value(Fmt.pct(FragmentCollectorLogic.DUPLICATE_CHANCE / 10000.0)))
+                .line(own(id, "keep"), bonus(Fmt.pct(FragmentCollectorLogic.DUPLICATE_CHANCE / 10000.0)))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), value("x2"), value("x4"));
+                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
         return finish(b, id);
     }
 }

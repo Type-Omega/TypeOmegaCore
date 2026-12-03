@@ -35,6 +35,12 @@ import static com.typeomega.core.data.tooltip.Fmt.sci;
 import static com.typeomega.core.data.tooltip.Fmt.times;
 import static com.typeomega.core.data.tooltip.StellarTooltips.begin;
 import static com.typeomega.core.data.tooltip.StellarTooltips.repair;
+import static com.typeomega.lib.tooltip.TooltipArg.bonus;
+import static com.typeomega.lib.tooltip.TooltipArg.eu;
+import static com.typeomega.lib.tooltip.TooltipArg.fluid;
+import static com.typeomega.lib.tooltip.TooltipArg.parallels;
+import static com.typeomega.lib.tooltip.TooltipArg.speed;
+import static com.typeomega.lib.tooltip.TooltipArg.time;
 import static com.typeomega.lib.tooltip.TooltipArg.value;
 
 /**
@@ -68,17 +74,17 @@ public final class MegaTooltips {
         var b = begin(id, "shipyard", "megastructure")
                 .line(own(id, "recipes"))
                 .line(own(id, "inner"), value(EquatorialShipyardPhysics.SLIPWAYS_PHASE_2),
-                        value(pct(EquatorialShipyardPhysics.HARVEST_EU_FACTOR)))
+                        eu(pct(EquatorialShipyardPhysics.HARVEST_EU_FACTOR)))
                 .line(own(id, "outer"), value(EquatorialShipyardPhysics.SLIPWAYS_PHASE_3),
-                        value(EquatorialShipyardPhysics.PARALLEL_PER_SLIPWAY))
+                        parallels(EquatorialShipyardPhysics.PARALLEL_PER_SLIPWAY))
                 .line(own(id, "max_parallel"),
-                        value(EquatorialShipyardPhysics.parallel(EquatorialShipyardPhysics.SLIPWAYS_PHASE_3)))
+                        parallels(EquatorialShipyardPhysics.parallel(EquatorialShipyardPhysics.SLIPWAYS_PHASE_3)))
                 .line(own(id, "closed"))
-                .line(own(id, "light"), value(times(EquatorialShipyardPhysics.SPEED_MIN)),
-                        value(times(EquatorialShipyardPhysics.SPEED_MAX)))
-                .line(own(id, "rush"), value(times(EquatorialShipyardPhysics.RUSH_SPEED)),
-                        value(times(EquatorialShipyardPhysics.RUSH_EU)))
-                .line(own(id, "controllers"), value(pct(EquatorialShipyardPhysics.MEGA_DISCOUNT)))
+                .line(own(id, "light"), speed(times(EquatorialShipyardPhysics.SPEED_MIN)),
+                        speed(times(EquatorialShipyardPhysics.SPEED_MAX)))
+                .line(own(id, "rush"), speed(times(EquatorialShipyardPhysics.RUSH_SPEED)),
+                        eu(times(EquatorialShipyardPhysics.RUSH_EU)))
+                .line(own(id, "controllers"), bonus(pct(EquatorialShipyardPhysics.MEGA_DISCOUNT)))
                 .line(own(id, "energy"));
         return finish(b, id);
     }
@@ -88,11 +94,11 @@ public final class MegaTooltips {
         var b = begin(id, "shipyard", "megastructure")
                 .line(own(id, "recipes"))
                 .line(own(id, "slipways"), value(YardPhysics.SLIPWAYS_PER_PHASE), value(YardPhysics.slipways(5)),
-                        value(YardPhysics.PARALLEL_PER_SLIPWAY))
+                        parallels(YardPhysics.PARALLEL_PER_SLIPWAY))
                 .line(own(id, "closed"))
-                .line(own(id, "light"), value(times(YardPhysics.SPEED_MIN)), value(times(YardPhysics.SPEED_MAX)))
-                .line(own(id, "rush"), value(times(YardPhysics.RUSH_SPEED)), value(times(YardPhysics.RUSH_EU)))
-                .line(own(id, "controllers"), value(pct(YardPhysics.MEGA_DISCOUNT)))
+                .line(own(id, "light"), speed(times(YardPhysics.SPEED_MIN)), speed(times(YardPhysics.SPEED_MAX)))
+                .line(own(id, "rush"), speed(times(YardPhysics.RUSH_SPEED)), eu(times(YardPhysics.RUSH_EU)))
+                .line(own(id, "controllers"), bonus(pct(YardPhysics.MEGA_DISCOUNT)))
                 .line(own(id, "energy"));
         return finish(b, id);
     }
@@ -102,10 +108,10 @@ public final class MegaTooltips {
         int max = NidavellirPhysics.COMPRESSION_MAX;
         var b = begin(id, "alloy_forge", "megastructure")
                 .line(own(id, "recipes"))
-                .line(own(id, "compression"), value(max), value(NidavellirPhysics.parallel(0)))
-                .line(own(id, "range"), value(num(NidavellirPhysics.parallel(max))),
+                .line(own(id, "compression"), value(max), parallels(NidavellirPhysics.parallel(0)))
+                .line(own(id, "range"), parallels(num(NidavellirPhysics.parallel(max))),
                         value(NidavellirPhysics.neutronium(max, false)))
-                .line(own(id, "magnetosphere"), value(times(NidavellirPhysics.SPEED_NEUTRON_STAR)))
+                .line(own(id, "magnetosphere"), eu(times(NidavellirPhysics.SPEED_NEUTRON_STAR)))
                 .line(own(id, "pulsar"))
                 .line(own(id, "energy"))
                 .warning(own(id, "waits"));
@@ -139,7 +145,7 @@ public final class MegaTooltips {
                         value(GigaforgePhysics.RATE_MAX + "%"))
                 .line(own(id, "pair"))
                 .line(own(id, "output"))
-                .line(own(id, "energy"), value(sci(GigaforgePhysics.EU_PER_DUST) + " EU"));
+                .line(own(id, "energy"), eu(sci(GigaforgePhysics.EU_PER_DUST) + " EU"));
         return finish(b, id);
     }
 
@@ -148,13 +154,13 @@ public final class MegaTooltips {
         var b = begin(id, "greenhouse", "megastructure")
                 .warning(own(id, "where"))
                 .line(own(id, "recipes"))
-                .line(own(id, "parallel"), value(SeederPhysics.PARALLEL_PER_PHASE),
-                        value(SeederPhysics.PARALLEL_PER_PHASE * SeederPhysics.PHASES))
+                .line(own(id, "parallel"), parallels(SeederPhysics.PARALLEL_PER_PHASE),
+                        parallels(SeederPhysics.PARALLEL_PER_PHASE * SeederPhysics.PHASES))
                 .line(own(id, "biomass"), value(SeederPhysics.BIOMASS_PER_CRAFT))
                 .line(own(id, "flux"), value(SeederPhysics.FLUX_MIN + "%"), value(SeederPhysics.FLUX_MAX + "%"),
                         value(SeederPhysics.FLUX_STEP + "%"))
-                .line(own(id, "speed"), value(num(SeederPhysics.SPEED_MIN) + "x"),
-                        value(num(SeederPhysics.SPEED_MAX) + "x"))
+                .line(own(id, "speed"), speed(num(SeederPhysics.SPEED_MIN) + "x"),
+                        speed(num(SeederPhysics.SPEED_MAX) + "x"))
                 .line(own(id, "phases"))
                 .line(own(id, "companion"))
                 .line(own(id, "energy"));
@@ -165,14 +171,14 @@ public final class MegaTooltips {
         String id = "yggdrasil";
         var b = begin(id, "greenhouse", "megastructure")
                 .line(own(id, "recipes"))
-                .line(own(id, "parallel"), value(YggdrasilPhysics.PARALLEL_PER_PHASE),
+                .line(own(id, "parallel"), parallels(YggdrasilPhysics.PARALLEL_PER_PHASE),
                         value(YggdrasilPhysics.BIOMASS_PER_CRAFT))
                 .line(own(id, "growth"), value(num(YggdrasilPhysics.C0)), value(num(YggdrasilPhysics.K_I)),
                         value(num(YggdrasilPhysics.K_C)))
                 .line(own(id, "depth"), value(num(YggdrasilPhysics.DEPTH_MAX)), value(num(YggdrasilPhysics.DEPTH_STEP)))
-                .line(own(id, "rate"), value(num(YggdrasilPhysics.SPEED_PER_G)),
-                        value(times(YggdrasilPhysics.SPEED_MIN)),
-                        value(times(YggdrasilPhysics.SPEED_MAX)))
+                .line(own(id, "rate"), speed(num(YggdrasilPhysics.SPEED_PER_G)),
+                        speed(times(YggdrasilPhysics.SPEED_MIN)),
+                        speed(times(YggdrasilPhysics.SPEED_MAX)))
                 .line(own(id, "best"), value(num(YggdrasilPhysics.bestDepth(1))))
                 .line(own(id, "energy"));
         return finish(b, id);
@@ -182,11 +188,11 @@ public final class MegaTooltips {
         String id = "kugelblitz";
         double[] targets = KugelblitzPhysics.TARGETS;
         var b = begin(id, "generator", "megastructure")
-                .line(own(id, "mass"), value(pow2(KugelblitzPhysics.EU_PER_KG) + " EU"),
+                .line(own(id, "mass"), eu(pow2(KugelblitzPhysics.EU_PER_KG) + " EU"),
                         value(sci(KugelblitzPhysics.FORM_MASS) + " kg"))
-                .line(own(id, "lasers"), value(pow2(KugelblitzPhysics.RATES[KugelblitzPhysics.maxRate(1)]) + " EU/t"),
-                        value(pow2(KugelblitzPhysics.RATES[KugelblitzPhysics.maxRate(2)]) + " EU/t"))
-                .line(own(id, "hawking"), value(pow2(KugelblitzPhysics.hawkingEut(1e6)) + " EU/t"))
+                .line(own(id, "lasers"), eu(pow2(KugelblitzPhysics.RATES[KugelblitzPhysics.maxRate(1)]) + " EU/t"),
+                        eu(pow2(KugelblitzPhysics.RATES[KugelblitzPhysics.maxRate(2)]) + " EU/t"))
+                .line(own(id, "hawking"), eu(pow2(KugelblitzPhysics.hawkingEut(1e6)) + " EU/t"))
                 .line(own(id, "lifetime"))
                 .line(own(id, "blades"), value(pct(KugelblitzPhysics.CATCH)))
                 .line(own(id, "targets"), value(sci(targets[0]) + " kg"),
@@ -202,12 +208,12 @@ public final class MegaTooltips {
         String id = "hraemc";
         var b = begin(id, "generator", "research", "megastructure")
                 .warning(own(id, "where"))
-                .line(own(id, "accretion"), value(pow2(HraePhysics.EU_PER_UNIT) + " EU"),
+                .line(own(id, "accretion"), eu(pow2(HraePhysics.EU_PER_UNIT) + " EU"),
                         value(pct(HraePhysics.efficiency(0))), value(pct(HraePhysics.efficiency(HraePhysics.MAX_SPIN))),
                         value(num(HraePhysics.MAX_SPIN)))
-                .line(own(id, "eddington"), value(pow2(HraePhysics.EDDINGTON_EUT) + " EU/t"))
+                .line(own(id, "eddington"), eu(pow2(HraePhysics.EDDINGTON_EUT) + " EU/t"))
                 .line(own(id, "feed"), value(sci(HraePhysics.SPIN_PER_UNIT)))
-                .line(own(id, "penrose"), value(pow2(HraePhysics.PENROSE_EUT) + " EU/t"),
+                .line(own(id, "penrose"), eu(pow2(HraePhysics.PENROSE_EUT) + " EU/t"),
                         value(pct(HraePhysics.rotationalShare(1))), value(HraePhysics.SHARE_STEP + "%"))
                 .line(own(id, "jets"))
                 .line(own(id, "research"))
@@ -220,7 +226,7 @@ public final class MegaTooltips {
         var b = begin(id, "generator", "megastructure")
                 .warning(own(id, "where"))
                 .line(own(id, "phases"))
-                .line(own(id, "extract"), value(pow2(PenrosePhysics.PENROSE_EUT) + " EU/t"))
+                .line(own(id, "extract"), eu(pow2(PenrosePhysics.PENROSE_EUT) + " EU/t"))
                 .line(own(id, "spin"), value(PenrosePhysics.SHARE_STEP + "%"),
                         value(pct(PenrosePhysics.rotationalShare(PenrosePhysics.MAX_SPIN))))
                 .line(own(id, "drain"))
@@ -233,7 +239,7 @@ public final class MegaTooltips {
         String id = "suprashell";
         var b = begin(id, "module_host", "megastructure")
                 .warning(own(id, "where"))
-                .line(own(id, "modules"), value(ShellPhysics.PARALLEL_PER_MODULE))
+                .line(own(id, "modules"), parallels(ShellPhysics.PARALLEL_PER_MODULE))
                 .line(own(id, "room"), value(ShellPhysics.MODULES_PER_PHASE))
                 .line(own(id, "radius"), value(num(ShellPhysics.R_MIN)), value(num(ShellPhysics.R_MAX)),
                         value(num(ShellPhysics.R_STEP)))
@@ -247,8 +253,8 @@ public final class MegaTooltips {
     private static List<Component> disintegrator() {
         String id = "disintegrator";
         var b = begin(id, "demolition", "megastructure")
-                .line(own(id, "binding"), value(pow2(DisintegratorPhysics.EU_PER_SOLAR_MASS_SQ) + " EU"),
-                        value(pow2(DisintegratorPhysics.EUT_PER_PHASE) + " EU/t"))
+                .line(own(id, "binding"), eu(pow2(DisintegratorPhysics.EU_PER_SOLAR_MASS_SQ) + " EU"),
+                        eu(pow2(DisintegratorPhysics.EUT_PER_PHASE) + " EU/t"))
                 .line(own(id, "share"))
                 .separator()
                 .line(own(id, "crust"), value(pct(DisintegratorPhysics.CRUST)),
@@ -274,8 +280,8 @@ public final class MegaTooltips {
                 .line(own(id, "aperture"), value(BasementGatewayPhysics.APERTURE_MIN + "%"),
                         value(BasementGatewayPhysics.APERTURE_MAX + "%"),
                         value(BasementGatewayPhysics.APERTURE_STEP + "%"))
-                .line(own(id, "fluids"), value(num(BasementGatewayPhysics.HYDROGEN_MB_PER_PHASE)),
-                        value(num(BasementGatewayPhysics.HELIUM_MB_PER_PHASE)))
+                .line(own(id, "fluids"), fluid(num(BasementGatewayPhysics.HYDROGEN_MB_PER_PHASE)),
+                        fluid(num(BasementGatewayPhysics.HELIUM_MB_PER_PHASE)))
                 .line(own(id, "dusts"), value(BasementGatewayPhysics.DUST_PER_PHASE))
                 .line(own(id, "power"), value(pow2(34)))
                 .line(own(id, "nexus"))
@@ -299,13 +305,14 @@ public final class MegaTooltips {
                 .line(own(id, "habitat"), value(Fmt.sci(BirchPhysics.POPULATION_PER_LAYER)),
                         value(BirchPhysics.LAYERS_PER_PHASE))
                 .line(own(id, "modules"))
-                .line(own(id, "speed"), value(times(BirchPhysics.SPEED)))
-                .line(own(id, "room"), value(BirchPhysics.PARALLEL_PER_MODULE), value(BirchPhysics.MODULES_PER_LAYER),
+                .line(own(id, "speed"), speed(times(BirchPhysics.SPEED)))
+                .line(own(id, "room"), parallels(BirchPhysics.PARALLEL_PER_MODULE),
+                        value(BirchPhysics.MODULES_PER_LAYER),
                         value(BirchPhysics.LAYERS_PER_PHASE))
                 .line(own(id, "interest"), value(pct(BirchPhysics.INTEREST)))
-                .line(own(id, "repay"), value(pow2(BirchPhysics.REPAY_STEP) + " EU/s"), value(BirchPhysics.REPAY_MAX))
-                .line(own(id, "credit"), value(pow2(BirchPhysics.CREDIT_PER_LAYER_MASS) + " EU"))
-                .warning(own(id, "paradox"), value(BirchPhysics.PARADOX_SECONDS))
+                .line(own(id, "repay"), eu(pow2(BirchPhysics.REPAY_STEP) + " EU/s"), value(BirchPhysics.REPAY_MAX))
+                .line(own(id, "credit"), eu(pow2(BirchPhysics.CREDIT_PER_LAYER_MASS) + " EU"))
+                .warning(own(id, "paradox"), time(BirchPhysics.PARADOX_SECONDS))
                 .line(own(id, "era"), value("2^" + era[0]), value("2^" + era[1]), value("2^" + era[2]));
         return finish(b, id);
     }
@@ -313,12 +320,12 @@ public final class MegaTooltips {
     private static List<Component> qso() {
         String id = "qso";
         var b = begin(id, "weapon", "megastructure")
-                .line(own(id, "input"), value(pow2(QsoPhysics.EUT_PER_SOLAR_MASS) + " EU/t"),
-                        value(pow2(QsoPhysics.DRAW_STEP) + " EU/s"), value(QsoPhysics.DRAW_MAX))
+                .line(own(id, "input"), eu(pow2(QsoPhysics.EUT_PER_SOLAR_MASS) + " EU/t"),
+                        eu(pow2(QsoPhysics.DRAW_STEP) + " EU/s"), value(QsoPhysics.DRAW_MAX))
                 .line(own(id, "leak"), value(pct(QsoPhysics.LEAK)), value(num(QsoPhysics.LEAK)))
                 .line(own(id, "shot"), value(pow2(QsoPhysics.AIM)), value(QsoPhysics.SIZE_MAX))
                 .line(own(id, "negentropy"), value(pow2(QsoPhysics.AIM)), value(pow2(QsoPhysics.AIM)),
-                        value(pow2(QsoPhysics.EU_PER_UNIT)))
+                        eu(pow2(QsoPhysics.EU_PER_UNIT)))
                 .line(own(id, "tradeoff"))
                 .separator()
                 .warning(own(id, "finite"))
