@@ -28,6 +28,7 @@
     "ae.WcwtScreenSearchKeyMixin",
     "client.ItemStackModNameMixin",
     "client.SlotAccessor",
+    "client.SpaceCloudsMixin",
     "client.WindowAccessor",
     "gtna.WirelessEnergyHudOverlayMixin"
   ]

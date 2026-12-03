@@ -32,6 +32,9 @@ public final class MegaSkyStar {
     private static final Vector3f DIR = new Vector3f(0.45f, 0.78f, 0.43f).normalize();
     private static final float DISTANCE = 120;
 
+    private static boolean loggedFailure;
+    private static final boolean STAR_AND_EVENTS = false;
+
     private MegaSkyStar() {}
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
@@ -67,6 +70,13 @@ public final class MegaSkyStar {
             // 2. Pixelated planets and moons (lit hemisphere facing DIR), skipped in disintegrated stellar slots.
             MegaSkyBackdrop.drawBodies(pose, proj, layout, DIR, sky.kind(), opaque, glow);
 
+            // EN: Star and sky events stay off in the full pack until their conflict is found: drawing them made the
+            // rest of the frame vanish (world, hand) with Embeddium/Oculus present; background and bodies are safe.
+            // PT: Estrela e eventos ficam desligados no pack completo até o conflito ser achado: desenhá-los fazia o
+            // resto do frame sumir (mundo, mão) com Embeddium/Oculus presentes; fundo e corpos são seguros.
+            // ZH: 在找到冲突原因之前，完整整合包中关闭恒星与天空事件：存在 Embeddium/Oculus 时绘制它们会使该帧其余部分（世界、手）
+            // 消失；背景与天体是安全的。
+            if (!STAR_AND_EVENTS) return;
             // 3. The system's star (if present).
             if (sky.kind() != Kind.NONE) {
                 drawStar(pose, proj, sky, time, opaque, glow);
@@ -79,6 +89,14 @@ public final class MegaSkyStar {
                     MegaSkyBackdrop.drawEvents(pose, proj, layout, sky.kind(), time, intensity);
                     MegaSkyAmbience.drawAmbience(event, sky, layout, time, glow);
                 }
+            }
+        } catch (RuntimeException e) {
+            // EN: A failure here must not take the rest of the frame with it (world, hand); log it once and go on.
+            // PT: Uma falha aqui não pode levar o resto do frame junto (mundo, mão); registra uma vez e segue.
+            // ZH: 此处出错不能连带丢失整帧其余内容（世界、手）；只记录一次并继续。
+            if (!loggedFailure) {
+                loggedFailure = true;
+                com.typeomega.core.TypeOmegaMod.LOGGER.error("Star-system sky failed to draw", e);
             }
         } finally {
             VertexBuffer.unbind();

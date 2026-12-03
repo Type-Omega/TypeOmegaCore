@@ -30,6 +30,7 @@ final class MegaSkyBackdrop {
 
     private static final float DIST_BG = 140f;
     private static final float DIST_BODY = 128f;
+    private static final boolean RINGS = false;
 
     private static long cachedSeed = Long.MIN_VALUE;
     private static VertexBuffer dustVbo, auroraVbo, constellationVbo;
@@ -112,9 +113,23 @@ final class MegaSkyBackdrop {
             draw(MegaFxMeshes.quad(), model, proj, opaque);
         }
 
-        // Draw rings in additive pass so they glow softly around ringed giants.
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        // EN: Rings use the opaque program (their shader already discards outside the band). Drawn with the additive
+        // program they left the GL state broken in the full pack: the world and the hand vanished for the rest of the
+        // frame in the star systems.
+        // PT: Os anéis usam o programa opaco (o shader já descarta fora da faixa). Desenhados com o programa aditivo,
+        // eles deixavam o estado do GL quebrado no pack completo: o mundo e a mão sumiam pelo resto do frame nos
+        // sistemas estelares.
+        // ZH: 光环使用不透明程序（其着色器已丢弃环带以外的部分）。用加法程序绘制时，会在完整整合包中破坏 GL 状态：
+        // 在星系维度中，该帧其余部分（世界、手）全部消失。
+        // EN: Rings stay off until their geometry is fixed: with any program they broke the rest of the frame in the
+        // full pack (see the QA log of 2026-12-03).
+        // PT: Os anéis ficam desligados até a geometria ser corrigida: com qualquer programa eles quebravam o resto do
+        // frame no pack completo (ver o QA de 2026-12-03).
+        // ZH: 在修复几何之前关闭光环：无论使用哪个程序，它们都会在完整整合包中破坏该帧其余部分（见 2026-12-03 QA）。
+        if (!RINGS) {
+            VertexBuffer.unbind();
+            return;
+        }
         for (var b : layout.bodies) {
             if (!b.hasRing()) continue;
             Vector3f dir = new Vector3f(b.dx(), b.dy(), b.dz()).normalize();
@@ -130,9 +145,9 @@ final class MegaSkyBackdrop {
                     0, 0, 0, 1);
             Matrix4f model = new Matrix4f(pose).translate(dir.x * DIST_BODY, dir.y * DIST_BODY, dir.z * DIST_BODY)
                     .mul(rot).rotateZ(b.ringTilt()).scale(r, r * 0.38f, r);
-            set(glow, 19, rgba(b.ringColor()), rgba(b.primary()),
+            set(opaque, 19, rgba(b.ringColor()), rgba(b.primary()),
                     new float[] { b.pixelRes() * 1.4f, 0.46f, 0.98f, 0.85f * litBrightness }, null, null);
-            draw(MegaFxMeshes.quad(), model, proj, glow);
+            draw(MegaFxMeshes.quad(), model, proj, opaque);
         }
         VertexBuffer.unbind();
     }
