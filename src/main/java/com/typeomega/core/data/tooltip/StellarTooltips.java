@@ -30,7 +30,14 @@ import static com.typeomega.core.data.tooltip.Fmt.perMille;
 import static com.typeomega.core.data.tooltip.Fmt.pow2;
 import static com.typeomega.core.data.tooltip.Fmt.sci;
 import static com.typeomega.core.data.tooltip.Fmt.times;
+import static com.typeomega.lib.tooltip.TooltipArg.bonus;
+import static com.typeomega.lib.tooltip.TooltipArg.eu;
+import static com.typeomega.lib.tooltip.TooltipArg.fluid;
+import static com.typeomega.lib.tooltip.TooltipArg.heat;
 import static com.typeomega.lib.tooltip.TooltipArg.highlight;
+import static com.typeomega.lib.tooltip.TooltipArg.malus;
+import static com.typeomega.lib.tooltip.TooltipArg.speed;
+import static com.typeomega.lib.tooltip.TooltipArg.time;
 import static com.typeomega.lib.tooltip.TooltipArg.value;
 
 /**
@@ -58,7 +65,7 @@ public final class StellarTooltips {
 
     /** "Repair: idle, put its blocks in an input bus: +5% each". */
     static MultiblockTooltipBuilder repair(MultiblockTooltipBuilder b, String id, int perMille) {
-        return b.line(shared("mega.repair"), highlight(own(id, "repair_blocks")), value(perMille(perMille)));
+        return b.line(shared("mega.repair"), highlight(own(id, "repair_blocks")), malus(perMille(perMille)));
     }
 
     private static List<Component> engine() {
@@ -68,18 +75,18 @@ public final class StellarTooltips {
         var b = begin(id, "propulsion", "megastructure")
                 .line(own(id, "shkadov"), value(num(EnginePhysics.MIRROR_SHARE)))
                 .line(own(id, "caplan"), value(sci(EnginePhysics.MDOT_MAX) + " kg/s"), value("0.01 c"))
-                .line(own(id, "power"), value(pow2(EnginePhysics.CAPLAN_EUT) + " EU/t"))
-                .line(own(id, "plasma"), value(EnginePhysics.HYDROGEN_PLASMA), value(EnginePhysics.HELIUM_PLASMA))
+                .line(own(id, "power"), eu(pow2(EnginePhysics.CAPLAN_EUT) + " EU/t"))
+                .line(own(id, "plasma"), fluid(EnginePhysics.HYDROGEN_PLASMA), fluid(EnginePhysics.HELIUM_PLASMA))
                 .line(own(id, "dv"), value(sci(EnginePhysics.YEARS_PER_SECOND)))
                 .line(own(id, "beta"), value(EnginePhysics.BETA_MIN + "%"), value(EnginePhysics.BETA_MAX + "%"),
                         value(EnginePhysics.BETA_STEP + "%"))
                 .warning(own(id, "tension"), value(EnginePhysics.BETA_SAFE + "%"),
-                        value(perMille(EnginePhysics.WEAR)))
+                        malus(perMille(EnginePhysics.WEAR)))
                 .separator()
                 .line(own(id, "regions"), value(regions.toString()))
-                .line(own(id, "bonuses"), value(pct(EnginePhysics.mdotBonus(EnginePhysics.Region.GALACTIC_CORE) - 1)),
+                .line(own(id, "bonuses"), bonus(pct(EnginePhysics.mdotBonus(EnginePhysics.Region.GALACTIC_CORE) - 1)),
                         value(pct(1 - EnginePhysics.shellCooling(EnginePhysics.Region.GALACTIC_CORE))),
-                        value(times(EnginePhysics.hydrogenBonus(EnginePhysics.Region.GALACTIC_CORE))))
+                        speed(times(EnginePhysics.hydrogenBonus(EnginePhysics.Region.GALACTIC_CORE))))
                 .line(own(id, "era"), value(EnginePhysics.Region.GALACTIC_CORE.era));
         repair(b, id, EnginePhysics.REPAIR);
         return finish(b, id);
@@ -88,10 +95,10 @@ public final class StellarTooltips {
     private static List<Component> matrioshka() {
         String id = "matrioshka_brain";
         var b = begin(id, "computer", "megastructure")
-                .line(own(id, "shell"), value(num(MatrioshkaShells.T_REF) + " K"),
+                .line(own(id, "shell"), heat(num(MatrioshkaShells.T_REF) + " K"),
                         value(pow2(MatrioshkaShells.shellCwut(1, MatrioshkaShells.T_REF, 100))),
                         value(pow2(MatrioshkaShells.shellCwut(5, MatrioshkaShells.T_REF, 100))))
-                .line(own(id, "temperature"), value(num(MatrioshkaShells.T_1AU) + " K"),
+                .line(own(id, "temperature"), heat(num(MatrioshkaShells.T_1AU) + " K"),
                         value(num(MatrioshkaShells.BLOCKS_PER_AU)))
                 .line(own(id, "clock"), value(MatrioshkaShells.CLOCK_MIN + "%"),
                         value(MatrioshkaShells.CLOCK_MAX + "%"), value(MatrioshkaShells.CLOCK_STEP + "%"))
@@ -102,8 +109,8 @@ public final class StellarTooltips {
                     ChatFormatting.AQUA, num(c.kelvin) + " K", "η " + num(c.eta), c.perPhase + " mB/s"));
         }
         b.line(own(id, "inertia"), value(pct(MatrioshkaShells.INERTIA)))
-                .warning(own(id, "overheat"), value(num(MatrioshkaShells.limit(1)) + " K"),
-                        value(num(MatrioshkaShells.limit(4)) + " K"), value(perMille(MatrioshkaShells.WEAR)))
+                .warning(own(id, "overheat"), heat(num(MatrioshkaShells.limit(1)) + " K"),
+                        heat(num(MatrioshkaShells.limit(4)) + " K"), malus(perMille(MatrioshkaShells.WEAR)))
                 .warning(own(id, "fracture"))
                 .separator()
                 .line(own(id, "psi"), value(pow2(MatrioshkaShells.CWU_PER_PSI)))
@@ -118,7 +125,7 @@ public final class StellarTooltips {
         var b = begin(id, "star_lifting", "megastructure")
                 .line(own(id, "escape"), value(sci(LifterPhysics.G_M_OVER_R_SUN) + " J/kg"),
                         value(pct(LifterPhysics.LIFT_EFFICIENCY)))
-                .line(own(id, "power"), value(pow2(LifterPhysics.EUT_AT_FULL)),
+                .line(own(id, "power"), eu(pow2(LifterPhysics.EUT_AT_FULL)),
                         value(sci(LifterPhysics.MDOT_RING)))
                 .line(own(id, "modes"), value(LifterPhysics.Mode.THERMAL.phase),
                         value(sci(LifterPhysics.MDOT_THERMAL)), value(LifterPhysics.Mode.RING.phase),
@@ -127,12 +134,12 @@ public final class StellarTooltips {
                         value(LifterPhysics.RATE_STEP + "%"))
                 .line(own(id, "capture"), value(pct(LifterPhysics.CAPTURE_CHALICES)),
                         value(pct(LifterPhysics.CAPTURE_OPEN)))
-                .line(own(id, "output"), value(sci(LifterPhysics.MB_PER_KG)), value(sci(LifterPhysics.DUST_PER_KG)))
+                .line(own(id, "output"), fluid(sci(LifterPhysics.MB_PER_KG)), value(sci(LifterPhysics.DUST_PER_KG)))
                 .line(own(id, "star"), value(sci(LifterPhysics.YEARS_PER_SECOND)))
                 .line(own(id, "deep"), value(num(LifterPhysics.FUEL_MIX)))
-                .line(own(id, "orion"), value(pct(EnginePhysics.mdotBonus(EnginePhysics.Region.ORION_EDGE) - 1)))
+                .line(own(id, "orion"), bonus(pct(EnginePhysics.mdotBonus(EnginePhysics.Region.ORION_EDGE) - 1)))
                 .warning(own(id, "instability"), value(LifterPhysics.DEEP_SAFE + "%"),
-                        value(perMille(LifterPhysics.FLARE_WEAR)))
+                        malus(perMille(LifterPhysics.FLARE_WEAR)))
                 .warning(own(id, "min_mass"), value(num(LifterPhysics.MIN_MASS)));
         repair(b, id, LifterPhysics.REPAIR);
         return finish(b, id);
@@ -144,16 +151,16 @@ public final class StellarTooltips {
         for (int p : HoopPhysics.PARALLEL) p0.add(String.valueOf(p));
         var b = begin(id, "stellar_forge", "megastructure")
                 .line(own(id, "recipes"))
-                .line(own(id, "corona"), value("10^4 K"), value("2×10^6 K"),
-                        value(sci(HoopPhysics.coronaKelvin(HoopPhysics.HEIGHT_MAX)) + " K"))
-                .line(own(id, "speed"), value(times(HoopPhysics.SPEED)), value(pct(HoopPhysics.EU_FACTOR)))
+                .line(own(id, "corona"), heat("10^4 K"), heat("2×10^6 K"),
+                        heat(sci(HoopPhysics.coronaKelvin(HoopPhysics.HEIGHT_MAX)) + " K"))
+                .line(own(id, "speed"), speed(times(HoopPhysics.SPEED)), eu(pct(HoopPhysics.EU_FACTOR)))
                 .line(own(id, "height"), value(HoopPhysics.HEIGHT_MIN + "%"), value(HoopPhysics.HEIGHT_MAX + "%"),
                         value(HoopPhysics.HEIGHT_STEP + "%"))
                 .line(own(id, "parallel"), value(HoopPhysics.HEIGHT_MIN + "%"), value(p0.toString()))
                 .line(own(id, "load"), value(pct(1 - HoopPhysics.RADIATORS)))
-                .line(own(id, "coolants"), value(num(HoopPhysics.COOLANT_UNITS[1])),
-                        value(num(HoopPhysics.COOLANT_UNITS[2])), value(num(HoopPhysics.COOLANT_UNITS[3])))
-                .warning(own(id, "wear"), value(perMille(HoopPhysics.WEAR)))
+                .line(own(id, "coolants"), fluid(num(HoopPhysics.COOLANT_UNITS[1])),
+                        fluid(num(HoopPhysics.COOLANT_UNITS[2])), fluid(num(HoopPhysics.COOLANT_UNITS[3])))
+                .warning(own(id, "wear"), malus(perMille(HoopPhysics.WEAR)))
                 .line(own(id, "second_hoop"));
         repair(b, id, HoopPhysics.REPAIR);
         return finish(b, id);
@@ -167,12 +174,12 @@ public final class StellarTooltips {
                         value(num(HarvesterPhysics.CNO_MASS)))
                 .line(own(id, "heat"), value(pct(HarvesterPhysics.HEAT_PER_PHASE)),
                         value(pct(HarvesterPhysics.HEAT_STEP)))
-                .line(own(id, "power"), value(pow2(HarvesterPhysics.EUT_PER_SUN) + " EU/t"),
+                .line(own(id, "power"), eu(pow2(HarvesterPhysics.EUT_PER_SUN) + " EU/t"),
                         value(sci(HarvesterPhysics.BOOST_MAX)))
-                .line(own(id, "budget"), value(pow2(HarvesterPhysics.EU_PER_SOLAR_MASS) + " EU"))
+                .line(own(id, "budget"), eu(pow2(HarvesterPhysics.EU_PER_SOLAR_MASS) + " EU"))
                 .separator()
                 .warning(own(id, "end"), value(num(HarvesterPhysics.WHITE_DWARF_LIMIT)),
-                        value(num(HarvesterPhysics.NEUTRON_STAR_LIMIT)), value(pct(SuppressorPhysics.HOLE_SHARE)))
+                        eu(num(HarvesterPhysics.NEUTRON_STAR_LIMIT)), value(pct(SuppressorPhysics.HOLE_SHARE)))
                 .line(own(id, "remnants"))
                 .warning(own(id, "final"));
         return finish(b, id);
@@ -183,16 +190,16 @@ public final class StellarTooltips {
         var b = begin(id, "research", "megastructure")
                 .line(own(id, "suppression"), value(SuppressorPhysics.MAX + "%"), value(SuppressorPhysics.STEP + "%"))
                 .line(own(id, "research"), value(num(SuppressorPhysics.RESEARCH_FACTOR)))
-                .line(own(id, "field"), value(pow2(SuppressorPhysics.EUT_FULL) + " EU/t"),
+                .line(own(id, "field"), eu(pow2(SuppressorPhysics.EUT_FULL) + " EU/t"),
                         value(num(SuppressorPhysics.SURFACE_COOLING)))
                 .line(own(id, "deficit"))
                 .separator()
-                .line(own(id, "ready"), value(num(SuppressorPhysics.COLLAPSE_MASS)))
+                .line(own(id, "ready"), time(num(SuppressorPhysics.COLLAPSE_MASS)))
                 .line(own(id, "supernova"), value(SuppressorPhysics.DUST_PER_SOLAR_MASS),
-                        value(num(SuppressorPhysics.NEUTRON_STAR_MASS)), value(SuppressorPhysics.SUPERNOVA_RESEARCH))
+                        eu(num(SuppressorPhysics.NEUTRON_STAR_MASS)), value(SuppressorPhysics.SUPERNOVA_RESEARCH))
                 .line(own(id, "hole"), value(pct(SuppressorPhysics.HOLE_SHARE)),
                         value(SuppressorPhysics.HOLE_RESEARCH))
-                .warning(own(id, "flash"), value(perMille(SuppressorPhysics.FLASH_WEAR)))
+                .warning(own(id, "flash"), malus(perMille(SuppressorPhysics.FLASH_WEAR)))
                 .warning(own(id, "final"));
         repair(b, id, SuppressorPhysics.REPAIR);
         return finish(b, id);
@@ -201,14 +208,14 @@ public final class StellarTooltips {
     private static List<Component> creator() {
         String id = "system_creator";
         var b = begin(id, "star_foundry", "megastructure")
-                .line(own(id, "cloud"), value(num(CreatorPhysics.MB_PER_SOLAR_MASS)),
-                        value(times(CreatorPhysics.PLASMA_FACTOR)), value(num(CreatorPhysics.GATHER_MB_PER_SECOND)))
+                .line(own(id, "cloud"), fluid(num(CreatorPhysics.MB_PER_SOLAR_MASS)),
+                        speed(times(CreatorPhysics.PLASMA_FACTOR)), fluid(num(CreatorPhysics.GATHER_MB_PER_SECOND)))
                 .line(own(id, "cost"), value(pow2(CreatorPhysics.PSI_PER_SOLAR_MASS)),
                         value(CreatorPhysics.DUST_PER_SOLAR_MASS))
-                .line(own(id, "collapse"), value(CreatorPhysics.collapseSeconds(StarPhysics.Kind.YELLOW_DWARF)),
-                        value(CreatorPhysics.COLLAPSE_MIN), value(CreatorPhysics.COLLAPSE_MAX))
-                .line(own(id, "ignite"), value(pow2(CreatorPhysics.IGNITE_EU) + " EU"),
-                        value(CreatorPhysics.IGNITE_SECONDS))
+                .line(own(id, "collapse"), time(CreatorPhysics.collapseSeconds(StarPhysics.Kind.YELLOW_DWARF)),
+                        time(CreatorPhysics.COLLAPSE_MIN), time(CreatorPhysics.COLLAPSE_MAX))
+                .line(own(id, "ignite"), eu(pow2(CreatorPhysics.IGNITE_EU) + " EU"),
+                        time(CreatorPhysics.IGNITE_SECONDS))
                 .separator();
         for (var kind : CreatorPhysics.KINDS) {
             b.table(TooltipRow.of(own(id, "kind." + kind.name().toLowerCase(java.util.Locale.ROOT)),
@@ -217,7 +224,7 @@ public final class StellarTooltips {
         }
         StringJoiner z = new StringJoiner(", ");
         for (double m : CreatorPhysics.METALLICITY) z.add(num(m));
-        b.line(own(id, "remnant_psi"), value(times(CreatorPhysics.REMNANT_PSI)))
+        b.line(own(id, "remnant_psi"), speed(times(CreatorPhysics.REMNANT_PSI)))
                 .line(own(id, "metallicity"), value(z.toString()))
                 .line(own(id, "systems"), value(StarSystems.SLOTS))
                 .line(own(id, "era"), value(CreatorPhysics.ERA_SYSTEMS[0]), value(CreatorPhysics.ERA_SYSTEMS[1]),
