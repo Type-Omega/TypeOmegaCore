@@ -33,12 +33,15 @@ final class MegaFxRenderer {
     /** Dev aid ({@code /typeomega_fx_debug <mask>}): bits that hide effect passes, see {@link #hidden}. */
     static int debugMask;
 
+    /** True while drawing inside a screen's structure view: no lens there, it would bend the next world frame. */
+    static boolean preview;
+
     private MegaFxRenderer() {}
 
     /**
      * Debug mask bits: 1 photosphere, 2 corona, 4 wide bloom, 8 prominences, 16 jets, 32 beams, 64 fields, 128 disks,
      * 256 holes, 512 planets, 1024 glows, 2048 streams, arcs, orbits and wells; 4096 the 3D model overlay,
-     * 8192 the gravitational lens, 16384 every megastructure draw.
+     * 8192 the gravitational lens, 16384 every megastructure draw; 32768 logs each shown effect and GL errors.
      */
     static boolean hidden(int bit) {
         return (debugMask & bit) != 0;
@@ -60,12 +63,45 @@ final class MegaFxRenderer {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);
             for (var e : fx.effects) if (shown(m, e)) light(m, e, place, projection, glow);
+            if (hidden(32768) && !preview) trace(m, fx, place);
         } finally {
             VertexBuffer.unbind();
+            // EN: The additive shader applies its own blend mode, which vanilla caches (BlendMode.lastApplied);
+            // switching blend off behind its back left that cache wrong, and the rest of the frame went black in
+            // the full pack (NVIDIA, Embeddium). Applying the opaque shader puts the cache and GL back in step.
+            // PT: O shader aditivo aplica o próprio modo de mistura, que o vanilla guarda em cache
+            // (BlendMode.lastApplied); desligar a mistura por fora deixava esse cache errado, e o resto do quadro
+            // ficava preto no pack completo (NVIDIA, Embeddium). Aplicar o shader opaco volta cache e GL ao normal.
+            // ZH:
+            // 加性着色器会应用自己的混合模式，原版会缓存它（BlendMode.lastApplied）；绕过缓存直接关闭混合会使缓存失真，在完整整合包（NVIDIA、Embeddium）中导致其余画面全黑。应用不透明着色器可让缓存与
+            // GL 状态重新一致。
+            opaque.apply();
+            opaque.clear();
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.enableCull();
+        }
+    }
+
+    private static long lastTrace;
+
+    /** Debug bit 32768: logs, once a second, each shown effect's size, the camera distance to it and GL errors. */
+    private static void trace(MegaMachine m, MegaFx fx, Placement p) {
+        long now = System.currentTimeMillis();
+        if (now - lastTrace < 1000) return;
+        lastTrace = now;
+        int err, n = 0;
+        StringBuilder gl = new StringBuilder();
+        while ((err = org.lwjgl.opengl.GL11.glGetError()) != 0 && n++ < 8) gl.append(' ').append(err);
+        var log = com.typeomega.core.TypeOmegaMod.LOGGER;
+        log.info("[fx trace] {} glErrors:{}", m.shapeName(), gl.length() == 0 ? " none" : gl);
+        for (var e : fx.effects) {
+            if (!shown(m, e)) continue;
+            var c = at(p, e, e.a(), new float[3], 1, 1, 1);
+            float d = new Vector3f(c.m30(), c.m31(), c.m32()).length();
+            log.info("[fx trace]   {} {} r0={} scale={} level={} camDist={}", e.name(), e.type(), e.r0(),
+                    m.fxScale(e.name()), m.fxLevel(e.name()), d);
         }
     }
 
@@ -85,6 +121,12 @@ final class MegaFxRenderer {
         if (dir.lengthSquared() > 1e-8)
             mat.rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), dir.normalize()));
         return mat.scale(sx, sy, sz);
+    }
+
+    /** 0 below {@code a}, 1 above {@code b}, smooth between. */
+    static float smooth(float a, float b, float x) {
+        float t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
     }
 
     static float[] sub(float[] b, float[] a) {
@@ -128,7 +170,7 @@ final class MegaFxRenderer {
                 // PT: Lente: raio de Einstein ~2,2 sombras aqui (cresce com a raiz da distância até a luz de trás;
                 // o céu está longe, então é aparência, não medida).
                 // ZH: 透镜：此处爱因斯坦半径约为 2.2 个阴影半径（随到后方光源距离的平方根增长；天空很远，因此这是外观而非测量）。
-                MegaLens.add(model, r, r * 2.2f, r * 8f, Math.min(1f, level));
+                if (!preview) MegaLens.add(model, r, r * 2.2f, r * 8f, Math.min(1f, level));
             }
             case PLANET -> {
                 float r = e.r0() * scale;

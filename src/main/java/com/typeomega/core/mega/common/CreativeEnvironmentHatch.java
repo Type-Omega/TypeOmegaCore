@@ -23,7 +23,8 @@ import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 
 /**
- * Creative Environment Hatch (dev builds only): put in any hatch slot of a megastructure, it lets the structure form
+ * Creative Environment Hatch (a test tool, always registered so the author can test in the pack): put in any hatch slot
+ * of a megastructure, it lets the structure form
  * and run outside the star systems around a simulated star of the chosen kind and mass, with free power.
  */
 public class CreativeEnvironmentHatch extends MultiblockPartMachine implements MegaEnvironment, IUIMachine {
@@ -113,7 +114,6 @@ public class CreativeEnvironmentHatch extends MultiblockPartMachine implements M
     // PT: Registrado só fora de produção, como os comandos /typeomega_dev_*: o jogador nunca o recebe.
     // ZH: 仅在非生产环境注册（与 /typeomega_dev_* 命令相同），玩家永远拿不到。
     public static void register() {
-        if (net.minecraftforge.fml.loading.FMLEnvironment.production) return;
         DEFINITION = TypeOmegaMod.REGISTRATE
                 .machine(ID, CreativeEnvironmentHatch::new)
                 .langValue(MegaLang.english("block.typeomega." + ID))

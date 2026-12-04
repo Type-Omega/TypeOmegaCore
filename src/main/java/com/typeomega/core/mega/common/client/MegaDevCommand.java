@@ -31,7 +31,15 @@ public final class MegaDevCommand {
         // EN: Outside dev only with -Dtypeomega.dev=true (the headless bench runs a production-like pack).
         // PT: Fora do dev só com -Dtypeomega.dev=true (a bancada headless roda um pack como o de produção).
         // ZH: 非开发环境仅在 -Dtypeomega.dev=true 时启用（无头测试台运行接近正式版的整合包）。
-        if (net.minecraftforge.fml.loading.FMLEnvironment.production && !Boolean.getBoolean("typeomega.dev")) return;
+        // EN: Dev commands in the pack: -Dtypeomega.dev=true, or a config/typeomega-dev file (a running launcher keeps
+        // the JVM flags it read, so a bench instance arms them with the file).
+        // PT: Comandos de dev no pack: -Dtypeomega.dev=true, ou um arquivo config/typeomega-dev (um launcher aberto
+        // mantém as flags da JVM que já leu, então a instância de bancada liga pelo arquivo).
+        // ZH: 整合包中的开发命令：-Dtypeomega.dev=true，或 config/typeomega-dev 文件（已运行的启动器会沿用已读取的 JVM 参数，故测试实例用文件启用）。
+        if (net.minecraftforge.fml.loading.FMLEnvironment.production && !Boolean.getBoolean("typeomega.dev") &&
+                !java.nio.file.Files.exists(net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get()
+                        .resolve("typeomega-dev")))
+            return;
         // /typeomega_dev_build <machine> <pos> <phases>: places a megastructure facing north and forms it.
         event.getDispatcher().register(Commands.literal("typeomega_dev_build")
                 .then(Commands.argument("machine", net.minecraft.commands.arguments.ResourceLocationArgument.id())
