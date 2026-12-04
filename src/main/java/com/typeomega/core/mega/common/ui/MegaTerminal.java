@@ -120,6 +120,15 @@ public final class MegaTerminal {
                                 c)));
     }
 
+    /**
+     * The machine in 3D with its real effects (star, black hole, jets), for a pane of a tab: the live view that
+     * replaces the drawn pictures of the screens.
+     */
+    public static com.typeomega.lib.ui.terminal.StructureView liveView(MegaMachine m, int x, int y, int w, int h) {
+        return new com.typeomega.lib.ui.terminal.StructureView(x, y, w, h, m.getDefinition().getId())
+                .scene((mv, proj, c) -> com.typeomega.core.mega.common.client.MegaPreview.render(m, mv, proj, c));
+    }
+
     public MegaTerminal manual(String prefix, int lines, int perPage) {
         return tab(TerminalIcon.MANUAL, Component.translatable("typeomega.mega.ui.tab.manual"),
                 MegaToolScreen.manualPage(theme(), pageWidth(), pageHeight(), prefix, lines, perPage));

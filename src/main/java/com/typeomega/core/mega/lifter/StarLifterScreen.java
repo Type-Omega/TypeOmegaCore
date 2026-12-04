@@ -14,7 +14,6 @@ import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.client.MegaFx;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.core.mega.lifter.LifterPhysics.Element;
-import com.typeomega.core.mega.lifter.LifterPhysics.Mode;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
 import com.typeomega.lib.ui.tool.ToolTheme;
@@ -67,7 +66,7 @@ public final class StarLifterScreen {
                 Component.literal(MegaScreen.tr(P, "mode." + m.mode().name().toLowerCase(Locale.ROOT))),
                 () -> String.format("%.2e kg/s", v(m, 0)), () -> THEME.accent());
         left.addWidget(
-                MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126, () -> (g, x, y) -> display(g, m, x, y)));
+                com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 160, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 173, 0, 201, 152, Component.translatable("gtna.ui.o.sl_rate"),
@@ -103,9 +102,9 @@ public final class StarLifterScreen {
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.s.title"),
                 () -> m.phases() + "/4", () -> THEME.accent());
+        pane.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 6, 22, 80, ph - 28));
         pane.addWidget(MegaToolScreen.paint(8, 24, pw - 16, ph - 32, () -> (g, x, y) -> {
             double kelvin = v(m, 5) > 0 ? v(m, 5) : 5800;
-            MegaArt.star(g, x + 36, y + 52, (int) Math.round(24 * Math.max(0.5, v(m, 19))), kelvin);
             int lx = x + 84, ly = y + 6;
             String[][] rows = { { MegaScreen.tr(P, "s.mass"), String.format("%.4f M☉", v(m, 3)) },
                     { MegaScreen.tr(P, "s.light"), String.format("%.3f L☉", v(m, 4)) },
@@ -134,32 +133,6 @@ public final class StarLifterScreen {
         if (m.integrity() <= 0) return MegaScreen.tr(P, "girdle_broken");
         if (m.phases() < 4) return MegaScreen.tr(P, "no_spires");
         return MegaScreen.tr(P, "plasma", String.format("%.0f", v(m, 9)), String.format("%.0f", v(m, 10)));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void display(GuiGraphics g, StarLifterMachine m, int x, int y) {
-        int phases = m.phases();
-        int sx = x + 80, sy = y + 60;
-        double kelvin = v(m, 5) > 0 ? v(m, 5) : 5800;
-        int r = (int) Math.round(16 * (v(m, 19) > 0 ? v(m, 19) : 1));
-        boolean on = v(m, 8) > 0;
-        double t = MegaArt.time();
-        if (on && m.mode() != Mode.THERMAL) for (int s : new int[] { -1, 1 })
-            MegaArt.jetVertical(g, sx, sy + s * r, s, 42 - r, 1, 5, new float[] { 1f, 0.85f, 0.55f },
-                    new float[] { 1f, 0.4f, 0.25f });
-        MegaArt.star(g, sx, sy, r, kelvin);
-        ellipse(g, sx, sy, 50, 7, 0xFF8A7A70, 0);
-        if (on) for (int k = 0; k < 8; k++) {
-            double a = 2 * Math.PI * k / 8 + t * 0.15;
-            if (Math.sin(a) < -0.2) continue;
-            MegaArt.beam(g, sx + (int) Math.round(Math.cos(a) * 46), sy + (int) Math.round(Math.sin(a) * 6),
-                    sx + (int) Math.round(Math.cos(a) * r * 0.9), sy + (int) Math.round(Math.sin(a) * 2), 0xFFB08CFF);
-        }
-        if (phases >= 2) MegaArt.field(g, sx, sy, 58, on ? 0xFF5AA8FF : 0xFF3A4A6A);
-        if (phases >= 3) for (int s : new int[] { -1, 1 }) {
-            int cy = sy + s * 42;
-            for (int k = -16; k <= 16; k++) px(g, sx + k, cy - s * (int) Math.round(k * k / 40.0), 0xFFC79A54);
-        }
     }
 
     @OnlyIn(Dist.CLIENT)
