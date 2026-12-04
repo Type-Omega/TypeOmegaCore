@@ -6,7 +6,7 @@ navigation:
 
 # Star Lifter
 
-The **Star Lifter** (D-317) extracts matter directly from the system's star via Criswell star lifting, sorting the captured plasma into elements.
+The **Star Lifter** extracts matter directly from the system's star via Criswell star lifting, sorting the captured plasma into elements.
 
 <MultiblockScene machine="typeomega:star_lifter" />
 

@@ -6,7 +6,7 @@ navigation:
 
 # Extrator Estelar
 
-O **Extrator Estelar** (D-317) extrai matéria diretamente da estrela do sistema por meio de *star lifting* de Criswell, separando o plasma capturado em elementos.
+O **Extrator Estelar** extrai matéria diretamente da estrela do sistema por meio de *star lifting* de Criswell, separando o plasma capturado em elementos.
 
 <MultiblockScene machine="typeomega:star_lifter" />
 

@@ -44,6 +44,10 @@ vec3 diskColour(float t, vec3 mid) {
     return mix(mid, ColorB.rgb, (t - 0.45) / 0.55);
 }
 
+
+float sq(float x) {
+    return x * x;
+}
 // ------------------------------------------------------------------ modes
 
 vec3 star() {
@@ -62,7 +66,7 @@ vec3 star() {
     float network = smoothstep(0.0, 0.12, sg.y - sg.x);
     float coarse = fbm(n * 3.1 + vec3(Time * 0.015));
     float limb = 1.0 - 0.6 * (1.0 - mu) - 0.2 * (1.0 - mu) * (1.0 - mu);
-    vec3 col = mix(ColorB.rgb, ColorA.rgb, pow(mu, 0.3));
+    vec3 col = mix(ColorB.rgb, ColorA.rgb, pow(max(mu, 0.0), 0.3));
     col *= limb * (0.8 + 0.24 * granule) * (0.9 + 0.1 * network) * (0.9 + 0.2 * coarse);
     // Sunspots: umbra and penumbra where a slow noise peaks, in two belts either side of the equator.
     float belt = smoothstep(0.75, 0.15, abs(abs(n.y) - 0.3));
@@ -71,9 +75,9 @@ vec3 star() {
     float umbra = smoothstep(cut + 0.1, cut + 0.14, s), pen = smoothstep(cut + 0.02, cut + 0.1, s);
     col *= 1.0 - 0.3 * pen - 0.5 * umbra;
     // Faculae: bright network near the limb; the disc centre runs hot towards white.
-    col += ColorA.rgb * 0.35 * smoothstep(0.55, 0.85, coarse) * (1.0 - network * 0.5) * pow(1.0 - mu, 1.5);
+    col += ColorA.rgb * 0.35 * smoothstep(0.55, 0.85, coarse) * (1.0 - network * 0.5) * pow(max(1.0 - mu, 0.0), 1.5);
     // The disc centre runs hot towards white, as an overexposed photosphere does.
-    col = mix(col, vec3(1.0, 0.97, 0.88), pow(mu, 2.0) * 0.45);
+    col = mix(col, vec3(1.0, 0.97, 0.88), pow(max(mu, 0.0), 2.0) * 0.45);
     return col * Params.x;
 }
 
@@ -81,7 +85,7 @@ vec4 field() {
     // Params = (brightness, hexes across a radian, pulse speed, pattern: 0 hex, 1 lattice, 2 lit city cells)
     vec3 n = normalize(objNormal);
     float mu = facing();
-    float rim = pow(1.0 - mu, 2.6);
+    float rim = pow(max(1.0 - mu, 0.0), 2.6);
     vec3 w = abs(n);
     w = w / (w.x + w.y + w.z);
     vec3 p = objPos * Params.y;
@@ -98,7 +102,7 @@ vec4 field() {
     // A pulse sweeps over the field from a slowly wandering pole.
     vec3 pole = normalize(vec3(sin(Time * 0.11), cos(Time * 0.07), sin(Time * 0.05 + 1.0)));
     float ph = fract(Time * Params.z);
-    float pulse = exp(-pow((dot(n, pole) - (1.0 - 2.0 * ph)) * 9.0, 2.0)) * (1.0 - ph);
+    float pulse = exp(-sq((dot(n, pole) - (1.0 - 2.0 * ph)) * 9.0)) * (1.0 - ph);
     float shimmer = 0.85 + 0.3 * noise(objPos * 2.0 + vec3(Time * 0.6));
     float i = line * (0.3 + 1.4 * rim) + rim * 0.3 + cell * 0.18 + pulse * (0.5 * line + 0.25);
     vec3 col = mix(ColorA.rgb, ColorB.rgb, rim);
@@ -118,14 +122,14 @@ vec4 jet() {
     // ZH: 马赫环：过膨胀或欠膨胀喷管的驻激波，向下游逐渐消失的亮带。
     float t = uv.y;
     float mu = facing();
-    float body = pow(mu, 1.8);
+    float body = pow(max(mu, 0.0), 1.8);
     float turb = fbm(vec3(objPos.x * 0.18, t * 18.0 - Time * Params.z, objPos.z * 0.18));
-    float diamonds = pow(0.5 + 0.5 * cos(t * Params.y * 6.2831853), 5.0) * exp(-t * 4.0);
+    float diamonds = pow(max(0.5 + 0.5 * cos(t * Params.y * 6.2831853), 0.0), 5.0) * exp(-t * 4.0);
     float heat = exp(-t * 3.0);
     // Hot white-blue at the nozzle, the tint further out, fading to the cool colour at the end.
     vec3 col = mix(ColorB.rgb, ColorA.rgb, heat);
-    col = mix(col, vec3(1.0), pow(mu, 8.0) * heat * 0.6);
-    float a = body * mix(1.0, 0.2 + 1.4 * turb, Params.w) * pow(1.0 - t, 1.2) * smoothstep(0.0, 0.02, t);
+    col = mix(col, vec3(1.0), pow(max(mu, 0.0), 8.0) * heat * 0.6);
+    float a = body * mix(1.0, 0.2 + 1.4 * turb, Params.w) * pow(max(1.0 - t, 0.0), 1.2) * smoothstep(0.0, 0.02, t);
     a *= 0.7 + 1.6 * diamonds;
     return vec4(col * a * Params.x, 1.0);
 }
@@ -134,12 +138,12 @@ vec4 beam() {
     // Params = (brightness, bands along the beam, band speed, flicker)
     float t = uv.y;
     float mu = facing();
-    float core = pow(mu, 3.0);
+    float core = pow(max(mu, 0.0), 3.0);
     float bands = 0.65 + 0.35 * sin(t * Params.y - Time * Params.z);
     float n = noise(vec3(uv.x * 6.0, t * 30.0 - Time * Params.z * 0.5, 0.0));
     vec3 col = mix(ColorA.rgb, vec3(1.0), core * 0.75);
     float ends = smoothstep(0.0, 0.03, t) * smoothstep(1.0, 0.97, t);
-    float a = (core * 1.4 + pow(mu, 0.9) * 0.35) * bands * mix(1.0, 0.7 + 0.6 * n, Params.w) * ends;
+    float a = (core * 1.4 + pow(max(mu, 0.0), 0.9) * 0.35) * bands * mix(1.0, 0.7 + 0.6 * n, Params.w) * ends;
     return vec4(col * a * Params.x, 1.0);
 }
 
@@ -148,7 +152,7 @@ vec4 prominence() {
     float across = 1.0 - abs(uv.x * 2.0 - 1.0);
     float knots = fbm(vec3(uv.y * Params.y - Time * Params.z, uv.x * 2.0, Params.w * 7.0));
     float feet = smoothstep(0.0, 0.12, uv.y) * smoothstep(1.0, 0.88, uv.y);
-    float a = pow(across, 1.6) * (0.3 + 1.2 * knots) * feet;
+    float a = pow(max(across, 0.0), 1.6) * (0.3 + 1.2 * knots) * feet;
     return vec4(mix(ColorB.rgb, ColorA.rgb, knots) * a * Params.x, 1.0);
 }
 
@@ -178,7 +182,7 @@ vec4 disk() {
     float beta = dot(normalize(viewVel + vec3(1e-5)), normalize(-viewPos)) * Params.w * inversesqrt(max(r, 0.05)) * 0.5;
     float boost = pow(max(0.05, 1.0 + beta), 3.0);
     float edge = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.62, 1.0, t));
-    float hot = mix(2.2, 0.4, pow(t, 0.7));
+    float hot = mix(2.2, 0.4, pow(max(t, 0.0), 0.7));
     return vec4(col * n * lanes * boost * hot * edge * Params.y, 1.0);
 }
 
@@ -186,7 +190,7 @@ vec4 photonSphere() {
     // EN: Light orbiting at 1.5 Schwarzschild radii; seen edge-on it piles up into a thin rim (inverted Fresnel).
     // PT: Luz orbitando a 1,5 raios de Schwarzschild; vista de lado ela se acumula numa borda fina (Fresnel invertido).
     // ZH: 光在 1.5 倍史瓦西半径处绕行；侧视时堆积成细亮边（反菲涅耳）。
-    float rim = pow(1.0 - facing(), 5.0);
+    float rim = pow(max(1.0 - facing(), 0.0), 5.0);
     float flick = 0.85 + 0.15 * snoise(objPos * 3.0 + vec3(Time * 0.4));
     return vec4(mix(ColorA.rgb, ColorB.rgb, rim) * rim * 2.2 * flick * Params.x, 1.0);
 }
@@ -225,8 +229,8 @@ vec4 stream() {
     float line = smoothstep(0.40, 0.49, hexEdge(hx.xy));
     float plasma = 0.6 + 0.5 * sfbm(vec3(uv.x * 8.0, vs * 12.0, t * 3.0));
     float mu = facingD();
-    vec3 col = mix(mix(ColorA.rgb, ColorB.rgb, t), vec3(1.0), pow(t, 3.0));
-    float a = (pow(mu, 1.5) * plasma + line * 0.8 * (1.0 - 0.5 * t)) * smoothstep(0.0, 0.05, uv.y)
+    vec3 col = mix(mix(ColorA.rgb, ColorB.rgb, t), vec3(1.0), pow(max(t, 0.0), 3.0));
+    float a = (pow(max(mu, 0.0), 1.5) * plasma + line * 0.8 * (1.0 - 0.5 * t)) * smoothstep(0.0, 0.05, uv.y)
               * smoothstep(1.0, 0.97, uv.y);
     return vec4(col * a * Params.x, 1.0);
 }
@@ -243,16 +247,16 @@ vec3 neutronCrust() {
     float plate = 0.75 + 0.25 * hash(floor(n * Params.y * 2.0));
     float mu = facing();
     vec3 col = mix(vec3(0.85, 0.95, 1.0) * plate, ColorA.rgb * 1.6, crack);
-    col += ColorA.rgb * pow(1.0 - mu, 2.0) * 0.8;
+    col += ColorA.rgb * pow(max(1.0 - mu, 0.0), 2.0) * 0.8;
     return col * Params.x;
 }
 
 vec4 arc() {
     // Dipole field line: pulses run from pole to pole. Params = (brightness, pulses along, speed).
     float t = uv.y;
-    float pulse = pow(0.5 + 0.5 * sin((t * Params.y - Time * Params.z) * 6.2831853), 4.0);
+    float pulse = pow(max(0.5 + 0.5 * sin((t * Params.y - Time * Params.z) * 6.2831853), 0.0), 4.0);
     float mu = facingD();
-    float core = pow(mu, 2.0);
+    float core = pow(max(mu, 0.0), 2.0);
     vec3 col = mix(ColorA.rgb, vec3(1.0), core * 0.6 + pulse * 0.4);
     float a = (core * 0.9 + pulse * 0.8 * mu) * smoothstep(0.0, 0.04, t) * smoothstep(1.0, 0.96, t);
     return vec4(col * a * Params.x, 1.0);
@@ -285,7 +289,7 @@ vec4 glow() {
     float rays = pow(abs(sin(ang * 5.0 + st * 4.0)), 6.0) * 0.5;
     g *= mix(1.0, 0.35 + 1.3 * st + rays, Params.w);
     float disc = r < rs ? Params2.x * (1.0 - 0.5 * r / max(rs, 1e-3)) : 0.0;
-    float ring = Params2.y > 0.0 ? exp(-pow((r - Params2.y) / max(Params2.z, 1e-3), 2.0)) : 0.0;
+    float ring = Params2.y > 0.0 ? exp(-sq((r - Params2.y) / max(Params2.z, 1e-3))) : 0.0;
     vec3 col = mix(ColorA.rgb, ColorB.rgb, clamp(d, 0.0, 1.0)) * g + ColorA.rgb * disc + ColorB.rgb * ring * 1.5;
     return vec4(col * Params.x, 1.0);
 }
@@ -293,8 +297,8 @@ vec4 glow() {
 vec4 particle() {
     float r = length(objPos.xy);
     if (r > 1.0) discard;
-    float a = pow(1.0 - r, 2.0) * fade;
-    vec3 col = mix(ColorA.rgb, ColorB.rgb, uv.x) + vec3(1.0) * pow(1.0 - r, 6.0) * 0.5;
+    float a = pow(max(1.0 - r, 0.0), 2.0) * fade;
+    vec3 col = mix(ColorA.rgb, ColorB.rgb, uv.x) + vec3(1.0) * pow(max(1.0 - r, 0.0), 6.0) * 0.5;
     return vec4(col * a * Params.x, 1.0);
 }
 
@@ -308,7 +312,7 @@ vec3 planet() {
     vec3 col = mix(ColorB.rgb, ColorA.rgb, bands) * (0.8 + 0.4 * warp);
     col = mix(col, vec3(0.9, 0.55, 0.4), storm);
     float light = max(dot(n, normalize(Params2.xyz)), 0.0);
-    float rim = pow(1.0 - facing(), 3.0);
+    float rim = pow(max(1.0 - facing(), 0.0), 3.0);
     return col * (0.08 + 0.95 * light) * Params.x + ColorA.rgb * rim * 0.25;
 }
 
@@ -345,7 +349,7 @@ vec4 pixelPlanet() {
     }
     float ndotl = dot(n, normalize(Params2.xyz));
     float light = 0.14 + 0.92 * smoothstep(-0.15, 0.65, ndotl);
-    float rim = pow(1.0 - n.z, 2.5) * max(0.0, ndotl + 0.25) * 0.35;
+    float rim = pow(max(1.0 - n.z, 0.0), 2.5) * max(0.0, ndotl + 0.25) * 0.35;
     return vec4((col * light + ColorA.rgb * rim) * Params.z, 1.0);
 }
 
@@ -365,7 +369,7 @@ vec4 pixelRing() {
 vec4 milkyWay() {
     // Params = (brightness, bandWidth, dustScale, seed)
     vec3 n = normalize(objPos);
-    float band = exp(-pow(n.y / max(0.05, Params.y), 2.0));
+    float band = exp(-sq(n.y / max(0.05, Params.y)));
     if (band < 0.01) discard;
     float wisp = 0.55 + 0.55 * fbm(n * Params.z + vec3(Params.w));
     float rift = 1.0 - 0.45 * smoothstep(0.45, 0.85, fbm(n * (Params.z * 2.1) + vec3(Params.w + 3.7)));
@@ -396,4 +400,11 @@ void main() {
     else if (mode == 19) fragColor = pixelRing();
     else if (mode == 20) fragColor = milkyWay();
     else fragColor = vec4(ColorA.rgb, 1.0);
+    // EN: NaN or Inf from any pass would spread over the whole frame with additive blending on some drivers
+    // (NVIDIA): a black screen near the megastructure. Drop such pixels and never add negative light.
+    // PT: NaN ou Inf de qualquer passada se espalha pelo quadro inteiro com blend aditivo em alguns drivers
+    // (NVIDIA): tela preta perto da megaestrutura. Descarta esses pixels e nunca soma luz negativa.
+    // ZH: 任何通道产生的 NaN 或 Inf 在部分驱动（NVIDIA）的加性混合下会扩散到整帧：巨构附近黑屏。丢弃这些像素，且绝不叠加负光。
+    if (any(isnan(fragColor)) || any(isinf(fragColor))) discard;
+    fragColor = clamp(fragColor, vec4(0.0), vec4(64.0));
 }

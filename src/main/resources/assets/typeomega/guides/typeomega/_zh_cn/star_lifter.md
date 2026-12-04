@@ -6,7 +6,7 @@ navigation:
 
 # 恒星采掘机
 
-**恒星采掘机**（D-317）利用克里斯韦尔恒星采掘（Criswell star lifting）直接从星系恒星表面抽取物质，并将捕获的等离子体分选为各种元素。
+**恒星采掘机**利用克里斯韦尔恒星采掘（Criswell star lifting）直接从星系恒星表面抽取物质，并将捕获的等离子体分选为各种元素。
 
 <MultiblockScene machine="typeomega:star_lifter" />
 
