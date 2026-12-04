@@ -1655,5 +1655,10 @@
   "typeomega.machine.stellar_chamber.tooltip.step_ask": "Cada megaestrutura ligada pede %s",
   "typeomega.machine.stellar_chamber.tooltip.step_sum": "A câmara soma a demanda e compara com o orçamento",
   "typeomega.machine.stellar_chamber.tooltip.step_share": "Acima do orçamento todas desaceleram na mesma proporção: %s com o dobro da demanda",
-  "typeomega.machine.stellar_chamber.tooltip.conduits_term": "%s condutos"
+  "typeomega.machine.stellar_chamber.tooltip.conduits_term": "%s condutos",
+  "typeomega.mega.ui.division.industrial": "Divisão Industrial",
+  "typeomega.mega.ui.division.planetary": "Divisão Planetária",
+  "typeomega.mega.ui.division.stellar": "Divisão Estelar",
+  "typeomega.mega.ui.division.galactic": "Divisão Galáctica",
+  "gtna.ui.o.sl_rate": "Taxa de extração"
 }
