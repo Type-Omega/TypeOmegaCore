@@ -72,7 +72,9 @@ final class MegaFxRenderer {
             // PT: O shader aditivo aplica o próprio modo de mistura, que o vanilla guarda em cache
             // (BlendMode.lastApplied); desligar a mistura por fora deixava esse cache errado, e o resto do quadro
             // ficava preto no pack completo (NVIDIA, Embeddium). Aplicar o shader opaco volta cache e GL ao normal.
-            // ZH: 加性着色器会应用自己的混合模式，原版会缓存它（BlendMode.lastApplied）；绕过缓存直接关闭混合会使缓存失真，在完整整合包（NVIDIA、Embeddium）中导致其余画面全黑。应用不透明着色器可让缓存与 GL 状态重新一致。
+            // ZH:
+            // 加性着色器会应用自己的混合模式，原版会缓存它（BlendMode.lastApplied）；绕过缓存直接关闭混合会使缓存失真，在完整整合包（NVIDIA、Embeddium）中导致其余画面全黑。应用不透明着色器可让缓存与
+            // GL 状态重新一致。
             opaque.apply();
             opaque.clear();
             RenderSystem.depthMask(true);

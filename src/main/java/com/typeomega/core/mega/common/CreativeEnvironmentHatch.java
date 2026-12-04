@@ -23,7 +23,8 @@ import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 
 /**
- * Creative Environment Hatch (a test tool, always registered so the author can test in the pack): put in any hatch slot of a megastructure, it lets the structure form
+ * Creative Environment Hatch (a test tool, always registered so the author can test in the pack): put in any hatch slot
+ * of a megastructure, it lets the structure form
  * and run outside the star systems around a simulated star of the chosen kind and mass, with free power.
  */
 public class CreativeEnvironmentHatch extends MultiblockPartMachine implements MegaEnvironment, IUIMachine {

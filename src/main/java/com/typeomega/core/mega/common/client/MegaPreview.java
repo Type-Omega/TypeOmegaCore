@@ -1,9 +1,10 @@
 package com.typeomega.core.mega.common.client;
 
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
-import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaShape;
 import org.jetbrains.annotations.Nullable;

@@ -76,7 +76,7 @@ public final class MegaRenderer {
             return;
         }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-            if (MegaFxRenderer.hidden(8192)) return;
+            if (MegaFxRenderer.hidden(8192) || MegaShaderPacks.inUse()) return;
             MegaLens.apply(new Matrix4f(event.getProjectionMatrix()));
             return;
         }
@@ -85,6 +85,7 @@ public final class MegaRenderer {
             Vec3 cam = event.getCamera().getPosition();
             Matrix4f projection = new Matrix4f(event.getProjectionMatrix());
             double seconds = (net.minecraft.Util.getMillis() % 86_400_000L) / 1000.0;
+            boolean packOn = MegaShaderPacks.inUse();
             for (var m : QUEUE.values()) {
                 if (m.isInValid() || !m.isFormed() || m.getLevel() == null) continue;
                 var shape = m.shape();
@@ -107,7 +108,21 @@ public final class MegaRenderer {
                 }
                 var fx = MegaFx.get(m.shapeName());
                 var b = baked;
-                Runnable drawFx = fx == null ? () -> {} : () -> MegaFxRenderer.draw(m, fx,
+                Runnable drawFx;
+                if (fx == null) drawFx = () -> {};
+                else if (packOn) {
+                    // EN: Under a shader pack the effects wait until the pack has written its picture; the pose is
+                    // copied because the level keeps changing the stack.
+                    // PT: Com shader pack os efeitos esperam o pack escrever a imagem; a pose é copiada porque o
+                    // render do mundo continua mexendo na pilha.
+                    // ZH: 使用光影包时，特效会等光影包输出画面后再绘制；位姿需复制，因为世界渲染会继续修改矩阵栈。
+                    var snap = new PoseStack();
+                    snap.last().pose().set(event.getPoseStack().last().pose());
+                    snap.last().normal().set(event.getPoseStack().last().normal());
+                    var place = placement(shape, b, motion, snap, cam, seconds);
+                    var proj = new Matrix4f(projection);
+                    drawFx = () -> MegaShaderPacks.defer(() -> MegaFxRenderer.draw(m, fx, place, proj, seconds));
+                } else drawFx = () -> MegaFxRenderer.draw(m, fx,
                         placement(shape, b, motion, event.getPoseStack(), cam, seconds), projection, seconds);
                 // EN: Draw the 3D overlay model when enabled and present; otherwise fall back to block rings.
                 // PT: Desenha o modelo 3D por cima quando ligado e presente; senão cai no render de blocos.

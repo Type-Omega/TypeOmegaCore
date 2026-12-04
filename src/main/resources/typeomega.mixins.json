@@ -26,6 +26,7 @@
     "ae.EmiEncodePatternHandlerMixin",
     "ae.GtPatternTerminalHandlerMixin",
     "ae.WcwtScreenSearchKeyMixin",
+    "client.GameRendererShaderPackMixin",
     "client.ItemStackModNameMixin",
     "client.SlotAccessor",
     "client.WindowAccessor",
