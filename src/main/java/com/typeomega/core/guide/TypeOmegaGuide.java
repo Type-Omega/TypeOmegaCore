@@ -11,8 +11,8 @@ import java.util.List;
  */
 public final class TypeOmegaGuide {
 
-    /** Machines with a page of the same name ({@code <id>.md}). */
-    static final List<String> PAGES = List.of("stellar_chamber", "star_lifter");
+    /** Machines with a page of the same name ({@code <id>.md}): every megastructure. */
+    static final List<String> PAGES = List.of(com.typeomega.core.mega.TypeOmegaMegastructures.ALL);
 
     private TypeOmegaGuide() {}
 
