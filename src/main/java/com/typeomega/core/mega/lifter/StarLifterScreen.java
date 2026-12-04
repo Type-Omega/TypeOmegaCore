@@ -47,6 +47,13 @@ public final class StarLifterScreen {
                 Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(t, m));
         t.tab(com.typeomega.lib.ui.terminal.TerminalIcon.STAR, Component.translatable("gtna.ui.o.sl_star"),
                 telemetryTab(t, m));
+        t.structure(new com.typeomega.core.mega.common.ui.StarTexture(() -> v(m, 5) > 0 ? v(m, 5) : 5800),
+                () -> java.util.List.of(new com.typeomega.lib.ui.terminal.FullscreenOverlay.Card(
+                        Component.translatable("gtna.ui.o.sl_star").getString(), java.util.List.of(
+                                MegaScreen.tr(P, "mode." + m.mode().name().toLowerCase(Locale.ROOT)),
+                                String.format(Locale.ROOT, "§e%.3f M☉", v(m, 3)),
+                                Component.translatable("gtna.ui.o.sl_rate").getString() + ": §b" + m.ratePct() +
+                                        "%"))));
         t.manual(P, MANUAL_LINES, PAGE_LINES);
         return t.ui(player);
     }

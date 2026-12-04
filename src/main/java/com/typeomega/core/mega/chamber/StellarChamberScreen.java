@@ -36,6 +36,18 @@ public final class StellarChamberScreen {
                 com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-CHM", () -> v(m, 6) > 0);
         t.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
                 Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(t, m));
+        t.structure(new com.typeomega.core.mega.common.ui.StarTexture(() -> v(m, 6) > 0 ? v(m, 7) : 0),
+                () -> java.util.List.of(new com.typeomega.lib.ui.terminal.FullscreenOverlay.Card(
+                        Component.translatable(P + ".ui.budget").getString(), java.util.List.of(
+                                Component.translatable(P + ".ui.budget").getString() + ": §e" + fmt(v(m, 0)) + " /s",
+                                Component.translatable(P + ".ui.demand").getString() + ": §f" + fmt(v(m, 1)) + " /s",
+                                Component.translatable(P + ".ui.share").getString() + ": " +
+                                        (v(m, 2) < 1 ? "§6" : "§a") +
+                                        pct(v(m, 2)),
+                                Component.translatable(P + ".ui.linked").getString() + ": §b" + (int) v(m, 3))),
+                        new com.typeomega.lib.ui.terminal.FullscreenOverlay.Card(
+                                Component.translatable(P + ".ui.hologram").getString(),
+                                java.util.List.of(starName(m)))));
         t.manual(P, MANUAL_LINES, PAGE_LINES);
         return t.ui(player);
     }

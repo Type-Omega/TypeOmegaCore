@@ -36,6 +36,8 @@ public final class MegaTerminal {
 
     private final OmegaTerminal terminal;
     private final MegaMachine machine;
+    private java.util.function.BooleanSupplier active = () -> false;
+    private java.util.function.Supplier<String> detail, badge;
 
     private MegaTerminal(OmegaTerminal terminal, MegaMachine machine) {
         this.terminal = terminal;
@@ -48,7 +50,31 @@ public final class MegaTerminal {
         var t = new OmegaTerminal(WIDTH, HEIGHT, era);
         t.header(new ItemStack(m.getBlockState().getBlock()), m.getBlockState().getBlock().getName(),
                 division.component(), () -> status(m, active.getAsBoolean()), code);
-        return new MegaTerminal(t, m);
+        var mt = new MegaTerminal(t, m);
+        mt.active = active;
+        return mt;
+    }
+
+    /**
+     * The terminal of a screen that had its own subtitle, badge and alert ({@link MegaToolScreen#window}): the badge
+     * text stays (red while {@code alert}), the subtitle becomes the first card of the full-screen view.
+     */
+    public static MegaTerminal of(MegaMachine m, TerminalEra era, Division division, String code,
+                                  java.util.function.Supplier<String> detail, java.util.function.Supplier<String> badge,
+                                  java.util.function.BooleanSupplier alert) {
+        var t = new OmegaTerminal(WIDTH, HEIGHT, era);
+        t.header(new ItemStack(m.getBlockState().getBlock()), m.getBlockState().getBlock().getName(),
+                division.component(), () -> (alert.getAsBoolean() ? "§c" : "§a") + badge.get(), code);
+        var mt = new MegaTerminal(t, m);
+        mt.active = () -> !alert.getAsBoolean();
+        mt.detail = detail;
+        mt.badge = () -> (alert.getAsBoolean() ? "§c" : "§a") + badge.get();
+        return mt;
+    }
+
+    /** The structure tab and full-screen view with the screen's own live line as a card. */
+    public MegaTerminal structure() {
+        return structure(null, () -> java.util.List.of());
     }
 
     public ToolTheme theme() {
@@ -70,6 +96,26 @@ public final class MegaTerminal {
     public MegaTerminal tab(TerminalIcon icon, Component name, WidgetGroup page) {
         terminal.tab(icon, name, page);
         return this;
+    }
+
+    /** The structure in 3D as a tab, and the full-screen view with {@code cards} of live data. */
+    public MegaTerminal structure(com.lowdragmc.lowdraglib.gui.texture.IGuiTexture centre,
+                                  java.util.function.Supplier<java.util.List<com.typeomega.lib.ui.terminal.FullscreenOverlay.Card>> cards) {
+        var id = machine.getDefinition().getId();
+        terminal.fullscreen(id, () -> {
+            var all = new java.util.ArrayList<com.typeomega.lib.ui.terminal.FullscreenOverlay.Card>();
+            all.add(new com.typeomega.lib.ui.terminal.FullscreenOverlay.Card(
+                    Component.translatable("typeomega.mega.ui.card.status").getString(),
+                    detail == null ?
+                            java.util.List.of(status(machine, active.getAsBoolean()), Component.translatable(
+                                    "typeomega.mega.ui.card.phases", machine.phases()).getString()) :
+                            java.util.List.of(badge.get(), "§f" + detail.get(), Component.translatable(
+                                    "typeomega.mega.ui.card.phases", machine.phases()).getString())));
+            all.addAll(cards.get());
+            return all;
+        });
+        return tab(TerminalIcon.STRUCTURE, Component.translatable("typeomega.mega.ui.tab.structure"),
+                terminal.structurePage(id, centre));
     }
 
     public MegaTerminal manual(String prefix, int lines, int perPage) {

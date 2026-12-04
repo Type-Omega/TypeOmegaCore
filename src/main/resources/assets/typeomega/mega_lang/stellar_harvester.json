@@ -143,5 +143,10 @@
   "The countdown shows the time left at the present heat; it cannot be undone once the core is gone.",
   "A contagem mostra o tempo restante no aquecimento atual; depois que o núcleo acaba, não há volta.",
   "倒计时显示当前加热下的剩余时间；核心耗尽后无法逆转。"
+ ],
+ "typeomega.stellar_harvester.left": [
+  "Fuel left",
+  "Combustível restante",
+  "剩余燃料"
  ]
 }

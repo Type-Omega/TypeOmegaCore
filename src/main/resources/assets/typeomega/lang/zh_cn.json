@@ -1660,5 +1660,14 @@
   "typeomega.mega.ui.division.planetary": "行星事业部",
   "typeomega.mega.ui.division.stellar": "恒星事业部",
   "typeomega.mega.ui.division.galactic": "星系事业部",
-  "gtna.ui.o.sl_rate": "采掘速率"
+  "gtna.ui.o.sl_rate": "采掘速率",
+  "typeomega.mega.ui.tab.structure": "结构",
+  "typeomega.mega.ui.card.status": "状态",
+  "typeomega.mega.ui.card.phases": "已建阶段：%s",
+  "typeomega.matrioshka.ui.mb_shells_title": "壳层",
+  "typeomega.stellar_harvester.left": "剩余燃料",
+  "gtna.ui.o.sh_lever": "高度控制",
+  "typeomega.stellar_hoop.shields": "护盾",
+  "typeomega.suprashell.hosted": "托管",
+  "typeomega.system_creator.era": "纪元"
 }

@@ -15,7 +15,6 @@ import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
 import com.typeomega.lib.ui.tool.ToolTheme;
-import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
@@ -26,26 +25,30 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class SuprashellScreen {
 
     static final String P = "typeomega.suprashell";
-    private static final ToolTheme THEME = MegaToolScreen.theme("suprashell", 0xFFB08CFF, 0xFFEDE4FF, 0xFF0E0A1A,
-            0xFF3E2E66);
+    private static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_III;
+    private static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
 
     private SuprashellScreen() {}
 
     public static ModularUI create(SuprashellMachine m, Player player) {
-        var w = MegaToolScreen.window(THEME, m,
+        var w = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.GALACTIC, "OC-III-SPS",
                 () -> MegaScreen.tr(P, "radius", String.format("%.1f", m.radius())) + " · " +
                         MegaScreen.tr(P, "tau", String.format("%.3f", ShellPhysics.tau(m.radius()))),
                 () -> MegaToolScreen.statusBadge(m, m.isFormed() && m.isWorkingEnabled() && !m.recipe().isEmpty()),
                 () -> !m.isFormed() || v(m, 0) > Math.max(1, v(m, 1)));
 
-        w.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
-        w.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(w, m));
-        MegaToolScreen.manualTab(w, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(w, m, player);
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(w, m));
+        w.structure();
+        w.manual(P, MANUAL_LINES, PAGE_LINES);
+        return w.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow w, SuprashellMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal w, SuprashellMachine m) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var op = new WidgetGroup(0, 0, pw, ph);
 
@@ -83,7 +86,7 @@ public final class SuprashellScreen {
         return op;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow w, SuprashellMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal w, SuprashellMachine m) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var tel = new WidgetGroup(0, 0, pw, ph);
 

@@ -106,8 +106,10 @@ public final class MegaToolScreen {
         g.addWidget(new ImageWidget(0, 0, w, h, ToolTextures.card(theme, false)));
         g.addWidget(paint(0, 0, w, h, () -> (gfx, px, py) -> {
             int ty = py + (h - 8) / 2;
-            OriginalScreen.text(gfx, label.getString(), px + 5, ty, theme.textDim(), true);
-            OriginalScreen.right(gfx, value.get(), px + w - 5, ty,
+            String val = value.get();
+            int valueW = Minecraft.getInstance().font.width(val);
+            OriginalScreen.text(gfx, clip(label.getString(), w - valueW - 16), px + 5, ty, theme.textDim(), true);
+            OriginalScreen.right(gfx, val, px + w - 5, ty,
                     valueColor != null ? valueColor.getAsInt() : theme.text());
         }));
         return g;

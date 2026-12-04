@@ -15,7 +15,6 @@ import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
 import com.typeomega.lib.ui.tool.ToolTheme;
-import com.typeomega.lib.ui.tool.ToolWindow;
 
 import java.util.Locale;
 
@@ -28,27 +27,31 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class StellarHoopScreen {
 
     static final String P = "typeomega.stellar_hoop";
-    private static final ToolTheme THEME = MegaToolScreen.theme("hoop", 0xFFFF5A78, 0xFFFFD6DE, 0xFF24141A,
-            0xFF6E2A3C);
+    private static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    private static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 15, PAGE_LINES = 5;
     private static final int[] COOLANT = { 0xFF3A3A44, 0xFF8FD8FF, 0xFFC8F4FF, 0xFFE0B0FF };
 
     private StellarHoopScreen() {}
 
     public static ModularUI create(StellarHoopMachine m, Player player) {
-        var w = MegaToolScreen.window(THEME, m,
+        var w = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-HOP",
                 () -> MegaScreen.tr(P, "height", m.heightPct()) + " · " +
                         String.format(Locale.ROOT, "%.2f MK", v(m, 1) / 1e6),
                 () -> MegaToolScreen.statusBadge(m, v(m, 7) > 0),
                 () -> !m.isFormed() || !m.inPlace() || m.integrity() <= 300);
 
-        w.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
-        w.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(w, m));
-        MegaToolScreen.manualTab(w, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(w, m, player);
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(w, m));
+        w.structure();
+        w.manual(P, MANUAL_LINES, PAGE_LINES);
+        return w.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow w, StellarHoopMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal w, StellarHoopMachine m) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var op = new WidgetGroup(0, 0, pw, ph);
 
@@ -71,7 +74,7 @@ public final class StellarHoopScreen {
         op.addWidget(right);
 
         op.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20,
-                Component.translatable(P + ".parallel"),
+                Component.translatable(P + ".ui.parallel"),
                 () -> String.format("%d", (int) v(m, 0)), () -> THEME.accent()));
         op.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20,
                 Component.translatable(P + ".shields"),
@@ -83,7 +86,7 @@ public final class StellarHoopScreen {
         return op;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow w, StellarHoopMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal w, StellarHoopMachine m) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var tel = new WidgetGroup(0, 0, pw, ph);
 

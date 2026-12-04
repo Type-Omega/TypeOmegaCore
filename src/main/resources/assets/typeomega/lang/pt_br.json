@@ -1660,5 +1660,14 @@
   "typeomega.mega.ui.division.planetary": "Divisão Planetária",
   "typeomega.mega.ui.division.stellar": "Divisão Estelar",
   "typeomega.mega.ui.division.galactic": "Divisão Galáctica",
-  "gtna.ui.o.sl_rate": "Taxa de extração"
+  "gtna.ui.o.sl_rate": "Taxa de extração",
+  "typeomega.mega.ui.tab.structure": "Estrutura",
+  "typeomega.mega.ui.card.status": "Estado",
+  "typeomega.mega.ui.card.phases": "Fases montadas: %s",
+  "typeomega.matrioshka.ui.mb_shells_title": "Cascas",
+  "typeomega.stellar_harvester.left": "Combustível restante",
+  "gtna.ui.o.sh_lever": "Controle de altitude",
+  "typeomega.stellar_hoop.shields": "Escudos",
+  "typeomega.suprashell.hosted": "Hospedadas",
+  "typeomega.system_creator.era": "Era"
 }

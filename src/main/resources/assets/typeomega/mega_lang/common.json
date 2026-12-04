@@ -238,5 +238,20 @@
   "Galactic Division",
   "Divisão Galáctica",
   "星系事业部"
+ ],
+ "typeomega.mega.ui.tab.structure": [
+  "Structure",
+  "Estrutura",
+  "结构"
+ ],
+ "typeomega.mega.ui.card.status": [
+  "Status",
+  "Estado",
+  "状态"
+ ],
+ "typeomega.mega.ui.card.phases": [
+  "Phases built: %s",
+  "Fases montadas: %s",
+  "已建阶段：%s"
  ]
 }

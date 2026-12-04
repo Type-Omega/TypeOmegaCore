@@ -20,7 +20,6 @@ import com.typeomega.core.mega.system.StarSystems;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
 import com.typeomega.lib.ui.tool.ToolTheme;
-import com.typeomega.lib.ui.tool.ToolWindow;
 
 import java.util.Locale;
 
@@ -33,26 +32,30 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class SystemCreatorScreen {
 
     static final String P = "typeomega.system_creator";
-    private static final ToolTheme THEME = MegaToolScreen.theme("creator", 0xFFB48CFF, 0xFFEADCFF, 0xFF1A1430,
-            0xFF4A3A78);
+    private static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_III;
+    private static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 20, PAGE_LINES = 5;
 
     private SystemCreatorScreen() {}
 
     public static ModularUI create(SystemCreatorMachine m, Player player) {
-        var w = MegaToolScreen.window(THEME, m,
+        var w = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.GALACTIC, "OC-III-SYS",
                 () -> kindName(m.kind()) + " · " +
                         MegaScreen.tr(P, "metal", CreatorPhysics.METALLICITY[m.zIndex()]),
                 () -> MegaToolScreen.statusBadge(m, m.stage() != Stage.IDLE),
                 () -> !m.isFormed());
 
-        w.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
-        w.tab(Component.translatable(P + ".ui.travel"), orreryTab(w, m, player));
-        MegaToolScreen.manualTab(w, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(w, m, player);
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.CHART, Component.translatable(P + ".ui.travel"),
+                orreryTab(w, m, player));
+        w.structure();
+        w.manual(P, MANUAL_LINES, PAGE_LINES);
+        return w.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow w, SystemCreatorMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal w, SystemCreatorMachine m) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var op = new WidgetGroup(0, 0, pw, ph);
 
@@ -98,7 +101,8 @@ public final class SystemCreatorScreen {
         return op;
     }
 
-    private static WidgetGroup orreryTab(ToolWindow w, SystemCreatorMachine m, Player player) {
+    private static WidgetGroup orreryTab(com.typeomega.core.mega.common.ui.MegaTerminal w, SystemCreatorMachine m,
+                                         Player player) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var tab = new WidgetGroup(0, 0, pw, ph);
 

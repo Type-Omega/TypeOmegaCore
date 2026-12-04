@@ -45,6 +45,7 @@ public final class TypeOmegaMegaLang {
                 "COOL");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.matrioshka.ui.phases",
                 "Phases %s / %s");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.matrioshka.ui.mb_shells_title", "Shells");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.matrioshka.ui.clock",
                 "clock %s%%");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.matrioshka.ui.no_star",

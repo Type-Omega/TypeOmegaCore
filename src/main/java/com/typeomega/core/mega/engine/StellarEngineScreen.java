@@ -29,24 +29,29 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class StellarEngineScreen {
 
     static final String P = "typeomega.stellar_engine";
-    static final ToolTheme THEME = MegaToolScreen.theme("stellar_engine", 0xFF7FD8FF, 0xFFE4F6FF, 0xFF0F1418,
-            0xFF3A5A6E);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    static final ToolTheme THEME = ERA.theme();
     private static final int PLASMA = 0xFFBFE6FF, MANUAL_LINES = 16, PAGE_LINES = 4;
 
     private StellarEngineScreen() {}
 
     public static ModularUI create(StellarEngineMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-SEN",
                 () -> region(curRegion(m)) + " · " + tr("beta", m.betaPct()),
                 () -> MegaToolScreen.statusBadge(m, v(m, 6) > 0),
                 () -> !m.isFormed() || !m.inPlace() || m.integrity() <= 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("gtna.ui.o.eng_map_title"), mapTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.CHART, Component.translatable("gtna.ui.o.eng_map_title"),
+                mapTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, StellarEngineMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            StellarEngineMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -81,7 +86,7 @@ public final class StellarEngineScreen {
         return page;
     }
 
-    private static WidgetGroup mapTab(ToolWindow window, StellarEngineMachine m) {
+    private static WidgetGroup mapTab(com.typeomega.core.mega.common.ui.MegaTerminal window, StellarEngineMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable("gtna.ui.o.eng_map_title"),

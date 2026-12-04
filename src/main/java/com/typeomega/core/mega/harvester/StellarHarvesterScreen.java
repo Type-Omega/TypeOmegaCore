@@ -16,7 +16,6 @@ import com.typeomega.core.mega.system.StarPhysics.Kind;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
 import com.typeomega.lib.ui.tool.ToolTheme;
-import com.typeomega.lib.ui.tool.ToolWindow;
 
 import java.util.Locale;
 
@@ -32,14 +31,15 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class StellarHarvesterScreen {
 
     static final String P = "typeomega.stellar_harvester";
-    private static final ToolTheme THEME = MegaToolScreen.theme("stellar_harvester", 0xFFFFA040, 0xFFFFE8C8,
-            0xFF1A0E08, 0xFF6A3A18);
+    private static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    private static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
 
     private StellarHarvesterScreen() {}
 
     public static ModularUI create(StellarHarvesterMachine m, Player player) {
-        var w = MegaToolScreen.window(THEME, m,
+        var w = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-SHV",
                 () -> m.isFormed() ?
                         (kind(m).mainSequence() ? MegaScreen.tr(P, "fuel", String.format("%.2f%%", fuel(m) * 100)) :
                                 MegaScreen.tr(P, "spent." + m.event())) :
@@ -47,13 +47,17 @@ public final class StellarHarvesterScreen {
                 () -> MegaToolScreen.statusBadge(m, m.isFormed() && m.isWorkingEnabled() && kind(m).mainSequence()),
                 () -> !m.isFormed() || !kind(m).mainSequence());
 
-        w.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
-        w.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(w, m));
-        MegaToolScreen.manualTab(w, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(w, m, player);
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(w, m));
+        w.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(w, m));
+        w.structure();
+        w.manual(P, MANUAL_LINES, PAGE_LINES);
+        return w.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow w, StellarHarvesterMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal w,
+                                            StellarHarvesterMachine m) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var op = new WidgetGroup(0, 0, pw, ph);
 
@@ -90,7 +94,8 @@ public final class StellarHarvesterScreen {
         return op;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow w, StellarHarvesterMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal w,
+                                            StellarHarvesterMachine m) {
         int pw = w.pageWidth(), ph = w.pageHeight();
         var tel = new WidgetGroup(0, 0, pw, ph);
 
@@ -165,7 +170,7 @@ public final class StellarHarvesterScreen {
                 HarvesterPhysics.remnant(v(m, 1)).name().toLowerCase(Locale.ROOT))), x + 2, y + 6, THEME.accent(),
                 false);
         text(g, MegaScreen.tr(P, "fuel", String.format("%.2f%%", fuel(m) * 100)), x + 2, y + 22, THEME.text(), false);
-        text(g, MegaScreen.tr(P, "ui.heat.tip"), x + 2, y + 44, THEME.textDim(), false);
+        text(g, MegaScreen.tr(P, "heat.tip"), x + 2, y + 44, THEME.textDim(), false);
         MegaToolScreen.bar(g, THEME, x + 2, y + 58, 162, 10, m.heat() / 1.5, THEME.accent(), -1, 0);
     }
 

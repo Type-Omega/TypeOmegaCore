@@ -26,27 +26,32 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class DisintegratorScreen {
 
     static final String P = "typeomega.disintegrator";
-    static final ToolTheme THEME = MegaToolScreen.theme("disintegrator", 0xFFE08CFF, 0xFFF6E4FF, 0xFF120A14,
-            0xFF4E2A5A);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_III;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
     private static final int[] LAYER = { 0xFF8A6A4A, 0xFFD2782E, 0xFFFFD27A, 0xFFFFF4D0 };
 
     private DisintegratorScreen() {}
 
     public static ModularUI create(DisintegratorMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.GALACTIC, "OC-III-DSN",
                 () -> v(m, 0) < 0 ? MegaScreen.tr(P, "pick") :
                         MegaScreen.tr(P, "slot", (int) v(m, 0) + 1) + " · " +
                                 String.format("%.1f%%", v(m, 1) * 100),
                 () -> MegaToolScreen.statusBadge(m, v(m, 7) > 0),
                 () -> !m.isFormed() || v(m, 0) < 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, DisintegratorMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            DisintegratorMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -90,7 +95,8 @@ public final class DisintegratorScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, DisintegratorMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            DisintegratorMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.cutaway_pane"),

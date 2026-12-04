@@ -26,23 +26,28 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class YggdrasilScreen {
 
     static final String P = "typeomega.yggdrasil";
-    static final ToolTheme THEME = MegaToolScreen.theme("yggdrasil", 0xFF7FE0A0, 0xFFE0FFE8, 0xFF0C1A12, 0xFF2E5A3E);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_I;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
 
     private YggdrasilScreen() {}
 
     public static ModularUI create(YggdrasilMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.PLANETARY, "OC-I-YGG",
                 () -> String.format("L %.2f L☉ · %.0f %s", v(m, 3), v(m, 0), MegaScreen.tr(P, "gardens")),
                 () -> MegaToolScreen.statusBadge(m, v(m, 7) > 0),
                 () -> !m.isFormed() || m.isWorkingEnabled() && m.recipe().isEmpty());
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, YggdrasilMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window, YggdrasilMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -75,7 +80,7 @@ public final class YggdrasilScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, YggdrasilMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window, YggdrasilMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.balance"),

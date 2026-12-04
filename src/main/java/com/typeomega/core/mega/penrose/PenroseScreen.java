@@ -26,25 +26,29 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class PenroseScreen {
 
     static final String P = "typeomega.penrose_sphere";
-    static final ToolTheme THEME = MegaToolScreen.theme("penrose_sphere", 0xFF7CE8FF, 0xFFE8FAFF, 0xFF0C121D,
-            0xFF284862);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_III;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 6, PAGE_LINES = 3;
 
     private PenroseScreen() {}
 
     public static ModularUI create(PenroseMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.GALACTIC, "OC-III-PEN",
                 () -> m.inPlace() ? String.format("a = %.3f · %s", v(m, 1),
                         MegaScreen.tr(P, "draw", m.penrosePct())) : MegaScreen.tr(P, "no_hole"),
                 () -> v(m, 4) > 0 ? sci(v(m, 2)) + " EU/t" : MegaToolScreen.statusBadge(m, false),
                 () -> !m.isFormed() || !m.inPlace());
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, PenroseMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window, PenroseMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -83,7 +87,7 @@ public final class PenroseScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, PenroseMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window, PenroseMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.spin"),

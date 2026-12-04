@@ -26,24 +26,30 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class BasementGatewayScreen {
 
     static final String P = "typeomega.basement_gateway";
-    static final ToolTheme THEME = MegaToolScreen.theme("gateway", 0xFFA66BFF, 0xFFF0E4FF, 0xFF100B1C, 0xFF4A2B7A);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.OMEGA;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 6, PAGE_LINES = 4;
 
     private BasementGatewayScreen() {}
 
     public static ModularUI create(BasementGatewayMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.GALACTIC, "OC-Ω-BUG",
                 () -> MegaScreen.tr(P, v(m, 0) > 0 ? "star_ok" : "no_star") + " · " +
                         MegaScreen.tr(P, "aperture", m.aperturePct()),
                 () -> MegaToolScreen.statusBadge(m, v(m, 6) > 0),
                 () -> !m.isFormed() || v(m, 0) <= 0 || m.isWorkingEnabled() && v(m, 6) <= 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, BasementGatewayMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            BasementGatewayMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -81,7 +87,8 @@ public final class BasementGatewayScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, BasementGatewayMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            BasementGatewayMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.aperture_pane"),
