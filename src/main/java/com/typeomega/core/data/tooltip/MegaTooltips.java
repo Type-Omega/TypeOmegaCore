@@ -38,9 +38,11 @@ import static com.typeomega.core.data.tooltip.Fmt.times;
 import static com.typeomega.core.data.tooltip.StellarTooltips.begin;
 import static com.typeomega.core.data.tooltip.StellarTooltips.repair;
 import static com.typeomega.lib.tooltip.TooltipArg.bonus;
+import static com.typeomega.lib.tooltip.TooltipArg.configurable;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.fluid;
 import static com.typeomega.lib.tooltip.TooltipArg.highlight;
+import static com.typeomega.lib.tooltip.TooltipArg.item;
 import static com.typeomega.lib.tooltip.TooltipArg.malus;
 import static com.typeomega.lib.tooltip.TooltipArg.mechanic;
 import static com.typeomega.lib.tooltip.TooltipArg.parallels;
@@ -158,12 +160,12 @@ public final class MegaTooltips {
         String id = "neutronium_gigaforge";
         var b = begin(id, "star_lifting", "megastructure")
                 .line(own(id, "star"))
-                .line(own(id, "extract"), value(GigaforgePhysics.maxDustPerSecond(1)),
-                        value(GigaforgePhysics.maxDustPerSecond(GigaforgePhysics.PHASES)))
-                .line(own(id, "phases"), value(GigaforgePhysics.maxDustPerSecond(2)),
-                        value(GigaforgePhysics.maxDustPerSecond(3)))
-                .line(own(id, "rate"), value(GigaforgePhysics.RATE_MIN + "%"),
-                        value(GigaforgePhysics.RATE_MAX + "%"))
+                .line(own(id, "extract"), item(GigaforgePhysics.maxDustPerSecond(1)),
+                        item(GigaforgePhysics.maxDustPerSecond(GigaforgePhysics.PHASES)))
+                .line(own(id, "phases"), item(GigaforgePhysics.maxDustPerSecond(2)),
+                        item(GigaforgePhysics.maxDustPerSecond(3)))
+                .line(own(id, "rate"), configurable(GigaforgePhysics.RATE_MIN + "%"),
+                        configurable(GigaforgePhysics.RATE_MAX + "%"))
                 .line(own(id, "pair"))
                 .line(own(id, "output"))
                 .line(own(id, "energy"), eu(sci(GigaforgePhysics.EU_PER_DUST) + " EU"));
@@ -178,8 +180,9 @@ public final class MegaTooltips {
                 .line(own(id, "parallel"), parallels(SeederPhysics.PARALLEL_PER_PHASE),
                         parallels(SeederPhysics.PARALLEL_PER_PHASE * SeederPhysics.PHASES))
                 .line(own(id, "biomass"), value(SeederPhysics.BIOMASS_PER_CRAFT))
-                .line(own(id, "flux"), value(SeederPhysics.FLUX_MIN + "%"), value(SeederPhysics.FLUX_MAX + "%"),
-                        value(SeederPhysics.FLUX_STEP + "%"))
+                .line(own(id, "flux"), configurable(SeederPhysics.FLUX_MIN + "%"),
+                        configurable(SeederPhysics.FLUX_MAX + "%"),
+                        configurable(SeederPhysics.FLUX_STEP + "%"))
                 .line(own(id, "speed"), speed(num(SeederPhysics.SPEED_MIN) + "x"),
                         speed(num(SeederPhysics.SPEED_MAX) + "x"))
                 .line(own(id, "phases"))
@@ -215,7 +218,7 @@ public final class MegaTooltips {
                         eu(pow2(KugelblitzPhysics.RATES[KugelblitzPhysics.maxRate(2)]) + " EU/t"))
                 .line(own(id, "hawking"), eu(pow2(KugelblitzPhysics.hawkingEut(1e6)) + " EU/t"))
                 .line(own(id, "lifetime"))
-                .line(own(id, "blades"), value(pct(KugelblitzPhysics.CATCH)))
+                .line(own(id, "blades"), bonus(pct(KugelblitzPhysics.CATCH)))
                 .line(own(id, "targets"), value(sci(targets[0]) + " kg"),
                         value(sci(targets[targets.length - 1]) + " kg"))
                 .line(own(id, "vault"), value(num(KugelblitzPhysics.KG_PER_ITEM * 1000) + " g"))
@@ -230,12 +233,12 @@ public final class MegaTooltips {
         var b = begin(id, "generator", "research", "megastructure")
                 .warning(own(id, "where"))
                 .line(own(id, "accretion"), eu(pow2(HraePhysics.EU_PER_UNIT) + " EU"),
-                        value(pct(HraePhysics.efficiency(0))), value(pct(HraePhysics.efficiency(HraePhysics.MAX_SPIN))),
+                        bonus(pct(HraePhysics.efficiency(0))), bonus(pct(HraePhysics.efficiency(HraePhysics.MAX_SPIN))),
                         value(num(HraePhysics.MAX_SPIN)))
                 .line(own(id, "eddington"), eu(pow2(HraePhysics.EDDINGTON_EUT) + " EU/t"))
                 .line(own(id, "feed"), value(sci(HraePhysics.SPIN_PER_UNIT)))
                 .line(own(id, "penrose"), eu(pow2(HraePhysics.PENROSE_EUT) + " EU/t"),
-                        value(pct(HraePhysics.rotationalShare(1))), value(HraePhysics.SHARE_STEP + "%"))
+                        value(pct(HraePhysics.rotationalShare(1))), configurable(HraePhysics.SHARE_STEP + "%"))
                 .line(own(id, "jets"))
                 .line(own(id, "research"))
                 .line(own(id, "mass"));
@@ -248,7 +251,7 @@ public final class MegaTooltips {
                 .warning(own(id, "where"))
                 .line(own(id, "phases"))
                 .line(own(id, "extract"), eu(pow2(PenrosePhysics.PENROSE_EUT) + " EU/t"))
-                .line(own(id, "spin"), value(PenrosePhysics.SHARE_STEP + "%"),
+                .line(own(id, "spin"), configurable(PenrosePhysics.SHARE_STEP + "%"),
                         value(pct(PenrosePhysics.rotationalShare(PenrosePhysics.MAX_SPIN))))
                 .line(own(id, "drain"))
                 .line(own(id, "companion"))
@@ -264,8 +267,8 @@ public final class MegaTooltips {
                 .line(own(id, "room"), value(ShellPhysics.MODULES_PER_PHASE))
                 .line(own(id, "radius"), value(num(ShellPhysics.R_MIN)), value(num(ShellPhysics.R_MAX)),
                         value(num(ShellPhysics.R_STEP)))
-                .line(own(id, "tau"), value(pct(ShellPhysics.tau(ShellPhysics.R_MIN))), value(num(ShellPhysics.R_MIN)),
-                        value(pct(ShellPhysics.tau(ShellPhysics.R_MAX))), value(num(ShellPhysics.R_MAX)))
+                .line(own(id, "tau"), bonus(pct(ShellPhysics.tau(ShellPhysics.R_MIN))), value(num(ShellPhysics.R_MIN)),
+                        bonus(pct(ShellPhysics.tau(ShellPhysics.R_MAX))), value(num(ShellPhysics.R_MAX)))
                 .line(own(id, "lowering"))
                 .line(own(id, "energy"));
         return finish(b, id);
@@ -298,9 +301,9 @@ public final class MegaTooltips {
                 .line(own(id, "where"))
                 .line(own(id, "phases"))
                 .line(own(id, "companion"))
-                .line(own(id, "aperture"), value(BasementGatewayPhysics.APERTURE_MIN + "%"),
-                        value(BasementGatewayPhysics.APERTURE_MAX + "%"),
-                        value(BasementGatewayPhysics.APERTURE_STEP + "%"))
+                .line(own(id, "aperture"), configurable(BasementGatewayPhysics.APERTURE_MIN + "%"),
+                        configurable(BasementGatewayPhysics.APERTURE_MAX + "%"),
+                        configurable(BasementGatewayPhysics.APERTURE_STEP + "%"))
                 .line(own(id, "fluids"), fluid(num(BasementGatewayPhysics.HYDROGEN_MB_PER_PHASE)),
                         fluid(num(BasementGatewayPhysics.HELIUM_MB_PER_PHASE)))
                 .line(own(id, "dusts"), value(BasementGatewayPhysics.DUST_PER_PHASE))
@@ -330,7 +333,7 @@ public final class MegaTooltips {
                 .line(own(id, "room"), parallels(BirchPhysics.PARALLEL_PER_MODULE),
                         value(BirchPhysics.MODULES_PER_LAYER),
                         value(BirchPhysics.LAYERS_PER_PHASE))
-                .line(own(id, "interest"), value(pct(BirchPhysics.INTEREST)))
+                .line(own(id, "interest"), malus(pct(BirchPhysics.INTEREST)))
                 .line(own(id, "repay"), eu(pow2(BirchPhysics.REPAY_STEP) + " EU/s"), value(BirchPhysics.REPAY_MAX))
                 .line(own(id, "credit"), eu(pow2(BirchPhysics.CREDIT_PER_LAYER_MASS) + " EU"))
                 .warning(own(id, "paradox"), time(BirchPhysics.PARADOX_SECONDS))
@@ -343,7 +346,7 @@ public final class MegaTooltips {
         var b = begin(id, "weapon", "megastructure")
                 .line(own(id, "input"), eu(pow2(QsoPhysics.EUT_PER_SOLAR_MASS) + " EU/t"),
                         eu(pow2(QsoPhysics.DRAW_STEP) + " EU/s"), value(QsoPhysics.DRAW_MAX))
-                .line(own(id, "leak"), value(pct(QsoPhysics.LEAK)), value(num(QsoPhysics.LEAK)))
+                .line(own(id, "leak"), malus(pct(QsoPhysics.LEAK)), value(num(QsoPhysics.LEAK)))
                 .line(own(id, "shot"), value(pow2(QsoPhysics.AIM)), value(QsoPhysics.SIZE_MAX))
                 .line(own(id, "negentropy"), value(pow2(QsoPhysics.AIM)), value(pow2(QsoPhysics.AIM)),
                         eu(pow2(QsoPhysics.EU_PER_UNIT)))

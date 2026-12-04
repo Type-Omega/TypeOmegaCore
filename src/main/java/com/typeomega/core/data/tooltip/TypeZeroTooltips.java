@@ -24,6 +24,7 @@ import static com.typeomega.core.data.TypeOmegaTooltips.start;
 import static com.typeomega.lib.tooltip.TooltipArg.emphasis;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.highlight;
+import static com.typeomega.lib.tooltip.TooltipArg.scale;
 import static com.typeomega.lib.tooltip.TooltipArg.speed;
 import static com.typeomega.lib.tooltip.TooltipArg.time;
 import static com.typeomega.lib.tooltip.TooltipArg.value;
@@ -43,7 +44,7 @@ public final class TypeZeroTooltips {
     private static MultiblockTooltipBuilder typeZero(int number, String... types) {
         String cap = String.format(Locale.ROOT, "%.2f", KardashevScale.capHundredths(number) / 100.0);
         return start(types).line(shared("type_zero.mega"), value(number))
-                .line(shared("type_zero.cap"), value(cap));
+                .line(shared("type_zero.cap"), scale(cap));
     }
 
     private static List<Component> dispatchCenter() {
@@ -87,8 +88,8 @@ public final class TypeZeroTooltips {
                 .separator()
                 .line(own(id, "start"), eu(Fmt.num(TokamakMachine.START_EU)))
                 .warning(own(id, "cools"), time(TokamakMachine.COOL_AFTER_TICKS / 20))
-                .line(own(id, "dynamos"), value(Tokamak.DYNAMOS), value(TypeZeroRecipes.DT_AMPS),
-                        value(TypeZeroRecipes.DHE3_AMPS))
+                .line(own(id, "dynamos"), value(Tokamak.DYNAMOS), eu(TypeZeroRecipes.DT_AMPS),
+                        eu(TypeZeroRecipes.DHE3_AMPS))
                 .warning(own(id, "no_overclock"), emphasis(own(id, "no")));
         return finish(b, id);
     }
