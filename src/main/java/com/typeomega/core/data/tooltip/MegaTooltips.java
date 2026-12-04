@@ -38,6 +38,7 @@ import static com.typeomega.core.data.tooltip.Fmt.times;
 import static com.typeomega.core.data.tooltip.StellarTooltips.begin;
 import static com.typeomega.core.data.tooltip.StellarTooltips.repair;
 import static com.typeomega.lib.tooltip.TooltipArg.bonus;
+import static com.typeomega.lib.tooltip.TooltipArg.configurable;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.fluid;
 import static com.typeomega.lib.tooltip.TooltipArg.highlight;
@@ -163,8 +164,8 @@ public final class MegaTooltips {
                         item(GigaforgePhysics.maxDustPerSecond(GigaforgePhysics.PHASES)))
                 .line(own(id, "phases"), item(GigaforgePhysics.maxDustPerSecond(2)),
                         item(GigaforgePhysics.maxDustPerSecond(3)))
-                .line(own(id, "rate"), value(GigaforgePhysics.RATE_MIN + "%"),
-                        value(GigaforgePhysics.RATE_MAX + "%"))
+                .line(own(id, "rate"), configurable(GigaforgePhysics.RATE_MIN + "%"),
+                        configurable(GigaforgePhysics.RATE_MAX + "%"))
                 .line(own(id, "pair"))
                 .line(own(id, "output"))
                 .line(own(id, "energy"), eu(sci(GigaforgePhysics.EU_PER_DUST) + " EU"));
@@ -179,8 +180,9 @@ public final class MegaTooltips {
                 .line(own(id, "parallel"), parallels(SeederPhysics.PARALLEL_PER_PHASE),
                         parallels(SeederPhysics.PARALLEL_PER_PHASE * SeederPhysics.PHASES))
                 .line(own(id, "biomass"), value(SeederPhysics.BIOMASS_PER_CRAFT))
-                .line(own(id, "flux"), value(SeederPhysics.FLUX_MIN + "%"), value(SeederPhysics.FLUX_MAX + "%"),
-                        value(SeederPhysics.FLUX_STEP + "%"))
+                .line(own(id, "flux"), configurable(SeederPhysics.FLUX_MIN + "%"),
+                        configurable(SeederPhysics.FLUX_MAX + "%"),
+                        configurable(SeederPhysics.FLUX_STEP + "%"))
                 .line(own(id, "speed"), speed(num(SeederPhysics.SPEED_MIN) + "x"),
                         speed(num(SeederPhysics.SPEED_MAX) + "x"))
                 .line(own(id, "phases"))
@@ -236,7 +238,7 @@ public final class MegaTooltips {
                 .line(own(id, "eddington"), eu(pow2(HraePhysics.EDDINGTON_EUT) + " EU/t"))
                 .line(own(id, "feed"), value(sci(HraePhysics.SPIN_PER_UNIT)))
                 .line(own(id, "penrose"), eu(pow2(HraePhysics.PENROSE_EUT) + " EU/t"),
-                        value(pct(HraePhysics.rotationalShare(1))), value(HraePhysics.SHARE_STEP + "%"))
+                        value(pct(HraePhysics.rotationalShare(1))), configurable(HraePhysics.SHARE_STEP + "%"))
                 .line(own(id, "jets"))
                 .line(own(id, "research"))
                 .line(own(id, "mass"));
@@ -249,7 +251,7 @@ public final class MegaTooltips {
                 .warning(own(id, "where"))
                 .line(own(id, "phases"))
                 .line(own(id, "extract"), eu(pow2(PenrosePhysics.PENROSE_EUT) + " EU/t"))
-                .line(own(id, "spin"), value(PenrosePhysics.SHARE_STEP + "%"),
+                .line(own(id, "spin"), configurable(PenrosePhysics.SHARE_STEP + "%"),
                         value(pct(PenrosePhysics.rotationalShare(PenrosePhysics.MAX_SPIN))))
                 .line(own(id, "drain"))
                 .line(own(id, "companion"))
@@ -299,9 +301,9 @@ public final class MegaTooltips {
                 .line(own(id, "where"))
                 .line(own(id, "phases"))
                 .line(own(id, "companion"))
-                .line(own(id, "aperture"), value(BasementGatewayPhysics.APERTURE_MIN + "%"),
-                        value(BasementGatewayPhysics.APERTURE_MAX + "%"),
-                        value(BasementGatewayPhysics.APERTURE_STEP + "%"))
+                .line(own(id, "aperture"), configurable(BasementGatewayPhysics.APERTURE_MIN + "%"),
+                        configurable(BasementGatewayPhysics.APERTURE_MAX + "%"),
+                        configurable(BasementGatewayPhysics.APERTURE_STEP + "%"))
                 .line(own(id, "fluids"), fluid(num(BasementGatewayPhysics.HYDROGEN_MB_PER_PHASE)),
                         fluid(num(BasementGatewayPhysics.HELIUM_MB_PER_PHASE)))
                 .line(own(id, "dusts"), value(BasementGatewayPhysics.DUST_PER_PHASE))

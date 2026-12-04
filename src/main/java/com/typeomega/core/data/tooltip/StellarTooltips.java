@@ -31,6 +31,7 @@ import static com.typeomega.core.data.tooltip.Fmt.pow2;
 import static com.typeomega.core.data.tooltip.Fmt.sci;
 import static com.typeomega.core.data.tooltip.Fmt.times;
 import static com.typeomega.lib.tooltip.TooltipArg.bonus;
+import static com.typeomega.lib.tooltip.TooltipArg.configurable;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.fluid;
 import static com.typeomega.lib.tooltip.TooltipArg.heat;
@@ -79,8 +80,9 @@ public final class StellarTooltips {
                 .line(own(id, "power"), eu(pow2(EnginePhysics.CAPLAN_EUT) + " EU/t"))
                 .line(own(id, "plasma"), fluid(EnginePhysics.HYDROGEN_PLASMA), fluid(EnginePhysics.HELIUM_PLASMA))
                 .line(own(id, "dv"), time(sci(EnginePhysics.YEARS_PER_SECOND)))
-                .line(own(id, "beta"), value(EnginePhysics.BETA_MIN + "%"), value(EnginePhysics.BETA_MAX + "%"),
-                        value(EnginePhysics.BETA_STEP + "%"))
+                .line(own(id, "beta"), configurable(EnginePhysics.BETA_MIN + "%"),
+                        configurable(EnginePhysics.BETA_MAX + "%"),
+                        configurable(EnginePhysics.BETA_STEP + "%"))
                 .warning(own(id, "tension"), malus(EnginePhysics.BETA_SAFE + "%"),
                         malus(perMille(EnginePhysics.WEAR)))
                 .separator()
@@ -101,8 +103,8 @@ public final class StellarTooltips {
                         value(pow2(MatrioshkaShells.shellCwut(5, MatrioshkaShells.T_REF, 100))))
                 .line(own(id, "temperature"), heat(num(MatrioshkaShells.T_1AU) + " K"),
                         value(num(MatrioshkaShells.BLOCKS_PER_AU)))
-                .line(own(id, "clock"), value(MatrioshkaShells.CLOCK_MIN + "%"),
-                        value(MatrioshkaShells.CLOCK_MAX + "%"), value(MatrioshkaShells.CLOCK_STEP + "%"))
+                .line(own(id, "clock"), configurable(MatrioshkaShells.CLOCK_MIN + "%"),
+                        configurable(MatrioshkaShells.CLOCK_MAX + "%"), configurable(MatrioshkaShells.CLOCK_STEP + "%"))
                 .line(own(id, "coolant"));
         for (var c : MatrioshkaShells.Coolant.values()) {
             if (c == MatrioshkaShells.Coolant.NONE) continue;
@@ -131,8 +133,9 @@ public final class StellarTooltips {
                 .line(own(id, "modes"), value(LifterPhysics.Mode.THERMAL.phase),
                         value(sci(LifterPhysics.MDOT_THERMAL)), value(LifterPhysics.Mode.RING.phase),
                         value(sci(LifterPhysics.MDOT_RING)), value(LifterPhysics.Mode.DEEP.phase))
-                .line(own(id, "rate"), value(LifterPhysics.RATE_MIN + "%"), value(LifterPhysics.RATE_MAX + "%"),
-                        value(LifterPhysics.RATE_STEP + "%"))
+                .line(own(id, "rate"), configurable(LifterPhysics.RATE_MIN + "%"),
+                        configurable(LifterPhysics.RATE_MAX + "%"),
+                        configurable(LifterPhysics.RATE_STEP + "%"))
                 .line(own(id, "capture"), bonus(pct(LifterPhysics.CAPTURE_CHALICES)),
                         bonus(pct(LifterPhysics.CAPTURE_OPEN)))
                 .line(own(id, "output"), fluid(sci(LifterPhysics.MB_PER_KG)), item(sci(LifterPhysics.DUST_PER_KG)))
@@ -155,9 +158,10 @@ public final class StellarTooltips {
                 .line(own(id, "corona"), heat("10^4 K"), heat("2×10^6 K"),
                         heat(sci(HoopPhysics.coronaKelvin(HoopPhysics.HEIGHT_MAX)) + " K"))
                 .line(own(id, "speed"), speed(times(HoopPhysics.SPEED)), eu(pct(HoopPhysics.EU_FACTOR)))
-                .line(own(id, "height"), value(HoopPhysics.HEIGHT_MIN + "%"), value(HoopPhysics.HEIGHT_MAX + "%"),
-                        value(HoopPhysics.HEIGHT_STEP + "%"))
-                .line(own(id, "parallel"), value(HoopPhysics.HEIGHT_MIN + "%"), value(p0.toString()))
+                .line(own(id, "height"), configurable(HoopPhysics.HEIGHT_MIN + "%"),
+                        configurable(HoopPhysics.HEIGHT_MAX + "%"),
+                        configurable(HoopPhysics.HEIGHT_STEP + "%"))
+                .line(own(id, "parallel"), configurable(HoopPhysics.HEIGHT_MIN + "%"), value(p0.toString()))
                 .line(own(id, "load"), bonus(pct(1 - HoopPhysics.RADIATORS)))
                 .line(own(id, "coolants"), fluid(num(HoopPhysics.COOLANT_UNITS[1])),
                         fluid(num(HoopPhysics.COOLANT_UNITS[2])), fluid(num(HoopPhysics.COOLANT_UNITS[3])))
@@ -180,7 +184,8 @@ public final class StellarTooltips {
                 .line(own(id, "budget"), eu(pow2(HarvesterPhysics.EU_PER_SOLAR_MASS) + " EU"))
                 .separator()
                 .warning(own(id, "end"), value(num(HarvesterPhysics.WHITE_DWARF_LIMIT)),
-                        eu(num(HarvesterPhysics.NEUTRON_STAR_LIMIT)), value(pct(SuppressorPhysics.HOLE_SHARE)))
+                        value(num(HarvesterPhysics.NEUTRON_STAR_LIMIT) + " M☉"),
+                        value(pct(SuppressorPhysics.HOLE_SHARE)))
                 .line(own(id, "remnants"))
                 .warning(own(id, "final"));
         return finish(b, id);
@@ -189,7 +194,8 @@ public final class StellarTooltips {
     private static List<Component> suppressor() {
         String id = "fusion_suppressor";
         var b = begin(id, "research", "megastructure")
-                .line(own(id, "suppression"), value(SuppressorPhysics.MAX + "%"), value(SuppressorPhysics.STEP + "%"))
+                .line(own(id, "suppression"), configurable(SuppressorPhysics.MAX + "%"),
+                        configurable(SuppressorPhysics.STEP + "%"))
                 .line(own(id, "research"), value(num(SuppressorPhysics.RESEARCH_FACTOR)))
                 .line(own(id, "field"), eu(pow2(SuppressorPhysics.EUT_FULL) + " EU/t"),
                         heat(num(SuppressorPhysics.SURFACE_COOLING)))
@@ -197,7 +203,7 @@ public final class StellarTooltips {
                 .separator()
                 .line(own(id, "ready"), time(num(SuppressorPhysics.COLLAPSE_MASS)))
                 .line(own(id, "supernova"), item(SuppressorPhysics.DUST_PER_SOLAR_MASS),
-                        eu(num(SuppressorPhysics.NEUTRON_STAR_MASS)), value(SuppressorPhysics.SUPERNOVA_RESEARCH))
+                        value(num(SuppressorPhysics.NEUTRON_STAR_MASS)), value(SuppressorPhysics.SUPERNOVA_RESEARCH))
                 .line(own(id, "hole"), value(pct(SuppressorPhysics.HOLE_SHARE)),
                         value(SuppressorPhysics.HOLE_RESEARCH))
                 .warning(own(id, "flash"), malus(perMille(SuppressorPhysics.FLASH_WEAR)))
