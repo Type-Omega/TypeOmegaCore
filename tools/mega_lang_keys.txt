@@ -46,6 +46,7 @@ gtna.ui.o.sl_manual
 gtna.ui.o.sl_manual.tip
 gtna.ui.o.sl_mode
 gtna.ui.o.sl_mode.tip
+gtna.ui.o.sl_rate
 gtna.ui.o.sl_rate.down
 gtna.ui.o.sl_rate.up
 gtna.ui.o.sl_star
@@ -654,6 +655,10 @@ typeomega.mega.ui.badge.idle
 typeomega.mega.ui.badge.paused
 typeomega.mega.ui.badge.running
 typeomega.mega.ui.badge.unformed
+typeomega.mega.ui.division.galactic
+typeomega.mega.ui.division.industrial
+typeomega.mega.ui.division.planetary
+typeomega.mega.ui.division.stellar
 typeomega.mega.ui.power_off
 typeomega.mega.ui.power_on
 typeomega.mega.ui.tab.manual
