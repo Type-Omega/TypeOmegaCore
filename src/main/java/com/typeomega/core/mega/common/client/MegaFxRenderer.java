@@ -41,7 +41,7 @@ final class MegaFxRenderer {
     /**
      * Debug mask bits: 1 photosphere, 2 corona, 4 wide bloom, 8 prominences, 16 jets, 32 beams, 64 fields, 128 disks,
      * 256 holes, 512 planets, 1024 glows, 2048 streams, arcs, orbits and wells; 4096 the 3D model overlay,
-     * 8192 the gravitational lens, 16384 every megastructure draw.
+     * 8192 the gravitational lens, 16384 every megastructure draw; 32768 logs each shown effect and GL errors.
      */
     static boolean hidden(int bit) {
         return (debugMask & bit) != 0;
@@ -63,12 +63,43 @@ final class MegaFxRenderer {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);
             for (var e : fx.effects) if (shown(m, e)) light(m, e, place, projection, glow);
+            if (hidden(32768) && !preview) trace(m, fx, place);
         } finally {
             VertexBuffer.unbind();
+            // EN: The additive shader applies its own blend mode, which vanilla caches (BlendMode.lastApplied);
+            // switching blend off behind its back left that cache wrong, and the rest of the frame went black in
+            // the full pack (NVIDIA, Embeddium). Applying the opaque shader puts the cache and GL back in step.
+            // PT: O shader aditivo aplica o próprio modo de mistura, que o vanilla guarda em cache
+            // (BlendMode.lastApplied); desligar a mistura por fora deixava esse cache errado, e o resto do quadro
+            // ficava preto no pack completo (NVIDIA, Embeddium). Aplicar o shader opaco volta cache e GL ao normal.
+            // ZH: 加性着色器会应用自己的混合模式，原版会缓存它（BlendMode.lastApplied）；绕过缓存直接关闭混合会使缓存失真，在完整整合包（NVIDIA、Embeddium）中导致其余画面全黑。应用不透明着色器可让缓存与 GL 状态重新一致。
+            opaque.apply();
+            opaque.clear();
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.enableCull();
+        }
+    }
+
+    private static long lastTrace;
+
+    /** Debug bit 32768: logs, once a second, each shown effect's size, the camera distance to it and GL errors. */
+    private static void trace(MegaMachine m, MegaFx fx, Placement p) {
+        long now = System.currentTimeMillis();
+        if (now - lastTrace < 1000) return;
+        lastTrace = now;
+        int err, n = 0;
+        StringBuilder gl = new StringBuilder();
+        while ((err = org.lwjgl.opengl.GL11.glGetError()) != 0 && n++ < 8) gl.append(' ').append(err);
+        var log = com.typeomega.core.TypeOmegaMod.LOGGER;
+        log.info("[fx trace] {} glErrors:{}", m.shapeName(), gl.length() == 0 ? " none" : gl);
+        for (var e : fx.effects) {
+            if (!shown(m, e)) continue;
+            var c = at(p, e, e.a(), new float[3], 1, 1, 1);
+            float d = new Vector3f(c.m30(), c.m31(), c.m32()).length();
+            log.info("[fx trace]   {} {} r0={} scale={} level={} camDist={}", e.name(), e.type(), e.r0(),
+                    m.fxScale(e.name()), m.fxLevel(e.name()), d);
         }
     }
 
@@ -168,18 +199,9 @@ final class MegaFxRenderer {
                             sh);
                 }
                 // Corona with streamers, then a wide soft bloom.
-                var centre = at(p, e, e.a(), new float[3], 1, 1, 1);
-                float camDist = new Vector3f(centre.m30(), centre.m31(), centre.m32()).length();
-                // EN: The corona billboard fades out once the camera is inside its radius (~58 blocks on the Star
-                // Lifter): the black screen on NVIDIA started at that distance, and from inside the plane covers
-                // the view anyway.
-                // PT: O billboard da corona some quando a câmera entra no raio dele (~58 blocos na Star Lifter): a
-                // tela preta na NVIDIA começava nessa distância, e de dentro o plano cobre a vista de qualquer jeito.
-                // ZH: 相机进入日冕广告牌半径（星体提升器约 58 格）后日冕淡出：NVIDIA 上的黑屏正是从该距离开始，且在内部时该平面本就会遮挡视野。
-                float coronaFade = smooth(r * corona, r * corona * 1.3f, camDist);
-                if (!hidden(2) && coronaFade > 0) {
+                if (!hidden(2)) {
                     set(sh, 7, boost(c, 0.95f), new float[] { c[0], c[1] * 0.7f, c[2] * 0.5f, 1 },
-                            new float[] { 0.6f * level * coronaFade, 1 / corona, 4.2f, 0.85f },
+                            new float[] { 0.6f * level, 1 / corona, 4.2f, 0.85f },
                             new float[] { 0, 0, 0, pr[3] }, new float[] { r * corona, r, r, 0 });
                     draw(MegaFxMeshes.quad(), at(p, e, e.a(), new float[3], 1, 1, 1), proj, sh);
                 }
