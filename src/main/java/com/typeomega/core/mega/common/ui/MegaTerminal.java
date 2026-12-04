@@ -115,7 +115,9 @@ public final class MegaTerminal {
             return all;
         });
         return tab(TerminalIcon.STRUCTURE, Component.translatable("typeomega.mega.ui.tab.structure"),
-                terminal.structurePage(id, centre));
+                terminal.structurePage(id, centre,
+                        (mv, proj, c) -> com.typeomega.core.mega.common.client.MegaPreview.render(machine, mv, proj,
+                                c)));
     }
 
     public MegaTerminal manual(String prefix, int lines, int perPage) {

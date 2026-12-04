@@ -33,6 +33,9 @@ final class MegaFxRenderer {
     /** Dev aid ({@code /typeomega_fx_debug <mask>}): bits that hide effect passes, see {@link #hidden}. */
     static int debugMask;
 
+    /** True while drawing inside a screen's structure view: no lens there, it would bend the next world frame. */
+    static boolean preview;
+
     private MegaFxRenderer() {}
 
     /**
@@ -87,6 +90,12 @@ final class MegaFxRenderer {
         return mat.scale(sx, sy, sz);
     }
 
+    /** 0 below {@code a}, 1 above {@code b}, smooth between. */
+    static float smooth(float a, float b, float x) {
+        float t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+    }
+
     static float[] sub(float[] b, float[] a) {
         return new float[] { b[0] - a[0], b[1] - a[1], b[2] - a[2] };
     }
@@ -128,7 +137,7 @@ final class MegaFxRenderer {
                 // PT: Lente: raio de Einstein ~2,2 sombras aqui (cresce com a raiz da distância até a luz de trás;
                 // o céu está longe, então é aparência, não medida).
                 // ZH: 透镜：此处爱因斯坦半径约为 2.2 个阴影半径（随到后方光源距离的平方根增长；天空很远，因此这是外观而非测量）。
-                MegaLens.add(model, r, r * 2.2f, r * 8f, Math.min(1f, level));
+                if (!preview) MegaLens.add(model, r, r * 2.2f, r * 8f, Math.min(1f, level));
             }
             case PLANET -> {
                 float r = e.r0() * scale;
@@ -159,9 +168,18 @@ final class MegaFxRenderer {
                             sh);
                 }
                 // Corona with streamers, then a wide soft bloom.
-                if (!hidden(2)) {
+                var centre = at(p, e, e.a(), new float[3], 1, 1, 1);
+                float camDist = new Vector3f(centre.m30(), centre.m31(), centre.m32()).length();
+                // EN: The corona billboard fades out once the camera is inside its radius (~58 blocks on the Star
+                // Lifter): the black screen on NVIDIA started at that distance, and from inside the plane covers
+                // the view anyway.
+                // PT: O billboard da corona some quando a câmera entra no raio dele (~58 blocos na Star Lifter): a
+                // tela preta na NVIDIA começava nessa distância, e de dentro o plano cobre a vista de qualquer jeito.
+                // ZH: 相机进入日冕广告牌半径（星体提升器约 58 格）后日冕淡出：NVIDIA 上的黑屏正是从该距离开始，且在内部时该平面本就会遮挡视野。
+                float coronaFade = smooth(r * corona, r * corona * 1.3f, camDist);
+                if (!hidden(2) && coronaFade > 0) {
                     set(sh, 7, boost(c, 0.95f), new float[] { c[0], c[1] * 0.7f, c[2] * 0.5f, 1 },
-                            new float[] { 0.6f * level, 1 / corona, 4.2f, 0.85f },
+                            new float[] { 0.6f * level * coronaFade, 1 / corona, 4.2f, 0.85f },
                             new float[] { 0, 0, 0, pr[3] }, new float[] { r * corona, r, r, 0 });
                     draw(MegaFxMeshes.quad(), at(p, e, e.a(), new float[3], 1, 1, 1), proj, sh);
                 }
