@@ -18,13 +18,13 @@ navigation:
 
 ## 花园深度与生长率
 
-花园深度 $z$ 可在 **0** 至 **8** 个标高之间以 **0.5** 为步长调节。光照向下衰减，而碳浓度向下升高：
+花园深度 z 可在 **0** 至 **8** 个标高之间以 **0.5** 为步长调节。光照向下衰减，而碳浓度向下升高：
 
 <Latex expr="I = L \cdot e^{-z}, \quad c = 0.05 \cdot e^{z}" />
 
 <Latex expr="\text{growth} = \frac{I}{I + 0.3} \cdot \frac{c}{c + 1.0}" />
 
-收获速率为 $10 \times \text{growth}$。最佳深度为：
+收获速率为 10 × growth。最佳深度为：
 
 <Latex expr="z^* = \frac{1}{2} \ln\!\left(\frac{L \cdot K_C}{c_0 \cdot K_I}\right)" />
 

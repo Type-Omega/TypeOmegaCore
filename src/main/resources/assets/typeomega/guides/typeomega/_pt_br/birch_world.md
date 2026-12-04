@@ -12,7 +12,7 @@ O **Mundo Birch** constrói cascas concêntricas de habitat ao redor de um burac
 
 ## Habitat e Módulos Distritais
 
-- **Habitat**: $10^{12}$ habitantes por camada (**40** camadas por fase).
+- **Habitat**: 10¹² habitantes por camada (**40** camadas por fase).
 - **Módulos**: Controladores de multiblocos colocados nos barramentos de entrada rodam no espaço distrital com **256** paralelos por módulo, **2** módulos por camada (**40** camadas por fase).
 - **Velocidade**: Receitas rodam **64×** mais rápido; seu EU não é consumido na hora, mas acumulado como **dívida causal**.
 
@@ -30,6 +30,6 @@ Alimente o buraco negro via **HRAE-MC** para aumentar sua massa e o limite de cr
 ## Era Causal
 
 O avanço da dívida paga desbloqueia a Era Causal:
-- **Tipo I**: $2^{50}\;\text{EU}$
-- **Tipo II**: $2^{55}\;\text{EU}$
-- **Tipo III**: $2^{60}\;\text{EU}$
+- **Tipo I**: 2⁵⁰ EU
+- **Tipo II**: 2⁵⁵ EU
+- **Tipo III**: 2⁶⁰ EU

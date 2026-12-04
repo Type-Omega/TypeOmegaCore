@@ -12,16 +12,16 @@ O **Criador de Sistemas Interestelares** reúne uma nuvem de hidrogênio, a cola
 
 ## Coleta, Custo e Colapso
 
-- **Nuvem de Hidrogênio**: Requer $M \times 1.000.000\;\text{mB}$ de hidrogênio (plasma de hidrogênio conta **10×**), coletado a até **50.000 mB/s**.
-- **Custo**: Custa $\Psi = 2^{20} \cdot M \cdot Z$ e $16 \cdot M \cdot Z$ de pó de ferro.
-- **Colapso**: Colapsa em seu tempo de queda livre, de **20 s** a **300 s**. Dispersar uma nuvem perde o que foi coletado e o $\Psi$ gasto.
+- **Nuvem de Hidrogênio**: Requer M × 1.000.000 mB de hidrogênio (plasma de hidrogênio conta **10×**), coletado a até **50.000 mB/s**.
+- **Custo**: Custa Ψ = 2²⁰ · M · Z e 16 · M · Z de pó de ferro.
+- **Colapso**: Colapsa em seu tempo de queda livre, de **20 s** a **300 s**. Dispersar uma nuvem perde o que foi coletado e o Ψ gasto.
 
 ## Ignição e Tipos de Estrela
 
-- **Vela de Fusão (Fase 3)**: Paga $E \propto M^2 / R$ (com base $2^{41}\;\text{EU}$) ao longo de **20 s**; sem ela, apenas uma **Anã Vermelha** acende.
+- **Vela de Fusão (Fase 3)**: Paga E ∝ M² / R (com base 2⁴¹ EU) ao longo de **20 s**; sem ela, apenas uma **Anã Vermelha** acende.
 - **Tipos de Estrela**: Pode criar **Anã Vermelha**, **Anã Amarela**, **Estrela Branca**, **Gigante Azul**, **Estrela de Nêutrons** ou **Buraco Negro**.
-- **Remanescentes**: Remanescentes são calculados pela lente a **4×** o $\Psi$.
-- **Metalicidade ($Z$)**: Varia de **0,5×** a **3×** o Sol, definindo o quão rico é o sistema.
+- **Remanescentes**: Remanescentes são calculados pela lente a **4×** o Ψ.
+- **Metalicidade (Z)**: Varia de **0,5×** a **3×** o Sol, definindo o quão rico é o sistema.
 
 ## Sistemas e Era Dimensional
 

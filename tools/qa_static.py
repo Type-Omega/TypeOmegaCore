@@ -1,6 +1,7 @@
 """Small, dependency-free checks for resources shipped with the TypeOmegaCore mod."""
 
 import json
+import re
 import struct
 import sys
 import tomllib
@@ -44,6 +45,18 @@ def check_overlays() -> None:
         width, height, bit_depth, color_type = struct.unpack(">IIBB", data[16:26])
         if (width, height, bit_depth, color_type) != (16, 16, 8, 6):
             raise ValueError(f"Expected 16x16 RGBA overlay: {path}")
+
+
+def check_guide_math() -> None:
+    """GuideME has no inline math: `$...$` shows raw and a <Latex> tag inside a sentence breaks the line. Inline
+    formulas are written in Unicode text; <Latex> only stands alone on its line."""
+    for path in (ASSETS / "guides").rglob("*.md"):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            stripped = line.strip()
+            if re.search(r"\$[^$\s][^$]*\$", line):
+                raise ValueError(f"Inline $...$ math in guide: {path}:{number}")
+            if "<Latex" in line and not re.fullmatch(r'<Latex expr="[^"]*" />', stripped):
+                raise ValueError(f"<Latex> inside a sentence in guide: {path}:{number}")
 
 
 def check_giga_blocks() -> None:
@@ -122,13 +135,14 @@ def main() -> int:
     try:
         check_languages()
         check_overlays()
+        check_guide_math()
         check_giga_blocks()
         check_mega_mounts()
         check_built_jar()
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
         print(f"QA failed: {exc}", file=sys.stderr)
         return 1
-    print("QA static passed: translations, machine overlays, Giga blocks, mega mounts, phase assets, and built jar")
+    print("QA static passed: translations, machine overlays, guide math, Giga blocks, mega mounts, phase assets, and built jar")
     return 0
 
 

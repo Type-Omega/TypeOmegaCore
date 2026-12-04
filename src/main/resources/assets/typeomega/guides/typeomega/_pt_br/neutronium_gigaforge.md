@@ -20,4 +20,4 @@ A **Gigaforja de Neutrônio** é uma estação de extração construída acima d
 - **Três Fases**: Núcleo central, anéis de processamento e broca.
 - **Taxa Ajustável**: Configurável de **10 %** a **100 %** em passos de **10 %** na tela do controlador.
 - **Saída**: Exporta pó de neutrônio para barramentos de exportação de itens.
-- **Energia**: Consome $5,0 \times 10^8\;\text{EU}$ da rede Nexus por pó de neutrônio extraído.
+- **Energia**: Consome 5,0 × 10⁸ EU da rede Nexus por pó de neutrônio extraído.

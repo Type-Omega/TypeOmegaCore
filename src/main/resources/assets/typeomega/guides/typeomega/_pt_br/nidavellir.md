@@ -12,7 +12,7 @@ A **Hiperforja Nidavellir** é um disco de quatro anéis concêntricos ao redor 
 
 ## Compressão e Neutrônio
 
-A compressão $c$ vai de **0** a **4** (um passo por fase após a Fase 1), concedendo:
+A compressão c vai de **0** a **4** (um passo por fase após a Fase 1), concedendo:
 
 <Latex expr="\text{Paralelismo} = P_0 \cdot 2^c \quad \text{para } 2^c \text{ pós de neutrônio por lote}" />
 

@@ -12,7 +12,7 @@ The **Nidavellir Hyperforge** is a disc of four concentric rings around a neutro
 
 ## Compression & Neutronium
 
-Compression $c$ scales from **0** to **4** (one step per phase after Phase 1), granting:
+Compression c scales from **0** to **4** (one step per phase after Phase 1), granting:
 
 <Latex expr="\text{Parallel} = P_0 \cdot 2^c \quad \text{for } 2^c \text{ neutronium dust per batch}" />
 

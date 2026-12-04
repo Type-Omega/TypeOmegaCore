@@ -20,4 +20,4 @@ The **Basement-Universe Gateway** stabilizes a basement-universe wormhole to con
 - **Aperture**: Adjustable from **10 %** to **100 %** in **10 %** steps.
 - **Fluids (per phase at full aperture)**: Condenses **4,000 mB/s** Hydrogen and **1,000 mB/s** Helium.
 - **Dusts (per phase at full aperture)**: Extracts **6** r-process dusts/s (Platinum, Osmium, Iridium).
-- **Power**: Draws $2^{34}\;\text{EU/t}$ per phase at full aperture directly from the Nexus network; requires item and fluid export hatches.
+- **Power**: Draws 2³⁴ EU/t per phase at full aperture directly from the Nexus network; requires item and fluid export hatches.

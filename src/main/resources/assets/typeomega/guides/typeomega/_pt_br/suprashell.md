@@ -13,15 +13,15 @@ A **Supracasca do Buraco Negro** é um mundo-casca estático mantido ao redor do
 ## Módulos e Espaço
 
 - **Módulos**: Controladores de multiblocos GTCEu nos barramentos de entrada atuam como módulos, executando todos os seus tipos de receita com **64** paralelos cada.
-- **Espaço**: O espaço disponível escala como $r^2$ módulos ($r$ em raios de Schwarzschild $r_s$), limitado a **64** módulos por fase construída.
+- **Espaço**: O espaço disponível escala como r² módulos (r em raios de Schwarzschild rₛ), limitado a **64** módulos por fase construída.
 
 ## Raio e Dilatação Temporal Gravitacional
 
-O raio da casca $r$ é ajustável de **1,5** a **20** $r_s$ em passos de **0,5** $r_s$. Os relógios rodam a:
+O raio da casca r é ajustável de **1,5** a **20** rₛ em passos de **0,5** rₛ. Os relógios rodam a:
 
 <Latex expr="\tau = \sqrt{1 - \frac{r_s}{r}}" />
 
-Descer matéria paga $1 - \tau$ de sua energia de repouso, então:
+Descer matéria paga 1 - τ de sua energia de repouso, então:
 
 <Latex expr="\text{EU por receita} = \text{base} \cdot \tau" />
 

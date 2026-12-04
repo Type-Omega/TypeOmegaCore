@@ -12,7 +12,7 @@ The **Stellar Chamber** holds a team's star and grants it a per-second **manipul
 
 ## Manipulation Budget
 
-Each star kind has a nominal budget <Latex expr="B_{kind}" /> (units/s) at its nominal mass <Latex expr="M_{kind}" />:
+Each star kind has a nominal budget B\_kind (units/s) at its nominal mass M\_kind:
 
 | Star Kind | Nominal Budget (units/s) |
 | --- | --- |
@@ -24,15 +24,15 @@ Each star kind has a nominal budget <Latex expr="B_{kind}" /> (units/s) at its n
 | Blue Giant | 10 |
 | Black Hole | 12 |
 
-The total budget grows with the square root of the star's mass <Latex expr="M" />:
+The total budget grows with the square root of the star's mass M:
 
 <Latex expr="B = B_{kind} \cdot \sqrt{\frac{M}{M_{kind}}} \cdot m_{BVI}" />
 
-where <Latex expr="m_{BVI} = 2" /> once **Barrow BVI-** is unlocked (and <Latex expr="1" /> otherwise).
+where m\_BVI = 2 once **Barrow BVI-** is unlocked (and 1 otherwise).
 
 ## Proportional Share & No-Chamber Penalty
 
-Linked megastructures declare their manipulation demand <Latex expr="D" /> each second. Above the budget, every linked megastructure slows down by the same proportional share without destroying the star:
+Linked megastructures declare their manipulation demand D each second. Above the budget, every linked megastructure slows down by the same proportional share without destroying the star:
 
 <Latex expr="S = \min\!\left(1,\; \frac{B}{D}\right)" />
 

@@ -12,7 +12,7 @@ The **Birch World** builds concentric habitat shells around a black hole, housin
 
 ## Habitat & District Modules
 
-- **Habitat**: $10^{12}$ inhabitants per layer (**40** layers per phase).
+- **Habitat**: 10¹² inhabitants per layer (**40** layers per phase).
 - **Modules**: Multiblock controllers placed in its input buses run in district space with **256** parallels per module, **2** modules per layer (**40** layers per phase).
 - **Speed**: Recipes run **64×** as fast; their EU is not drawn immediately, but owed as **causal debt**.
 
@@ -30,6 +30,6 @@ Feed the black hole via the **HRAE-MC** to raise its mass and credit limit.
 ## Causal Era
 
 Advancing debt repaid unlocks the Causal Era:
-- **Type I**: $2^{50}\;\text{EU}$
-- **Type II**: $2^{55}\;\text{EU}$
-- **Type III**: $2^{60}\;\text{EU}$
+- **Type I**: 2⁵⁰ EU
+- **Type II**: 2⁵⁵ EU
+- **Type III**: 2⁶⁰ EU

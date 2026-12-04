@@ -12,7 +12,7 @@ navigation:
 
 ## 操控预算
 
-每种恒星类型在标称质量 <Latex expr="M_{kind}" /> 下具有标称预算 <Latex expr="B_{kind}" />（单位/秒）：
+每种恒星类型在标称质量 M\_kind 下具有标称预算 B\_kind（单位/秒）：
 
 | 恒星类型 | 标称预算（单位/秒） |
 | --- | --- |
@@ -24,15 +24,15 @@ navigation:
 | 蓝巨星 | 10 |
 | 黑洞 | 12 |
 
-总预算随恒星质量 <Latex expr="M" /> 的平方根增长：
+总预算随恒星质量 M 的平方根增长：
 
 <Latex expr="B = B_{kind} \cdot \sqrt{\frac{M}{M_{kind}}} \cdot m_{BVI}" />
 
-其中解锁 **Barrow BVI-** 后 <Latex expr="m_{BVI} = 2" />（否则为 <Latex expr="1" />）。
+其中解锁 **Barrow BVI-** 后 m\_BVI = 2（否则为 1）。
 
 ## 按比例分摊与无恒星舱惩罚
 
-连接的巨构每秒上报其操控需求 <Latex expr="D" />。当总需求超出预算时，所有已连接的巨构会按相同比例降速，而不会摧毁恒星：
+连接的巨构每秒上报其操控需求 D。当总需求超出预算时，所有已连接的巨构会按相同比例降速，而不会摧毁恒星：
 
 <Latex expr="S = \min\!\left(1,\; \frac{B}{D}\right)" />
 

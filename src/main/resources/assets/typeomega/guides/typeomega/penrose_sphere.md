@@ -21,4 +21,4 @@ The **Penrose Sphere** is a geodesic mirror sphere with twin inclined Penrose ri
 
 <Latex expr="P = 2^{38}\;\text{EU/t} \cdot \frac{M}{M_\odot} \cdot \text{share} \cdot a" />
 
-- **Spin & Drain**: Adjustable in **10 %** steps, up to $a = 0.998$. Extracting spin slows the black hole; output stops if spin reaches zero (feed the HRAE-MC to spin it back up). Generated EU goes directly to the Nexus network.
+- **Spin & Drain**: Adjustable in **10 %** steps, up to a = 0.998. Extracting spin slows the black hole; output stops if spin reaches zero (feed the HRAE-MC to spin it back up). Generated EU goes directly to the Nexus network.

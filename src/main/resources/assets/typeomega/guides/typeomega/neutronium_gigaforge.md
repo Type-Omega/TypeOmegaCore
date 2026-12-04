@@ -20,4 +20,4 @@ The **Neutronium Gigaforge** is an extraction station built above a neutron star
 - **Three Phases**: Hub, processing rings, and drill.
 - **Adjustable Rate**: Configurable from **10 %** to **100 %** in steps of **10 %** on the controller screen.
 - **Output**: Exports neutronium dust to item export buses.
-- **Energy**: Draws $5.0 \times 10^8\;\text{EU}$ per neutronium dust extracted from the Nexus network.
+- **Energy**: Draws 5.0 × 10⁸ EU per neutronium dust extracted from the Nexus network.

@@ -15,7 +15,7 @@ The **Stellar Hoop** is a ring that turns through the corona of any system's sta
 The star supplies the heat while the network only powers the magnets:
 - **Speed**: Runs **2×** as fast as standard machines.
 - **EU Cost**: Pays **50 %** of the normal EU cost.
-- **Dive Height ($h$)**: Adjustable from **2 %** to **30 %** of $R_\odot$, in steps of **2 %**.
+- **Dive Height (h)**: Adjustable from **2 %** to **30 %** of R☉, in steps of **2 %**.
 - **Corona Temperature**:
 
 <Latex expr="T(h) = T_{\text{base}} + \Delta T \cdot \left(1 - e^{-h/4\%}\right)" />
@@ -28,7 +28,7 @@ Parallelism scales with dive height and phase:
 
 <Latex expr="P = P_0 \cdot e^{-(h - 2\%)/10\%}" />
 
-| Phase | Base Parallel ($P_0$) |
+| Phase | Base Parallel (P₀) |
 | --- | --- |
 | Phase 1 | 16 |
 | Phase 2 | 256 |

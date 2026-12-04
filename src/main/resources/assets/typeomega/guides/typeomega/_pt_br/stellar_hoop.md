@@ -15,7 +15,7 @@ O **Aro Estelar** é um anel que gira através da coroa da estrela de qualquer s
 A estrela fornece o calor enquanto a rede alimenta apenas os ímãs:
 - **Velocidade**: Opera **2×** mais rápido que máquinas padrão.
 - **Custo de EU**: Consome **50 %** do EU normal.
-- **Altura de Mergulho ($h$)**: Ajustável de **2 %** a **30 %** de $R_\odot$, em passos de **2 %**.
+- **Altura de Mergulho (h)**: Ajustável de **2 %** a **30 %** de R☉, em passos de **2 %**.
 - **Temperatura da Coroa**:
 
 <Latex expr="T(h) = T_{\text{base}} + \Delta T \cdot \left(1 - e^{-h/4\%}\right)" />
@@ -28,7 +28,7 @@ O paralelismo escala com a altura de mergulho e a fase:
 
 <Latex expr="P = P_0 \cdot e^{-(h - 2\%)/10\%}" />
 
-| Fase | Paralelismo Base ($P_0$) |
+| Fase | Paralelismo Base (P₀) |
 | --- | --- |
 | Fase 1 | 16 |
 | Fase 2 | 256 |

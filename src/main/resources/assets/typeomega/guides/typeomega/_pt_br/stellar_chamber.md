@@ -12,7 +12,7 @@ A **Câmara Estelar** contém a estrela da equipe e concede a ela um **orçament
 
 ## Orçamento de Manipulação
 
-Cada tipo de estrela possui um orçamento nominal <Latex expr="B_{kind}" /> (unidades/s) em sua massa nominal <Latex expr="M_{kind}" />:
+Cada tipo de estrela possui um orçamento nominal B\_kind (unidades/s) em sua massa nominal M\_kind:
 
 | Tipo de Estrela | Orçamento Nominal (unidades/s) |
 | --- | --- |
@@ -24,15 +24,15 @@ Cada tipo de estrela possui um orçamento nominal <Latex expr="B_{kind}" /> (uni
 | Gigante Azul | 10 |
 | Buraco Negro | 12 |
 
-O orçamento total cresce com a raiz quadrada da massa <Latex expr="M" /> da estrela:
+O orçamento total cresce com a raiz quadrada da massa M da estrela:
 
 <Latex expr="B = B_{kind} \cdot \sqrt{\frac{M}{M_{kind}}} \cdot m_{BVI}" />
 
-onde <Latex expr="m_{BVI} = 2" /> após desbloquear **Barrow BVI-** (e <Latex expr="1" /> caso contrário).
+onde m\_BVI = 2 após desbloquear **Barrow BVI-** (e 1 caso contrário).
 
 ## Divisão Proporcional e Penalidade sem Câmara
 
-As megaestruturas ligadas declaram sua demanda <Latex expr="D" /> a cada segundo. Acima do orçamento, todas desaceleram na mesma proporção sem destruir a estrela:
+As megaestruturas ligadas declaram sua demanda D a cada segundo. Acima do orçamento, todas desaceleram na mesma proporção sem destruir a estrela:
 
 <Latex expr="S = \min\!\left(1,\; \frac{B}{D}\right)" />
 

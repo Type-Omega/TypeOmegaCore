@@ -21,4 +21,4 @@ A **Esfera de Penrose** é uma esfera geodésica espelhada com anéis de Penrose
 
 <Latex expr="P = 2^{38}\;\text{EU/t} \cdot \frac{M}{M_\odot} \cdot \text{fração} \cdot a" />
 
-- **Spin e Dreno**: Ajustável em passos de **10 %**, até $a = 0{,}998$. Extrair spin desacelera o buraco negro; a saída para se o spin chegar a zero (alimente o HRAE-MC para acelerar novamente). O EU gerado vai diretamente para a rede Nexus.
+- **Spin e Dreno**: Ajustável em passos de **10 %**, até a = 0,998. Extrair spin desacelera o buraco negro; a saída para se o spin chegar a zero (alimente o HRAE-MC para acelerar novamente). O EU gerado vai diretamente para a rede Nexus.
