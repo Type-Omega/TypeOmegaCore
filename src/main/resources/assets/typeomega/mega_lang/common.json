@@ -218,5 +218,25 @@
   "Same channel = same star",
   "Mesmo canal = mesma estrela",
   "同频道 = 同一恒星"
+ ],
+ "typeomega.mega.ui.division.industrial": [
+  "Industrial Division",
+  "Divisão Industrial",
+  "工业事业部"
+ ],
+ "typeomega.mega.ui.division.planetary": [
+  "Planetary Division",
+  "Divisão Planetária",
+  "行星事业部"
+ ],
+ "typeomega.mega.ui.division.stellar": [
+  "Stellar Division",
+  "Divisão Estelar",
+  "恒星事业部"
+ ],
+ "typeomega.mega.ui.division.galactic": [
+  "Galactic Division",
+  "Divisão Galáctica",
+  "星系事业部"
  ]
 }

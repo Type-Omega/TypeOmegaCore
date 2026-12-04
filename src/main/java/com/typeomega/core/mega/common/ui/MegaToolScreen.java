@@ -176,8 +176,12 @@ public final class MegaToolScreen {
 
     /** Adds the integrated Field Manual tab (no fullscreen modal overlay). */
     public static void manualTab(ToolWindow window, String prefix, int lines, int perPage) {
-        ToolTheme theme = window.theme();
-        int pw = window.pageWidth(), ph = window.pageHeight();
+        window.tab(Component.translatable("typeomega.mega.ui.tab.manual"),
+                manualPage(window.theme(), window.pageWidth(), window.pageHeight(), prefix, lines, perPage));
+    }
+
+    /** The Field Manual as a page of {@code pw} x {@code ph}, paged by {@code perPage} lines. */
+    public static WidgetGroup manualPage(ToolTheme theme, int pw, int ph, String prefix, int lines, int perPage) {
         int pages = Math.max(1, (lines + perPage - 1) / perPage);
         int[] page = { 0 };
 
@@ -211,7 +215,7 @@ public final class MegaToolScreen {
         pane.addWidget(ToolControls.button(theme, ToolStyle.NORMAL, pw / 2 + 12, ph - 20, 36, 15,
                 Component.literal(">"), c -> page[0] = Math.min(pages - 1, page[0] + 1)));
         root.addWidget(pane);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.manual"), root);
+        return root;
     }
 
     /** A painted widget; the painter is made on first draw (see {@link LazyPainter}). */

@@ -15,7 +15,6 @@ import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
 import com.typeomega.lib.ui.tool.ToolTheme;
-import com.typeomega.lib.ui.tool.ToolWindow;
 
 import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalScreen.*;
 
@@ -26,21 +25,23 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class StellarChamberScreen {
 
     static final String P = "typeomega.stellar_chamber";
-    static final ToolTheme THEME = MegaToolScreen.theme("stellar_chamber", 0xFFFFC857, 0xFFFFF1C8, 0xFF140F0A,
-            0xFF6A4A20);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 6, PAGE_LINES = 4;
 
     private StellarChamberScreen() {}
 
     public static ModularUI create(StellarChamberMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m, () -> starName(m),
-                () -> MegaToolScreen.statusBadge(m, v(m, 6) > 0), () -> !m.isFormed() || v(m, 6) <= 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        var t = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-CHM", () -> v(m, 6) > 0);
+        t.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(t, m));
+        t.manual(P, MANUAL_LINES, PAGE_LINES);
+        return t.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, StellarChamberMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            StellarChamberMachine m) {
         int pw = window.pageWidth();
         var page = new WidgetGroup(0, 0, pw, window.pageHeight());
 

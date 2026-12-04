@@ -338,5 +338,10 @@
   "Sphere",
   "Esfera",
   "球壳"
+ ],
+ "gtna.ui.o.sl_rate": [
+  "Lifting rate",
+  "Taxa de extração",
+  "采掘速率"
  ]
 }

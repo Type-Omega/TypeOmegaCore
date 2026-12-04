@@ -1655,5 +1655,10 @@
   "typeomega.machine.stellar_chamber.tooltip.step_ask": "每座关联巨构索取 %s",
   "typeomega.machine.stellar_chamber.tooltip.step_sum": "恒星舱汇总需求并与预算比较",
   "typeomega.machine.stellar_chamber.tooltip.step_share": "超出预算时全部按同一比例减速：需求为两倍时为 %s",
-  "typeomega.machine.stellar_chamber.tooltip.conduits_term": "%s 条导管"
+  "typeomega.machine.stellar_chamber.tooltip.conduits_term": "%s 条导管",
+  "typeomega.mega.ui.division.industrial": "工业事业部",
+  "typeomega.mega.ui.division.planetary": "行星事业部",
+  "typeomega.mega.ui.division.stellar": "恒星事业部",
+  "typeomega.mega.ui.division.galactic": "星系事业部",
+  "gtna.ui.o.sl_rate": "采掘速率"
 }

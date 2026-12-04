@@ -31,7 +31,8 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class StarLifterScreen {
 
     static final String P = "typeomega.star_lifter";
-    static final ToolTheme THEME = MegaToolScreen.theme("lifter", 0xFFFF8A3D, 0xFFFFE3C8, 0xFF2A1D18, 0xFF6E3A22);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 20, PAGE_LINES = 5;
     private static final String[] SYMBOLS = { "H", "He", "O", "C", "Fe", "Ne", "N", "Si", "Mg", "Ni" };
     private static final int[] BAR = { 0xFFFF7A5A, 0xFFFFD27A, 0xFF7FD8FF, 0xFF9A9AA8, 0xFFC08060, 0xFFFF6AD0,
@@ -40,18 +41,18 @@ public final class StarLifterScreen {
     private StarLifterScreen() {}
 
     public static ModularUI create(StarLifterMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
-                () -> MegaScreen.tr(P, "mode." + m.mode().name().toLowerCase(Locale.ROOT)) + " · " +
-                        String.format("%.3f M☉", v(m, 3)),
-                () -> MegaToolScreen.statusBadge(m, v(m, 8) > 0),
-                () -> !m.isFormed() || !m.inPlace() || m.integrity() <= 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("gtna.ui.o.sl_star"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        var t = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-SLF", () -> v(m, 8) > 0);
+        t.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(t, m));
+        t.tab(com.typeomega.lib.ui.terminal.TerminalIcon.STAR, Component.translatable("gtna.ui.o.sl_star"),
+                telemetryTab(t, m));
+        t.manual(P, MANUAL_LINES, PAGE_LINES);
+        return t.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, StarLifterMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            StarLifterMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -89,7 +90,8 @@ public final class StarLifterScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, StarLifterMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            StarLifterMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.s.title"),
