@@ -35,10 +35,11 @@ public final class MegaScreenServerGameTests {
         var player = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "mega_screens"));
         BlockPos pos = new BlockPos(2, 2, 2);
         List<String> wrong = new ArrayList<>();
-        int checked = 0;
+        int checked = 0, registered = 0;
         for (String name : TypeOmegaMegastructures.ALL) {
             if (!(GTRegistries.MACHINES.get(TypeOmegaMod.id(name)) instanceof MultiblockMachineDefinition def))
                 continue;
+            registered++;
             h.setBlock(pos, def.getBlock().defaultBlockState());
             try {
                 var machine = ((IMachineBlockEntity) h.getBlockEntity(pos)).getMetaMachine();
@@ -52,7 +53,10 @@ public final class MegaScreenServerGameTests {
             h.setBlock(pos, Blocks.AIR.defaultBlockState());
         }
         h.assertTrue(wrong.isEmpty(), "screens that fail on the server: " + wrong);
-        h.assertTrue(checked > 0 || !TypeOmegaMegastructures.gtna(), "no megastructure screen was checked");
+        // EN: CI compiles against GTNA without it at runtime, so no megastructure registers there; skip then.
+        // PT: O CI compila contra o GTNA sem ele no runtime, então nenhuma mega é registrada lá; aí o teste passa.
+        // ZH: CI 编译时依赖 GTNA 但运行时没有它，因此不会注册任何巨构；此时跳过。
+        h.assertTrue(checked > 0 || registered == 0, "no megastructure screen was checked");
         h.succeed();
     }
 }
