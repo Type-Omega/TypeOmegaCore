@@ -3,14 +3,10 @@ package com.typeomega.core.mega.disintegrator;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -57,8 +53,7 @@ public final class DisintegratorScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 152, 152, Component.translatable(P + ".ui.cutaway_pane"),
                 () -> v(m, 0) < 0 ? "—" : String.format("%.1f%%", v(m, 1) * 100), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 144, 126,
-                () -> (g, x, y) -> cutaway(g, m, x + 72, y + 60)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 144, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 157, 0, 217, 152, Component.translatable(P + ".ui.target"),
@@ -121,29 +116,5 @@ public final class DisintegratorScreen {
     private static String ticker(DisintegratorMachine m) {
         if (v(m, 0) < 0) return MegaScreen.tr(P, m.erased() > 0 ? "erased" : "no_target", m.erased());
         return MegaScreen.tr(P, "pouring", sci(v(m, 5)), sci(v(m, 8)), sci(v(m, 10)));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void cutaway(GuiGraphics g, DisintegratorMachine m, int cx, int cy) {
-        if (v(m, 0) < 0) {
-            centre(g, MegaScreen.tr(P, "pick"), cx, cy - 4, THEME.textDim());
-            return;
-        }
-        double f = v(m, 1);
-        double[] edges = { 1, 1 - DisintegratorPhysics.CRUST, 1 - DisintegratorPhysics.MANTLE,
-                1 - DisintegratorPhysics.CORE };
-        int rMax = 44;
-        int left = (int) Math.round(rMax * Math.cbrt(Math.max(0, 1 - f)));
-        for (int l = 0; l < 4; l++) {
-            int r = (int) Math.round(rMax * Math.cbrt(edges[l]));
-            int colour = r > left ? 0xFF241828 : LAYER[l];
-            disc(g, cx, cy, r, colour);
-        }
-        if (left > 0) ellipse(g, cx, cy, left, left, THEME.text(), 0);
-        double t = MegaArt.time();
-        for (int k = 0; k < 24 && v(m, 7) > 0; k++) {
-            double a = k * 0.2618 + t * 1.3, rr = left + 2 + (t * 9 + k * 3) % 10;
-            px(g, cx + (int) Math.round(Math.cos(a) * rr), cy + (int) Math.round(Math.sin(a) * rr), THEME.accent());
-        }
     }
 }

@@ -3,14 +3,10 @@ package com.typeomega.core.mega.penrose;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -55,8 +51,7 @@ public final class PenroseScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 168, 152,
                 Component.literal(MegaScreen.tr(P, "phases", m.phases(), PenrosePhysics.PHASES)),
                 () -> String.format("a=%.3f", v(m, 1)), () -> 0xFFC78CFF);
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126,
-                () -> (g, x, y) -> sphereView(g, m, x + 80, y + 60)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 160, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 173, 0, 201, 152, Component.translatable(P + ".ui.draw_tip"),
@@ -111,22 +106,5 @@ public final class PenroseScreen {
         if (v(m, 4) > 0) return MegaScreen.tr(P, "output", sci(v(m, 2)));
         String idleKey = m.blocked().isEmpty() ? "idle.rings_incomplete" : "idle." + m.blocked();
         return MegaScreen.tr(P, idleKey);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void sphereView(GuiGraphics g, PenroseMachine m, int cx, int cy) {
-        if (!m.inPlace()) {
-            centre(g, MegaScreen.tr(P, "no_hole"), cx, cy - 4, RED);
-            return;
-        }
-        double t = MegaArt.time(), a = v(m, 1);
-        boolean active = v(m, 4) > 0;
-        disc(g, cx, cy, 12, 0xFF000000);
-        ellipse(g, cx, cy, 14, 14, active ? 0xFF8A6AE0 : 0xFF4A3A70, 0);
-        ellipse(g, cx, cy, 32, 32, THEME.accent(), 2);
-        double rot = t * (0.6 + a);
-        int rx = (int) Math.round(42 * Math.abs(Math.cos(rot * 0.3)) + 16);
-        ellipse(g, cx, cy, rx, 42, active ? 0xFF7CE8FF : 0xFF3E6880, 0);
-        ellipse(g, cx, cy, 42, rx, active ? 0xFFC78CFF : 0xFF563E80, 0);
     }
 }

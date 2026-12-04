@@ -10,7 +10,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -54,7 +53,7 @@ public final class NidavellirScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 166, 152, Component.translatable(P + ".ui.rings"),
                 () -> MegaScreen.tr(P, "speed", String.format("%.0f", v(m, 1))), () -> 0xFFBFE0FF);
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 158, 102, () -> (g, x, y) -> forge(g, m, x, y)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 158, 102));
         left.addWidget(MegaToolScreen.kpiCard(THEME, 6, 126, 154, 20, Component.translatable(P + ".ui.parallel"),
                 () -> String.format("%.0f×", v(m, 0)), () -> THEME.accent()));
         page.addWidget(left);
@@ -113,48 +112,6 @@ public final class NidavellirScreen {
             return MegaScreen.tr(P, "idle." + (m.blocked().isEmpty() ? "no_recipe" : m.blocked()));
         return m.recipe().substring(m.recipe().indexOf(':') + 1) + " · " +
                 MegaScreen.tr(P, "crafts", String.format("%.0f", v(m, 4)), sci(v(m, 5)));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void forge(GuiGraphics g, NidavellirMachine m, int x, int y) {
-        int cx = x + 79, cy = y + 48;
-        double t = MegaArt.time();
-        boolean on = v(m, 8) > 0, magnetar = v(m, 6) > 0;
-        int[] radii = { 8, 15, 23, 31, 40 };
-        double[] periods = { 24, -40, 70, -110, 0 };
-        int phases = m.phases();
-        for (int i = 0; i < radii.length; i++) {
-            boolean built = i == 0 || i == 4 || i == 1 && phases >= 2 || i == 2 && phases >= 4 || i == 3 && phases >= 5;
-            int r = radii[i];
-            int colour = !built ? 0xFF2A2620 : i == 1 ? 0xFFC08A40 : 0xFF6A7088;
-            ellipse(g, cx, cy, r, (int) Math.round(r * 0.55), colour, 0);
-            if (!built) continue;
-            double turn = periods[i] == 0 ? 0 : t * 2 * Math.PI / periods[i];
-            for (int k = 0; k < 14; k++) {
-                double a = turn + k * 2 * Math.PI / 14;
-                px(g, cx + (int) Math.round(Math.cos(a) * r), cy + (int) Math.round(Math.sin(a) * r * 0.55),
-                        0xFFFFE8B0);
-            }
-        }
-        if (phases >= 3) {
-            double ax = Math.cos(Math.toRadians(-35)), ay = Math.sin(Math.toRadians(-35)) * 0.55;
-            line(g, cx + (int) Math.round(ax * 5), cy + (int) Math.round(ay * 5), cx + (int) Math.round(ax * 40),
-                    cy + (int) Math.round(ay * 40), 0xFF9AB8C8);
-            for (int k = 0; k < 4; k++) {
-                double d = 12 + 8 * k, pulse = on ? Math.max(0, Math.sin(t * 4 - k * 0.9)) : 0;
-                int px = cx + (int) Math.round(ax * d), py = cy + (int) Math.round(ay * d);
-                g.fill(px - 1, py - 2, px + 2, py + 3, 0xFF6A8A98);
-                if (pulse > 0.2) glow(g, px, py, 4, 0xFF80FFF0, pulse);
-            }
-        }
-        if (magnetar) {
-            double sweep = t * Math.PI;
-            int bx = cx + (int) Math.round(Math.cos(sweep) * 44), by = cy + (int) Math.round(Math.sin(sweep) * 24);
-            MegaArt.beam(g, cx, cy, bx, by, 0xFFBFE0FF);
-            MegaArt.beam(g, cx, cy, 2 * cx - bx, 2 * cy - by, 0xFFBFE0FF);
-        }
-        MegaArt.star(g, cx, cy, 4, 600000);
-        if (v(m, 7) > 0) right(g, MegaScreen.tr(P, "wind"), x + 154, y + 2, GREEN);
     }
 
     @OnlyIn(Dist.CLIENT)

@@ -10,7 +10,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -53,8 +52,7 @@ public final class YggdrasilScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 148, 152, Component.translatable(P + ".ui.layer"),
                 () -> String.format("%.1f H", m.depth()), () -> 0xFFFFD27A);
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 140, 84,
-                () -> (g, x, y) -> planet(g, m, x + 70, y + 40)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 140, 84));
         left.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 108, 65, 16,
                 Component.translatable(P + ".ui.higher"), c -> MegaScreen.act(m, "higher", c)));
         left.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 77, 108, 65, 16,
@@ -118,20 +116,6 @@ public final class YggdrasilScreen {
             return MegaScreen.tr(P, "idle." + (m.blocked().isEmpty() ? "no_recipe" : m.blocked()));
         return m.recipe().substring(m.recipe().indexOf(':') + 1) + " · " +
                 MegaScreen.tr(P, "crafts", String.format("%.0f", v(m, 5)), sci(v(m, 6)));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void planet(GuiGraphics g, YggdrasilMachine m, int cx, int cy) {
-        MegaArt.planet(g, cx, cy, 26, 0xFF5AB080, 0xFF1E4A70);
-        double t = MegaArt.time();
-        int r = 38 - (int) Math.round(m.depth() * 1.1);
-        boolean on = v(m, 7) > 0;
-        for (int k = 0; k < 40; k++) {
-            double a = 2 * Math.PI * k / 40 + t * 0.15;
-            int px = cx + (int) Math.round(Math.cos(a) * r), py = cy + (int) Math.round(Math.sin(a) * r * 0.32);
-            if (Math.sin(a) < 0 && Math.abs(px - cx) < 25) continue;
-            g.fill(px, py, px + 2, py + 2, on && (k + (int) (t * 4)) % 6 == 0 ? 0xFFFFFFFF : THEME.accent());
-        }
     }
 
     @OnlyIn(Dist.CLIENT)

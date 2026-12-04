@@ -3,14 +3,10 @@ package com.typeomega.core.mega.seeder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -54,8 +50,7 @@ public final class SeederScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 168, 152,
                 Component.literal(MegaScreen.tr(P, "phases", m.phases(), SeederPhysics.PHASES)),
                 () -> String.format("%.2fx", v(m, 1)), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 160, 126,
-                () -> (g, x, y) -> seederView(g, m, x + 80, y + 60)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 160, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 173, 0, 201, 152, Component.translatable(P + ".ui.flux_tip"),
@@ -110,20 +105,5 @@ public final class SeederScreen {
         if (v(m, 5) > 0) return MegaScreen.tr(P, "crafted", (long) v(m, 3), (int) v(m, 0));
         String idleKey = m.blocked().isEmpty() ? "idle.ready" : "idle." + m.blocked();
         return MegaScreen.tr(P, idleKey);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void seederView(GuiGraphics g, SeederMachine m, int cx, int cy) {
-        if (!m.inPlace()) {
-            centre(g, MegaScreen.tr(P, "no_system"), cx, cy - 4, RED);
-            return;
-        }
-        double t = MegaArt.time();
-        boolean active = v(m, 5) > 0;
-        disc(g, cx, cy, 12, active ? 0xFF1F6B48 : 0xFF163828);
-        ellipse(g, cx, cy, 18, 18, THEME.accent(), 2);
-        int rx = (int) Math.round(38 * Math.abs(Math.cos(t * 0.5)) + 16);
-        ellipse(g, cx, cy, rx, 38, active ? 0xFF6EF5A8 : 0xFF2E6B4A, 0);
-        ellipse(g, cx, cy, 38, rx, active ? 0xFF42D6B8 : 0xFF225248, 0);
     }
 }

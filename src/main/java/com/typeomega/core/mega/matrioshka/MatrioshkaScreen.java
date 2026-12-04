@@ -10,7 +10,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -56,8 +55,7 @@ public final class MatrioshkaScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 148, 152,
                 Component.literal(tr("phases", m.phases(), MatrioshkaShells.PHASES)),
                 () -> tr("clock", m.clockPct()), () -> m.clockPct() > 100 ? 0xFFFACC15 : THEME.textDim());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 140, 126,
-                () -> (g, x, y) -> shellsArt(g, m, x + 70, y + 60)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 140, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 153, 0, 221, 152, Component.literal(tr("cwu")),
@@ -163,21 +161,6 @@ public final class MatrioshkaScreen {
         if (broken != 0) return tr("fracture_warning", Integer.bitCount(broken));
         if (overheated != 0) return tr("overheat_warning", Integer.bitCount(overheated));
         return tr("psi", sci(m.psi())) + " · " + tr("psi_rate", sci(v(m, 7)));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void shellsArt(GuiGraphics g, MatrioshkaBrainMachine m, int cx, int cy) {
-        double time = MegaArt.time();
-        if (m.inNexusSystem()) MegaArt.star(g, cx, cy, 7, 5800);
-        else disc(g, cx, cy, 6, 0xFF4A4050);
-        for (int p = 1; p <= MatrioshkaShells.PHASES; p++) {
-            boolean built = p <= m.phases();
-            int r = 12 + p * 8;
-            int colour = !built ? 0xFF2A3044 : fractured(m, p) ? 0xFF5A1A1A :
-                    hot(m, p) && (int) (time * 3) % 2 == 0 ? RED : heat(temp(m, p));
-            double spin = m.isRunning() ? time * (0.25 + 0.12 * p) * (p % 2 == 0 ? -1 : 1) : 0;
-            ring(g, cx, cy, r, TILT[p - 1], spin, colour, built ? 0 : 3);
-        }
     }
 
     @OnlyIn(Dist.CLIENT)

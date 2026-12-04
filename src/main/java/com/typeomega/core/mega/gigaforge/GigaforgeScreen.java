@@ -3,14 +3,10 @@ package com.typeomega.core.mega.gigaforge;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -55,7 +51,7 @@ public final class GigaforgeScreen {
                 Component.translatable(P + ".ui.phases", m.phases(), GigaforgePhysics.PHASES),
                 () -> m.phases() + "/" + GigaforgePhysics.PHASES, () -> THEME.accent());
         left.addWidget(
-                MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, () -> (g, x, y) -> rig(g, m, x, y + 12)));
+                com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 170, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 183, 0, 191, 152, Component.translatable(P + ".ui.rate_tip"),
@@ -110,24 +106,5 @@ public final class GigaforgeScreen {
     private static String ticker(GigaforgeMachine m) {
         if (v(m, 5) > 0) return MegaScreen.tr(P, "extracting", String.format("%.0f", v(m, 2)), sci(v(m, 3)));
         return MegaScreen.tr(P, "idle." + (m.blocked().isEmpty() ? "no_neutron_star" : m.blocked()));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void rig(GuiGraphics g, GigaforgeMachine m, int x, int y) {
-        int cx = x + 85, cy = y + 36;
-        boolean on = v(m, 5) > 0, hasStar = v(m, 0) > 0;
-        int phases = m.phases();
-        g.fill(cx - 12, cy - 12, cx + 12, cy + 12, 0xFF3E4E60);
-        if (phases >= 2) {
-            ellipse(g, cx, cy - 4, 22, 5, 0xFF80C8E8, 0);
-            ellipse(g, cx, cy, 24, 6, 0xFF80C8E8, 0);
-            ellipse(g, cx, cy + 4, 22, 5, 0xFF80C8E8, 0);
-        }
-        if (phases >= 3) {
-            g.fill(cx - 4, cy + 12, cx + 4, cy + 28, 0xFF5A6B7D);
-            if (on) MegaArt.beam(g, cx, cy + 28, cx, y + 84, 0xFF80F0FF);
-        }
-        if (hasStar) MegaArt.star(g, cx, y + 86, 5, 600000);
-        text(g, MegaScreen.tr(P, hasStar ? "star_ok" : "no_star"), x + 4, y - 6, hasStar ? 0xFF80F0FF : RED, true);
     }
 }

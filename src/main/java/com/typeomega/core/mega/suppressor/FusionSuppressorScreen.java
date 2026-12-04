@@ -62,8 +62,8 @@ public final class FusionSuppressorScreen {
 
         var starPane = MegaToolScreen.pane(THEME, 219, 0, 155, 102,
                 Component.literal("★"), () -> String.format("%.1f M☉", v(m, 2)), () -> 0xFFFFD27A);
-        starPane.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 147, 78,
-                () -> (g, x, y) -> star(g, m, x + 73, y + 39)));
+        starPane.addWidget(
+                com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 147, 78));
         page.addWidget(starPane);
 
         var botLeft = MegaToolScreen.pane(THEME, 0, 106, 130, 46, Component.translatable(P + ".ui.deficit"),
@@ -144,15 +144,5 @@ public final class FusionSuppressorScreen {
             if (prev >= 0) line(g, x + i, prev, x + i + 1, yy, THEME.accent());
             prev = yy;
         }
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void star(GuiGraphics g, FusionSuppressorMachine m, int cx, int cy) {
-        Kind k = m.starKind();
-        if (k == Kind.BLACK_HOLE) MegaArt.blackHole(g, cx, cy, 9, 9000);
-        else if (k == Kind.NEUTRON_STAR) MegaArt.star(g, cx, cy, 4, 600000);
-        else if (k != Kind.NONE)
-            MegaArt.star(g, cx, cy, (int) Math.round(Math.max(8, Math.min(26, 14 * v(m, 7)))), v(m, 3));
-        if (m.event() == 1 && m.eventSeconds() < 30) MegaArt.field(g, cx, cy, 10 + m.eventSeconds(), 0xFFFFB070);
     }
 }

@@ -10,7 +10,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -54,8 +53,7 @@ public final class HraeScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 146, 152, Component.translatable(P + ".ui.horizon"),
                 () -> String.format("a=%.3f", v(m, 1)), () -> 0xFFC78CFF);
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 138, 126,
-                () -> (g, x, y) -> kerr(g, m, x + 69, y + 54)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 138, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 151, 0, 223, 152, Component.translatable(P + ".ui.streams"),
@@ -111,33 +109,6 @@ public final class HraeScreen {
         if (!m.inPlace()) return MegaScreen.tr(P, "no_hole");
         if (v(m, 8) > 0) return MegaScreen.tr(P, "feeding", String.format("%.1f", v(m, 8)));
         return MegaScreen.tr(P, "idle_feed");
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void kerr(GuiGraphics g, HraeMachine m, int cx, int cy) {
-        if (!m.inPlace()) {
-            centre(g, MegaScreen.tr(P, "no_hole"), cx, cy - 4, RED);
-            return;
-        }
-        double t = MegaArt.time(), a = v(m, 1);
-        double scale = 4;
-        double rPlus = 1 + Math.sqrt(1 - a * a), isco = Math.max(1, v(m, 3));
-        int hole = (int) Math.round(rPlus * scale);
-        int inner = (int) Math.round(isco * scale);
-        boolean fed = v(m, 4) > 0;
-        for (int k = 0; k < 1200; k++) {
-            double rr = inner + (k % 36) * 1.0;
-            double ang = k * 0.61803 * 2 * Math.PI + t * (1.5 + 2 * a) * Math.pow(inner / rr, 1.5);
-            double heat = Math.pow(inner / rr, 0.75);
-            int c = MegaArt.rgb(new float[] { 1f, (float) (0.35 + 0.55 * heat), (float) (0.1 + 0.5 * heat) },
-                    (fed ? 0.4 + 0.8 * heat : 0.15 + 0.3 * heat));
-            px(g, cx + (int) Math.round(Math.cos(ang) * rr), cy + (int) Math.round(Math.sin(ang) * rr), c);
-        }
-        ellipse(g, cx, cy, 2 * scale, 2 * scale, 0xFF8A6AE0, 2);
-        ellipse(g, cx, cy, inner, inner, 0xFFFFE0A0, 3);
-        disc(g, cx, cy, hole, 0xFF000000);
-        ellipse(g, cx, cy, hole + 1, hole + 1, 0xFFFFD0A0, 0);
-        centre(g, MegaScreen.tr(P, "isco", String.format("%.2f", isco)), cx, cy + 56, THEME.textDim());
     }
 
     @OnlyIn(Dist.CLIENT)

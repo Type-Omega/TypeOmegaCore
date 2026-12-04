@@ -10,7 +10,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -60,7 +59,7 @@ public final class StellarChamberScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 178, 152, Component.translatable(P + ".ui.hologram"),
                 () -> starName(m), () -> THEME.accent());
         left.addWidget(
-                MegaToolScreen.paint(4, ToolControls.PANE_TOP, 170, 126, () -> (g, x, y) -> hologram(g, m, x, y)));
+                com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 170, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 183, 0, 191, 152, Component.translatable(P + ".ui.budget"),
@@ -114,22 +113,6 @@ public final class StellarChamberScreen {
     private static String why(StellarChamberMachine m) {
         if (!m.isFormed()) return "unformed";
         return m.blocked().isEmpty() ? "no_star" : m.blocked();
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void hologram(GuiGraphics g, StellarChamberMachine m, int x, int y) {
-        int cx = x + 85, cy = y + 58;
-        boolean on = v(m, 6) > 0;
-        double t = (System.currentTimeMillis() % 60000) / 1000.0;
-        // EN: The three gimbal rings of shape A, each turning about its own axis (as tracks.json does in the world).
-        // PT: Os três anéis de cardã da forma A, cada um girando no próprio eixo (como o tracks.json faz no mundo).
-        // ZH: 形态 A 的三个万向环，各自绕自身轴旋转（与世界中 tracks.json 的动画一致）。
-        int ring = on ? 0xFFFFC857 : 0xFF6A5A40;
-        ellipse(g, cx, cy, 30, 30 * Math.abs(Math.cos(t * 0.7)), ring, 0);
-        ellipse(g, cx, cy, 38 * Math.abs(Math.cos(t * 0.5)), 38, ring, 0);
-        ellipse(g, cx, cy, 46, 14, ring, on ? 0 : 3);
-        if (on) MegaArt.star(g, cx, cy, 10, v(m, 7));
-        else text(g, Component.translatable(P + ".idle." + why(m)).getString(), x + 4, y + 112, RED, true);
     }
 
     @OnlyIn(Dist.CLIENT)

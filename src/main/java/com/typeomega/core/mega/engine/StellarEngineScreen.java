@@ -58,8 +58,7 @@ public final class StellarEngineScreen {
         var left = MegaToolScreen.pane(THEME, 0, 0, 148, 152, Component.literal(tr("caplan")),
                 () -> v(m, 6) > 0 ? "ON" : m.caplanOn() ? "WAIT" : "OFF",
                 () -> v(m, 6) > 0 ? GREEN : m.caplanOn() ? YELLOW : THEME.textDim());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 140, 126,
-                () -> (g, x, y) -> engineView(g, m, x, y)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 140, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 153, 0, 221, 152, Component.literal(region(curRegion(m))),
@@ -120,53 +119,6 @@ public final class StellarEngineScreen {
         if (v(m, 6) > 0) return tr("plasma", String.format("%.0f", v(m, 9)), String.format("%.0f", v(m, 10)));
         if (m.caplanOn() && m.phases() >= 4) return tr("no_power");
         return region(curRegion(m));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void engineView(GuiGraphics g, StellarEngineMachine m, int x, int y) {
-        double time = MegaArt.time();
-        int phases = m.phases();
-        int sx = x + 36, sy = y + 60;
-        int cage = 0xFF5A7184;
-        for (int k = 0; k < 4; k++) {
-            int dy = 10 + k * 7;
-            for (int t = 0; t <= 60; t++) {
-                double u = t / 60.0;
-                int px = (int) Math.round(sx - 16 + u * 64);
-                int py = (int) Math.round(dy * Math.sin(Math.PI * Math.pow(u, 0.8)) * 1.6);
-                px(g, px, sy - py, cage);
-                px(g, px, sy + py, cage);
-            }
-        }
-        if (m.inPlace()) MegaArt.star(g, sx, sy, 9, 5800);
-        else disc(g, sx, sy, 8, 0xFF4A4050);
-        if (phases >= 2) for (int t = -22; t <= 22; t++) {
-            int px = sx - 22 + (int) Math.round(t * t / 60.0);
-            px(g, px, sy + t, 0xFFCFEFFF);
-            px(g, px + 1, sy + t, 0xFF6E9AB4);
-        }
-        if (phases >= 3) {
-            double a = time * 0.8;
-            ellipse(g, sx, sy, 4, 24, 0xFF4A86A6, 0);
-            int my = sy + (int) Math.round(24 * Math.sin(a));
-            g.fill(sx - 1, my - 1, sx + 2, my + 2, 0xFF9FD8FF);
-        }
-        int ex = sx + 50;
-        if (phases >= 4) {
-            g.fill(ex, sy - 7, ex + 24, sy + 8, 0xFF6A4A8A);
-            for (int k = 0; k < 4; k++) g.fill(ex + 3 + k * 6, sy - 7, ex + 4 + k * 6, sy + 8, 0xFFC08A3A);
-        }
-        if (phases >= 5)
-            for (int t = 0; t < 8; t++) g.fill(ex + 24 + t, sy - 4 - t, ex + 25 + t, sy + 5 + t, 0xFF8A93A8);
-        if (v(m, 6) > 0) {
-            for (int k = 0; k < 32; k++) {
-                double f = (k + (time * 12) % 1) / 32.0;
-                int jx = ex + 32 + (int) (f * 14);
-                int r = 2 + (int) (f * 4);
-                g.fill(jx, sy - r, jx + 1, sy + r + 1, dim(PLASMA, 1 - f * 0.8));
-            }
-            for (int t = 0; t < 30; t += 3) px(g, ex - 2 - t - (int) (time * 20) % 3, sy, 0xFFFF9A6A);
-        }
     }
 
     @OnlyIn(Dist.CLIENT)
