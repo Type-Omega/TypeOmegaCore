@@ -28,6 +28,8 @@ import java.util.List;
 
 import static com.typeomega.core.data.TypeOmegaTooltips.finish;
 import static com.typeomega.core.data.TypeOmegaTooltips.own;
+import static com.typeomega.core.data.TypeOmegaTooltips.shared;
+import static com.typeomega.core.data.TypeOmegaTooltips.start;
 import static com.typeomega.core.data.tooltip.Fmt.num;
 import static com.typeomega.core.data.tooltip.Fmt.pct;
 import static com.typeomega.core.data.tooltip.Fmt.pow2;
@@ -38,7 +40,11 @@ import static com.typeomega.core.data.tooltip.StellarTooltips.repair;
 import static com.typeomega.lib.tooltip.TooltipArg.bonus;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.fluid;
+import static com.typeomega.lib.tooltip.TooltipArg.highlight;
+import static com.typeomega.lib.tooltip.TooltipArg.malus;
+import static com.typeomega.lib.tooltip.TooltipArg.mechanic;
 import static com.typeomega.lib.tooltip.TooltipArg.parallels;
+import static com.typeomega.lib.tooltip.TooltipArg.scale;
 import static com.typeomega.lib.tooltip.TooltipArg.speed;
 import static com.typeomega.lib.tooltip.TooltipArg.time;
 import static com.typeomega.lib.tooltip.TooltipArg.value;
@@ -120,17 +126,32 @@ public final class MegaTooltips {
 
     private static List<Component> stellarChamber() {
         String id = "stellar_chamber";
-        var b = begin(id, "star_lifting", "megastructure")
-                .line(own(id, "purpose"))
-                .line(own(id, "budget"),
-                        value(num(StarBudget.budget(Kind.YELLOW_DWARF, Kind.YELLOW_DWARF.mass, false))),
-                        value(num(StarBudget.budget(Kind.BLUE_GIANT, Kind.BLUE_GIANT.mass, false))))
-                .line(own(id, "share"), value(num(StarBudget.DEFAULT_DEMAND)))
-                .line(own(id, "without"), value(pct(StarBudget.NO_CHAMBER_YIELD)))
-                .line(own(id, "barrow"))
+        // EN: The budget is this machine's one new concept (D-474): pink, underlined the first time, with the gem icon.
+        // PT: O orçamento é o conceito novo desta máquina (D-474): rosa, sublinhado na primeira vez, com o ícone de
+        // gema.
+        // ZH: 预算是这台机器唯一的新概念（D-474）：粉色，首次出现时加下划线，并带宝石图标。
+        var b = start("star_lifting", "megastructure")
+                .line(own(id, "purpose"), mechanic(own(id, "budget_term")))
+                .line(shared("mega.phases"), value(5))
+                .separator()
+                .line(own(id, "budget"), rate(StarBudget.budget(Kind.YELLOW_DWARF, Kind.YELLOW_DWARF.mass, false)),
+                        rate(StarBudget.budget(Kind.BLUE_GIANT, Kind.BLUE_GIANT.mass, false)))
+                .steps(own(id, "step_ask").component(rate(StarBudget.DEFAULT_DEMAND)),
+                        own(id, "step_sum").component(),
+                        own(id, "step_share").component(malus(pct(0.5))))
+                .line(own(id, "without"), malus(pct(StarBudget.NO_CHAMBER_YIELD)))
+                .separator()
+                .line(own(id, "barrow"), scale("Barrow BV-"), scale("Barrow BVI-"), bonus(times(2)))
                 .line(own(id, "one"))
-                .line(own(id, "conduits"), value(com.typeomega.core.mega.chamber.StellarChamberMachine.CONDUITS));
+                .line(own(id, "conduits"), highlight(own(id, "conduits_term")
+                        .component(value(com.typeomega.core.mega.chamber.StellarChamberMachine.CONDUITS))));
         return finish(b, id);
+    }
+
+    /** A manipulation rate, with the unique-mechanic icon in its pink. */
+    private static Component rate(double perSecond) {
+        return com.typeomega.lib.tooltip.TooltipArg.icon(com.typeomega.lib.tooltip.TooltipIcon.MECHANIC,
+                num(perSecond) + "/s", net.minecraft.ChatFormatting.LIGHT_PURPLE);
     }
 
     private static List<Component> neutroniumGigaforge() {

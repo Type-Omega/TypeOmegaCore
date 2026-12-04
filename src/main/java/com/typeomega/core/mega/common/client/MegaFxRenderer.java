@@ -37,7 +37,8 @@ final class MegaFxRenderer {
 
     /**
      * Debug mask bits: 1 photosphere, 2 corona, 4 wide bloom, 8 prominences, 16 jets, 32 beams, 64 fields, 128 disks,
-     * 256 holes, 512 planets, 1024 glows, 2048 streams, arcs, orbits and wells.
+     * 256 holes, 512 planets, 1024 glows, 2048 streams, arcs, orbits and wells; 4096 the 3D model overlay,
+     * 8192 the gravitational lens, 16384 every megastructure draw.
      */
     static boolean hidden(int bit) {
         return (debugMask & bit) != 0;

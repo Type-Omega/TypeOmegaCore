@@ -65,11 +65,19 @@ public final class MechanicTooltipGameTests {
                 continue;
             }
             List<Component> lines = TypeOmegaTooltips.build(id);
-            long mechanic = lines.stream().filter(l -> l.getStyle().getColor() != null &&
-                    (l.getStyle().getColor().equals(net.minecraft.network.chat.TextColor.fromLegacyFormat(
-                            ChatFormatting.GRAY)) ||
-                            l.getStyle().getColor().equals(net.minecraft.network.chat.TextColor.fromLegacyFormat(
-                                    ChatFormatting.RED))))
+            // EN: Numbered steps (①②③, white number then grey text) are mechanic lines too.
+            // PT: Passos numerados (①②③, número branco e texto cinza) também são linhas de mecânica.
+            // ZH: 编号步骤（①②③，白色序号加灰色文字）同样算作机制行。
+            long mechanic = lines
+                    .stream().filter(l -> !l.getString().isEmpty() && l.getString().codePointAt(0) >= 0x2460 &&
+                            l.getString().codePointAt(0) <= 0x2473 ||
+                            l.getStyle().getColor() != null &&
+                                    (l.getStyle().getColor()
+                                            .equals(net.minecraft.network.chat.TextColor.fromLegacyFormat(
+                                                    ChatFormatting.GRAY)) ||
+                                            l.getStyle().getColor()
+                                                    .equals(net.minecraft.network.chat.TextColor.fromLegacyFormat(
+                                                            ChatFormatting.RED))))
                     .count() - 1;
             int min = mega(lines) ? MIN_MEGA : MIN_FACTORY;
             boolean humor = lines.stream().anyMatch(l -> l.getStyle().isItalic() &&

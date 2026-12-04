@@ -71,7 +71,12 @@ public final class MegaRenderer {
     private MegaRenderer() {}
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (MegaFxRenderer.hidden(16384)) {
+            QUEUE.clear();
+            return;
+        }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            if (MegaFxRenderer.hidden(8192)) return;
             MegaLens.apply(new Matrix4f(event.getProjectionMatrix()));
             return;
         }
@@ -107,7 +112,7 @@ public final class MegaRenderer {
                 // EN: Draw the 3D overlay model when enabled and present; otherwise fall back to block rings.
                 // PT: Desenha o modelo 3D por cima quando ligado e presente; senão cai no render de blocos.
                 // ZH: 启用且存在模型时绘制 3D 叠加模型；否则回退到方块环渲染。
-                if (!MegaRenderConfig.modelOverlayEnabled() ||
+                if (!MegaRenderConfig.modelOverlayEnabled() || MegaFxRenderer.hidden(4096) ||
                         !MegaModelRenderer.draw(m, baked.pivot, baked.axes, motion, event.getPoseStack(), cam,
                                 projection, event.getFrustum(), seconds, drawFx)) {
                     drawRings(m, baked, motion, event.getPoseStack(), cam, projection, seconds);
