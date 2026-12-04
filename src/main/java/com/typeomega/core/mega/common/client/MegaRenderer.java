@@ -71,7 +71,12 @@ public final class MegaRenderer {
     private MegaRenderer() {}
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (MegaFxRenderer.hidden(16384)) {
+            QUEUE.clear();
+            return;
+        }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            if (MegaFxRenderer.hidden(8192)) return;
             MegaLens.apply(new Matrix4f(event.getProjectionMatrix()));
             return;
         }
@@ -107,7 +112,7 @@ public final class MegaRenderer {
                 // EN: Draw the 3D overlay model when enabled and present; otherwise fall back to block rings.
                 // PT: Desenha o modelo 3D por cima quando ligado e presente; senão cai no render de blocos.
                 // ZH: 启用且存在模型时绘制 3D 叠加模型；否则回退到方块环渲染。
-                if (!MegaRenderConfig.modelOverlayEnabled() ||
+                if (!MegaRenderConfig.modelOverlayEnabled() || MegaFxRenderer.hidden(4096) ||
                         !MegaModelRenderer.draw(m, baked.pivot, baked.axes, motion, event.getPoseStack(), cam,
                                 projection, event.getFrustum(), seconds, drawFx)) {
                     drawRings(m, baked, motion, event.getPoseStack(), cam, projection, seconds);
@@ -276,7 +281,15 @@ public final class MegaRenderer {
         @Override
         public void render(MegaMachine machine, float partialTicks, PoseStack poseStack,
                            MultiBufferSource buffer, int light, int overlay) {
-            if (machine.getLevel() != null && machine.isFormed()) {
+            // EN: Only machines of the world being played: a guide or preview scene (GuideME, EMI) has its own
+            // level and redraws the controller every frame; queuing it drew the effects in the world and played
+            // its sounds.
+            // PT: Só máquinas do mundo em jogo: uma cena de guia ou prévia (GuideME, EMI) tem um level próprio e
+            // redesenha o controlador a cada quadro; enfileirá-la desenhava os efeitos no mundo e tocava os sons.
+            // ZH: 仅处理当前游玩世界中的机器：指南或预览场景（GuideME、EMI）有自己的 level 且每帧重绘控制器；
+            // 将其加入队列会在世界中绘制特效并播放声音。
+            if (machine.getLevel() != null && machine.getLevel() == Minecraft.getInstance().level &&
+                    machine.isFormed()) {
                 QUEUE.put(machine.getPos().immutable(), machine);
                 MegaSoundClient.observe(machine);
             }

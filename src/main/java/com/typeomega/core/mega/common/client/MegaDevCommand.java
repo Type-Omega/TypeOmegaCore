@@ -19,7 +19,37 @@ public final class MegaDevCommand {
     private MegaDevCommand() {}
 
     public static void register(RegisterClientCommandsEvent event) {
-        if (net.minecraftforge.fml.loading.FMLEnvironment.production) return;
+        // EN: The effect mask is client-only and changes no game state, so players can use it to report render bugs.
+        // PT: A máscara de efeitos é só do cliente e não muda o jogo, então jogadores podem usá-la para relatar bugs.
+        // ZH: 效果掩码仅作用于客户端且不改变游戏状态，玩家可用它来报告渲染问题。
+        event.getDispatcher().register(Commands.literal("typeomega_fx_debug").then(Commands
+                .argument("mask", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0)).executes(ctx -> {
+                    MegaFxRenderer.debugMask = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,
+                            "mask");
+                    return 1;
+                })));
+        // EN: Outside dev only with -Dtypeomega.dev=true (the headless bench runs a production-like pack).
+        // PT: Fora do dev só com -Dtypeomega.dev=true (a bancada headless roda um pack como o de produção).
+        // ZH: 非开发环境仅在 -Dtypeomega.dev=true 时启用（无头测试台运行接近正式版的整合包）。
+        if (net.minecraftforge.fml.loading.FMLEnvironment.production && !Boolean.getBoolean("typeomega.dev")) return;
+        // /typeomega_dev_build <machine> <pos> <phases>: places a megastructure facing north and forms it.
+        event.getDispatcher().register(Commands.literal("typeomega_dev_build")
+                .then(Commands.argument("machine", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                .then(Commands.argument("phases", com.mojang.brigadier.arguments.IntegerArgumentType
+                                        .integer(1, 9)).executes(ctx -> {
+                                            var mc = Minecraft.getInstance();
+                                            var server = mc.getSingleplayerServer();
+                                            if (server == null || mc.player == null) return 0;
+                                            var id = net.minecraft.commands.arguments.ResourceLocationArgument
+                                                    .getId(ctx, "machine");
+                                            var pos = BlockPosArgument.getBlockPos(ctx, "pos");
+                                            int phases = com.mojang.brigadier.arguments.IntegerArgumentType
+                                                    .getInteger(ctx, "phases");
+                                            var dim = mc.player.level().dimension();
+                                            server.execute(() -> build(server.getLevel(dim), id, pos, phases));
+                                            return 1;
+                                        })))));
         event.getDispatcher().register(Commands.literal("typeomega_dev_open")
                 .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ctx -> {
                     var mc = Minecraft.getInstance();
@@ -59,12 +89,6 @@ public final class MegaDevCommand {
                                     });
                                     return 1;
                                 }))));
-        event.getDispatcher().register(Commands.literal("typeomega_fx_debug").then(Commands
-                .argument("mask", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0)).executes(ctx -> {
-                    MegaFxRenderer.debugMask = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,
-                            "mask");
-                    return 1;
-                })));
         event.getDispatcher().register(Commands.literal("typeomega_dev_power")
                 .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ctx -> {
                     var mc = Minecraft.getInstance();
@@ -119,5 +143,37 @@ public final class MegaDevCommand {
                                             });
                                             return 1;
                                         })))));
+    }
+
+    private static void build(net.minecraft.server.level.ServerLevel level, net.minecraft.resources.ResourceLocation id,
+                              net.minecraft.core.BlockPos controller, int phases) {
+        if (level == null || !(com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES
+                .get(id) instanceof com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition def))
+            return;
+        var state = def.getBlock().defaultBlockState();
+        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        if (state.hasProperty(facing)) state = state.setValue(facing, net.minecraft.core.Direction.NORTH);
+        level.setBlock(controller, state, 3);
+        if (!(MetaMachine.getMachine(level, controller) instanceof com.typeomega.core.mega.common.MegaMachine m) ||
+                m.shape() == null)
+            return;
+        var shape = m.shape();
+        int reach = Math.max(shape.nx, Math.max(shape.ny, shape.nz)) + 2;
+        for (int cx = (controller.getX() - reach) >> 4; cx <= (controller.getX() + reach) >> 4; cx++)
+            for (int cz = (controller.getZ() - reach) >> 4; cz <= (controller.getZ() + reach) >> 4; cz++)
+                level.setChunkForced(cx, cz, true);
+        for (int i = 0; i < shape.nz; i++)
+            for (int j = 0; j < shape.ny; j++)
+                for (int k = 0; k < shape.nx; k++) {
+                    var part = shape.part(shape.letter(k, j, i));
+                    if (part == null || part.phase() > phases) continue;
+                    var at = shape.world(controller, net.minecraft.core.Direction.NORTH, k, j, i);
+                    if (at.equals(controller)) continue;
+                    level.setBlock(at, com.typeomega.core.mega.common.MegaCapture.block(part).defaultBlockState(),
+                            2 | 16);
+                }
+        boolean formed = m.checkPatternWithLock();
+        if (formed) m.onStructureFormed();
+        com.typeomega.core.TypeOmegaMod.LOGGER.info("typeomega_dev_build {} at {}: formed={}", id, controller, formed);
     }
 }

@@ -41,7 +41,7 @@ void main() {
         vec4 c = ModelViewMat * vec4(0.0, 0.0, 0.0, 1.0);
         float dist = length(c.xyz);
         float pull = min(Shape.y, max(0.0, dist - Shape.y * 1.08 - 1.0));
-        c.xyz += normalize(-c.xyz) * pull;
+        if (dist > 1e-3) c.xyz += (-c.xyz / dist) * pull;
         // Shape.z = radius of the body behind (a star): its silhouette on this nearer plane, as a share of the
         // billboard, so the glow starts right at the limb.
         if (Shape.z > 0.0) {

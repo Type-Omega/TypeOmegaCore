@@ -560,11 +560,15 @@ typeomega.machine.star_lifter.tooltip.repair_blocks
 typeomega.machine.star_lifter.tooltip.star
 typeomega.machine.stellar_chamber.tooltip.barrow
 typeomega.machine.stellar_chamber.tooltip.budget
+typeomega.machine.stellar_chamber.tooltip.budget_term
 typeomega.machine.stellar_chamber.tooltip.conduits
+typeomega.machine.stellar_chamber.tooltip.conduits_term
 typeomega.machine.stellar_chamber.tooltip.humor
 typeomega.machine.stellar_chamber.tooltip.one
 typeomega.machine.stellar_chamber.tooltip.purpose
-typeomega.machine.stellar_chamber.tooltip.share
+typeomega.machine.stellar_chamber.tooltip.step_ask
+typeomega.machine.stellar_chamber.tooltip.step_share
+typeomega.machine.stellar_chamber.tooltip.step_sum
 typeomega.machine.stellar_chamber.tooltip.without
 typeomega.machine.stellar_engine.tooltip.beta
 typeomega.machine.stellar_engine.tooltip.bonuses

@@ -46,7 +46,7 @@ void main() {
     if (texture(SceneDepth, st).r < FrontDepth) st = uv;
     vec3 col = texture(Scene, st).rgb;
     // Light piles up at the Einstein ring.
-    float ring = exp(-pow((r - te) / (te * 0.06), 2.0)) * 0.45 * k;
+    float ring = exp(-((r - te) / (te * 0.06)) * ((r - te) / (te * 0.06))) * 0.45 * k;
     col += vec3(1.0, 0.9, 0.75) * ring + col * ring;
     if (r < Horizon) col = vec3(0.0);
     fragColor = vec4(col, 1.0);

@@ -797,12 +797,12 @@
  "typeomega.machine.kugelblitz.tooltip.critical": [
   "Below %s (%s with the stabilisers of phase 3) it flashes out: everything held is gone and the chamber breaks",
   "Abaixo de %s (%s com os estabilizadores da fase 3) ele estoura: tudo o que guardava some e a câmara quebra",
-  "低于 %s（有阶段 3 稳定环时为 %s）会爆闪：储存的一切消失，收容室损坏"
+  "低于 %s（有阶段 3 稳定环时为 %s）会爆闪：储存的一切消失，恒星舱损坏"
  ],
  "typeomega.machine.kugelblitz.tooltip.repair_blocks": [
   "the chamber's own blocks",
   "os blocos da própria câmara",
-  "收容室自身的方块"
+  "恒星舱自身的方块"
  ],
  "typeomega.machine.kugelblitz.tooltip.humor": [
   "Handle with care: contents may be heavier than they appear. Type Omega accepts no liability for spaghettification.",
@@ -1165,29 +1165,44 @@
   "最终季度报告。Type Omega 感谢您的惠顾，以及这个宇宙。"
  ],
  "typeomega.machine.stellar_chamber.tooltip.purpose": [
-  "Holds one star of your team in containment and gives it a manipulation budget",
-  "Mantém uma estrela do seu time em contenção e lhe dá um orçamento de manipulação",
-  "收容你团队的一颗恒星，并为其提供操控预算"
+  "Holds one star of your team in containment and gives it a %s",
+  "Mantém uma estrela do seu time em contenção e lhe dá um %s",
+  "收容你团队的一颗恒星，并为其提供%s"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.budget_term": [
+  "manipulation budget",
+  "orçamento de manipulação",
+  "操控预算"
  ],
  "typeomega.machine.stellar_chamber.tooltip.budget": [
-  "Budget by the star's kind and mass: %s/s for a 1 M☉ yellow dwarf, %s/s for a blue giant",
-  "Orçamento pelo tipo e massa da estrela: %s/s numa anã amarela de 1 M☉, %s/s numa gigante azul",
-  "预算取决于恒星类型和质量：1 M☉ 黄矮星 %s/秒，蓝巨星 %s/秒"
+  "Budget by the star's kind and mass: %s for a 1 M☉ yellow dwarf, %s for a blue giant",
+  "Orçamento pelo tipo e massa da estrela: %s numa anã amarela de 1 M☉, %s numa gigante azul",
+  "预算取决于恒星的类型与质量：1 M☉ 黄矮星为 %s，蓝巨星为 %s"
  ],
- "typeomega.machine.stellar_chamber.tooltip.share": [
-  "Each megastructure on the star asks %s/s; above the budget all slow down by the same share",
-  "Cada megaestrutura na estrela pede %s/s; acima do orçamento todas desaceleram na mesma proporção",
-  "恒星上每座巨构需求 %s/秒；超出预算时全部按同一比例减速"
+ "typeomega.machine.stellar_chamber.tooltip.step_ask": [
+  "Each linked megastructure asks %s",
+  "Cada megaestrutura ligada pede %s",
+  "每座关联巨构索取 %s"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.step_sum": [
+  "The chamber adds up the demand and compares it with the budget",
+  "A câmara soma a demanda e compara com o orçamento",
+  "恒星舱汇总需求并与预算比较"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.step_share": [
+  "Above the budget all slow down by the same share: %s at twice the demand",
+  "Acima do orçamento todas desaceleram na mesma proporção: %s com o dobro da demanda",
+  "超出预算时全部按同一比例减速：需求为两倍时为 %s"
  ],
  "typeomega.machine.stellar_chamber.tooltip.without": [
   "Without a chamber, megastructures use the home star at %s",
   "Sem câmara, as megaestruturas usam a estrela de casa a %s",
-  "没有恒星舱时，巨构以 %s 效率使用母星"
+  "没有恒星舱时，巨构以 %s 使用母星"
  ],
  "typeomega.machine.stellar_chamber.tooltip.barrow": [
-  "Needs Barrow BV- (nuclei); BVI- (particles) doubles the budget",
-  "Exige Barrow BV- (núcleos); BVI- (partículas) dobra o orçamento",
-  "需要 Barrow BV-（原子核）；BVI-（粒子）使预算翻倍"
+  "Needs %s (nuclei); %s (particles): budget %s",
+  "Exige %s (núcleos); %s (partículas): orçamento %s",
+  "需要 %s（原子核）；%s（粒子）：预算 %s"
  ],
  "typeomega.machine.stellar_chamber.tooltip.one": [
   "One chamber per star; the controller picks which star of the team it holds",
@@ -1200,8 +1215,13 @@
   "给恒星套上缰绳，缰绳还有预算"
  ],
  "typeomega.machine.stellar_chamber.tooltip.conduits": [
-  "Phase 2 adds %s conduits, one per linked megastructure, that light with its share of the budget",
-  "A fase 2 acrescenta %s condutos, um por megaestrutura ligada, que acendem com a parcela do orçamento",
-  "第 2 阶段增加 %s 条导管，每座关联巨构一条，按其预算份额亮起"
+  "Phase 2 adds %s, one per linked megastructure, lit with its share of the budget",
+  "A fase 2 acrescenta %s, um por megaestrutura ligada, aceso com a parcela do orçamento",
+  "第 2 阶段增加 %s，每座关联巨构一个，按其预算份额点亮"
+ ],
+ "typeomega.machine.stellar_chamber.tooltip.conduits_term": [
+  "%s conduits",
+  "%s condutos",
+  "%s 条导管"
  ]
 }
