@@ -153,5 +153,10 @@
   "controllers in a bus",
   "de multibloco no bus",
   "放入输入总线"
+ ],
+ "typeomega.suprashell.hosted": [
+  "Hosted",
+  "Hospedadas",
+  "托管"
  ]
 }

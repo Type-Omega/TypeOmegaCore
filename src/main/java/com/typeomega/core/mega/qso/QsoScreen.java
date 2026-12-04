@@ -26,24 +26,29 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class QsoScreen {
 
     static final String P = "typeomega.qso";
-    static final ToolTheme THEME = MegaToolScreen.theme("qso", 0xFF8FD0FF, 0xFFE4F4FF, 0xFF0A1018, 0xFF2A4A66);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_III;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
 
     private QsoScreen() {}
 
     public static ModularUI create(QsoMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.GALACTIC, "OC-III-QSO",
                 () -> MegaScreen.tr(P, "hole", String.format("%.1f", v(m, 7))) + " · " +
                         MegaScreen.tr(P, "draw", m.draw()) + " · " + MegaScreen.tr(P, "size", m.size()),
                 () -> m.ended() ? MegaScreen.tr(P, "ended") : MegaToolScreen.statusBadge(m, m.isRunning()),
                 () -> !m.isFormed() || v(m, 5) <= 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, QsoMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window, QsoMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -92,7 +97,7 @@ public final class QsoScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, QsoMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window, QsoMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.negentropy"),

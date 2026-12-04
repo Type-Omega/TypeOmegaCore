@@ -27,24 +27,30 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class FusionSuppressorScreen {
 
     static final String P = "typeomega.fusion_suppressor";
-    static final ToolTheme THEME = MegaToolScreen.theme("suppressor", 0xFF4EE6FF, 0xFFD6FAFF, 0xFF0F1E24, 0xFF2A5866);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 15, PAGE_LINES = 5;
 
     private FusionSuppressorScreen() {}
 
     public static ModularUI create(FusionSuppressorMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-FSP",
                 () -> Component.translatable(FusionSuppressorMachine.kindKey(m.starKind())).getString() +
                         " · " + m.suppressionPct() + "%",
                 () -> MegaToolScreen.statusBadge(m, m.isWorkingEnabled() && m.inPlace() && m.suppressionPct() > 0),
                 () -> !m.isFormed() || !m.inPlace());
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, FusionSuppressorMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            FusionSuppressorMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -93,7 +99,8 @@ public final class FusionSuppressorScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, FusionSuppressorMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            FusionSuppressorMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.deficit"),

@@ -26,23 +26,28 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class GigaforgeScreen {
 
     static final String P = "typeomega.neutronium_gigaforge";
-    static final ToolTheme THEME = MegaToolScreen.theme("gigaforge", 0xFF55E0FF, 0xFFD8F8FF, 0xFF101820, 0xFF285870);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 6, PAGE_LINES = 4;
 
     private GigaforgeScreen() {}
 
     public static ModularUI create(GigaforgeMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-NGF",
                 () -> MegaScreen.tr(P, v(m, 0) > 0 ? "star_ok" : "no_star"),
                 () -> MegaToolScreen.statusBadge(m, v(m, 5) > 0),
                 () -> !m.isFormed() || v(m, 0) <= 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, GigaforgeMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window, GigaforgeMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -81,7 +86,7 @@ public final class GigaforgeScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, GigaforgeMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window, GigaforgeMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.rate_tip"),

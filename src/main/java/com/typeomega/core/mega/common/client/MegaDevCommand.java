@@ -155,8 +155,10 @@ public final class MegaDevCommand {
         if (state.hasProperty(facing)) state = state.setValue(facing, net.minecraft.core.Direction.NORTH);
         level.setBlock(controller, state, 3);
         if (!(MetaMachine.getMachine(level, controller) instanceof com.typeomega.core.mega.common.MegaMachine m) ||
-                m.shape() == null)
+                m.shape() == null) {
+            buildPreviewShape(level, def, controller);
             return;
+        }
         var shape = m.shape();
         int reach = Math.max(shape.nx, Math.max(shape.ny, shape.nz)) + 2;
         for (int cx = (controller.getX() - reach) >> 4; cx <= (controller.getX() + reach) >> 4; cx++)
@@ -175,5 +177,48 @@ public final class MegaDevCommand {
         boolean formed = m.checkPatternWithLock();
         if (formed) m.onStructureFormed();
         com.typeomega.core.TypeOmegaMod.LOGGER.info("typeomega_dev_build {} at {}: formed={}", id, controller, formed);
+    }
+
+    /** Any other multiblock: its first GTCEu preview shape placed from {@code origin}, formed and opened. */
+    private static void buildPreviewShape(net.minecraft.server.level.ServerLevel level,
+                                          com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition def,
+                                          net.minecraft.core.BlockPos at) {
+        var origin = at;
+        var shapes = def.getMatchingShapes();
+        if (shapes.isEmpty()) {
+            level.setBlock(origin, def.getBlock().defaultBlockState(), 3);
+            var c = MetaMachine.getMachine(level, origin);
+            if (c != null) for (var player : level.players()) MachineUIFactory.INSTANCE.openUI(c, player);
+            com.typeomega.core.TypeOmegaMod.LOGGER.info("typeomega_dev_build {}: no preview shape, controller only",
+                    def.getId());
+            return;
+        }
+        var blocks = shapes.get(0).getBlocks();
+        // The shape is shifted so its controller lands on the asked position.
+        for (int x = 0; x < blocks.length; x++)
+            for (int y = 0; y < blocks[x].length; y++)
+                for (int z = 0; z < blocks[x][y].length; z++)
+                    if (blocks[x][y][z] != null && blocks[x][y][z].getBlockState().is(def.getBlock()))
+                        origin = origin.offset(-x, -y, -z);
+        net.minecraft.core.BlockPos controller = null;
+        for (int x = 0; x < blocks.length; x++)
+            for (int y = 0; y < blocks[x].length; y++)
+                for (int z = 0; z < blocks[x][y].length; z++) {
+                    var info = blocks[x][y][z];
+                    if (info == null || info.getBlockState().isAir()) continue;
+                    var pos = origin.offset(x, y, z);
+                    var cp = new net.minecraft.world.level.ChunkPos(pos);
+                    level.setChunkForced(cp.x, cp.z, true);
+                    level.setBlock(pos, info.getBlockState(), 2 | 16);
+                    if (info.getBlockState().is(def.getBlock())) controller = pos;
+                }
+        if (controller == null || !(MetaMachine.getMachine(level,
+                controller) instanceof com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine c))
+            return;
+        boolean formed = c.checkPatternWithLock();
+        if (formed) c.onStructureFormed();
+        com.typeomega.core.TypeOmegaMod.LOGGER.info("typeomega_dev_build {} controller at {}: formed={}",
+                def.getId(), controller, formed);
+        for (var player : level.players()) MachineUIFactory.INSTANCE.openUI(c, player);
     }
 }

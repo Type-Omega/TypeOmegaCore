@@ -26,23 +26,29 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class NidavellirScreen {
 
     static final String P = "typeomega.nidavellir";
-    static final ToolTheme THEME = MegaToolScreen.theme("nidavellir", 0xFFFFB347, 0xFFFFE8C8, 0xFF1C1712, 0xFF6A4A26);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 12, PAGE_LINES = 4;
 
     private NidavellirScreen() {}
 
     public static ModularUI create(NidavellirMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-NDV",
                 () -> MegaScreen.tr(P, v(m, 6) > 0 ? "magnetar" : "no_magnetar"),
                 () -> MegaToolScreen.statusBadge(m, v(m, 8) > 0),
                 () -> !m.isFormed() || m.isWorkingEnabled() && m.recipe().isEmpty());
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, NidavellirMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            NidavellirMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -81,7 +87,8 @@ public final class NidavellirScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, NidavellirMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            NidavellirMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.details"),

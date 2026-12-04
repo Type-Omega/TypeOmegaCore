@@ -213,5 +213,15 @@
   "Load/s",
   "Carga/s",
   "负荷/秒"
+ ],
+ "gtna.ui.o.sh_lever": [
+  "Altitude control",
+  "Controle de altitude",
+  "高度控制"
+ ],
+ "typeomega.stellar_hoop.shields": [
+  "Shields",
+  "Escudos",
+  "护盾"
  ]
 }

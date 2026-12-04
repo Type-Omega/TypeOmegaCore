@@ -26,24 +26,30 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class MatrioshkaScreen {
 
     static final String P = "typeomega.matrioshka";
-    static final ToolTheme THEME = MegaToolScreen.theme("matrioshka", 0xFFFFB347, 0xFFFFE6B0, 0xFF16130F, 0xFF5A4A34);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_II;
+    static final ToolTheme THEME = ERA.theme();
     private static final double[] TILT = { 15, 0, 90, 30, 4 };
     private static final int MANUAL_LINES = 20, PAGE_LINES = 5;
 
     private MatrioshkaScreen() {}
 
     public static ModularUI create(MatrioshkaBrainMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.STELLAR, "OC-II-MBR",
                 () -> tr("phases", m.phases(), MatrioshkaShells.PHASES) + " · " + tr("clock", m.clockPct()),
                 () -> MegaToolScreen.statusBadge(m, m.isRunning()),
                 () -> !m.isFormed() || !m.inNexusSystem() || v(m, 5) != 0 || v(m, 6) != 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, MatrioshkaBrainMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            MatrioshkaBrainMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -78,7 +84,8 @@ public final class MatrioshkaScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, MatrioshkaBrainMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            MatrioshkaBrainMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.literal(tr("mb_shells_title")),

@@ -298,5 +298,10 @@
   "Dispersing a cloud loses what was gathered and the Ψ spent.",
   "Dispersar uma nuvem perde o que foi juntado e o Ψ gasto.",
   "驱散气体云会损失已收集的气体和已消耗的 Ψ。"
+ ],
+ "typeomega.system_creator.era": [
+  "Era",
+  "Era",
+  "纪元"
  ]
 }

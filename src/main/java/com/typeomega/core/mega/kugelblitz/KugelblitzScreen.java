@@ -28,24 +28,30 @@ import static com.raishxn.gtna.common.machine.multiblock.originals.ui.OriginalSc
 public final class KugelblitzScreen {
 
     static final String P = "typeomega.kugelblitz";
-    static final ToolTheme THEME = MegaToolScreen.theme("kugelblitz", 0xFFC78CFF, 0xFFF0E0FF, 0xFF160F1C, 0xFF4A2E66);
+    static final com.typeomega.lib.ui.terminal.TerminalEra ERA = com.typeomega.lib.ui.terminal.TerminalEra.TYPE_III;
+    static final ToolTheme THEME = ERA.theme();
     private static final int MANUAL_LINES = 15, PAGE_LINES = 5;
 
     private KugelblitzScreen() {}
 
     public static ModularUI create(KugelblitzMachine m, Player player) {
-        var window = MegaToolScreen.window(THEME, m,
+        var window = com.typeomega.core.mega.common.ui.MegaTerminal.of(m, ERA,
+                com.typeomega.core.mega.common.ui.MegaTerminal.Division.GALACTIC, "OC-III-KGB",
                 () -> m.hole() ? String.format(Locale.ROOT, "%.3g kg", m.mass()) : MegaScreen.tr(P, "no_hole"),
                 () -> m.integrity() <= 0 ? MegaScreen.tr(P, "flash") :
                         MegaToolScreen.statusBadge(m, m.isWorkingEnabled() && m.hole()),
                 () -> !m.isFormed() || m.integrity() <= 0);
-        window.tab(Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
-        window.tab(Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
-        MegaToolScreen.manualTab(window, P, MANUAL_LINES, PAGE_LINES);
-        return MegaToolScreen.ui(window, m, player);
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.OPERATION,
+                Component.translatable("typeomega.mega.ui.tab.operation"), operationTab(window, m));
+        window.tab(com.typeomega.lib.ui.terminal.TerminalIcon.TELEMETRY,
+                Component.translatable("typeomega.mega.ui.tab.telemetry"), telemetryTab(window, m));
+        window.structure();
+        window.manual(P, MANUAL_LINES, PAGE_LINES);
+        return window.ui(player);
     }
 
-    private static WidgetGroup operationTab(ToolWindow window, KugelblitzMachine m) {
+    private static WidgetGroup operationTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            KugelblitzMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
 
@@ -87,7 +93,8 @@ public final class KugelblitzScreen {
         return page;
     }
 
-    private static WidgetGroup telemetryTab(ToolWindow window, KugelblitzMachine m) {
+    private static WidgetGroup telemetryTab(com.typeomega.core.mega.common.ui.MegaTerminal window,
+                                            KugelblitzMachine m) {
         int pw = window.pageWidth(), ph = window.pageHeight();
         var page = new WidgetGroup(0, 0, pw, ph);
         var pane = MegaToolScreen.pane(THEME, 0, 0, pw, ph, Component.translatable(P + ".ui.mass"),

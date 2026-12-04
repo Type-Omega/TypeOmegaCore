@@ -38,6 +38,7 @@ dimension.typeomega.stellar_system_5
 dimension.typeomega.stellar_system_6
 gtna.ui.o.nd_press.down
 gtna.ui.o.nd_press.up
+gtna.ui.o.sh_lever
 gtna.ui.o.sh_lever.down
 gtna.ui.o.sh_lever.up
 gtna.ui.o.sh_manual
@@ -655,6 +656,8 @@ typeomega.mega.ui.badge.idle
 typeomega.mega.ui.badge.paused
 typeomega.mega.ui.badge.running
 typeomega.mega.ui.badge.unformed
+typeomega.mega.ui.card.phases
+typeomega.mega.ui.card.status
 typeomega.mega.ui.division.galactic
 typeomega.mega.ui.division.industrial
 typeomega.mega.ui.division.planetary
@@ -663,6 +666,7 @@ typeomega.mega.ui.power_off
 typeomega.mega.ui.power_on
 typeomega.mega.ui.tab.manual
 typeomega.mega.ui.tab.operation
+typeomega.mega.ui.tab.structure
 typeomega.mega.ui.tab.telemetry
 typeomega.neutronium_gigaforge.state
 typeomega.neutronium_gigaforge.ui.extracted
@@ -873,6 +877,7 @@ typeomega.stellar_chamber.ui.manual.4
 typeomega.stellar_chamber.ui.manual.5
 typeomega.stellar_chamber.ui.manual_title
 typeomega.stellar_chamber.ui.share
+typeomega.stellar_harvester.left
 typeomega.stellar_harvester.state
 typeomega.stellar_harvester.ui.becomes
 typeomega.stellar_harvester.ui.fuel
@@ -904,6 +909,7 @@ typeomega.stellar_harvester.ui.spent.3
 typeomega.stellar_hoop.corona
 typeomega.stellar_hoop.needs_star
 typeomega.stellar_hoop.parallel
+typeomega.stellar_hoop.shields
 typeomega.stellar_hoop.ui.chart.load
 typeomega.stellar_hoop.ui.chart.parallel
 typeomega.stellar_hoop.ui.coolant
@@ -939,6 +945,7 @@ typeomega.stellar_hoop.ui.no_star
 typeomega.stellar_hoop.ui.parallel
 typeomega.stellar_hoop.ui.shields
 typeomega.stellar_hoop.ui.total
+typeomega.suprashell.hosted
 typeomega.suprashell.state
 typeomega.suprashell.ui.closer
 typeomega.suprashell.ui.crafts
@@ -969,6 +976,7 @@ typeomega.suprashell.ui.none2
 typeomega.suprashell.ui.radius
 typeomega.suprashell.ui.room
 typeomega.suprashell.ui.tau
+typeomega.system_creator.era
 typeomega.system_creator.stage
 typeomega.system_creator.ui.cancel
 typeomega.system_creator.ui.cancel.tip
