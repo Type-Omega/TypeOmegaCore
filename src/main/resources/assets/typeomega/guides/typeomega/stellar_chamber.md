@@ -6,7 +6,7 @@ navigation:
 
 # Stellar Chamber
 
-The **Stellar Chamber** (D-472 / D-473) holds a team's star and grants it a per-second **manipulation budget** based on the star's kind and mass. Only one live Stellar Chamber can hold a given star at a time.
+The **Stellar Chamber** holds a team's star and grants it a per-second **manipulation budget** based on the star's kind and mass. Only one live Stellar Chamber can hold a given star at a time.
 
 <MultiblockScene machine="typeomega:stellar_chamber" />
 

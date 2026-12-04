@@ -6,7 +6,7 @@ navigation:
 
 # Câmara Estelar
 
-A **Câmara Estelar** (D-472 / D-473) contém a estrela da equipe e concede a ela um **orçamento de manipulação** por segundo baseado no tipo e na massa da estrela. Apenas uma Câmara Estelar ativa pode conter uma mesma estrela por vez.
+A **Câmara Estelar** contém a estrela da equipe e concede a ela um **orçamento de manipulação** por segundo baseado no tipo e na massa da estrela. Apenas uma Câmara Estelar ativa pode conter uma mesma estrela por vez.
 
 <MultiblockScene machine="typeomega:stellar_chamber" />
 
