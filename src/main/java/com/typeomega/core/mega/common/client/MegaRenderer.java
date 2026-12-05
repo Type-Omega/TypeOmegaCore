@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderType;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -46,7 +45,6 @@ import java.util.Map;
  */
 public final class MegaRenderer {
 
-    private static final Map<BlockPos, MegaMachine> QUEUE = new LinkedHashMap<>();
     private static final Map<Placement, Baked> BAKED = new HashMap<>();
 
     private record Placement(String name, BlockPos controller, Direction front) {}
@@ -71,26 +69,26 @@ public final class MegaRenderer {
     private MegaRenderer() {}
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (MegaFxRenderer.hidden(16384)) {
-            QUEUE.clear();
-            return;
-        }
+        if (MegaFxRenderer.hidden(16384)) return;
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             if (MegaFxRenderer.hidden(8192) || MegaShaderPacks.inUse()) return;
             MegaLens.apply(new Matrix4f(event.getProjectionMatrix()));
             return;
         }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || QUEUE.isEmpty()) return;
-        try {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        {
             Vec3 cam = event.getCamera().getPosition();
             Matrix4f projection = new Matrix4f(event.getProjectionMatrix());
             double seconds = (net.minecraft.Util.getMillis() % 86_400_000L) / 1000.0;
             boolean packOn = MegaShaderPacks.inUse();
-            for (var m : QUEUE.values()) {
-                if (m.isInValid() || !m.isFormed() || m.getLevel() == null) continue;
+            for (var m : com.typeomega.core.mega.common.MegaInstallations.all()) {
+                if (!m.isFormed() || m.getLevel() != level) continue;
                 var shape = m.shape();
                 var motion = MegaMotion.get(m.shapeName());
                 if (shape == null || motion == null) continue;
+                MegaSoundClient.observe(m);
                 var placement = new Placement(m.shapeName(), m.getPos().immutable(), m.getFrontFacing());
                 var baked = BAKED.get(placement);
                 if (baked == null) {
@@ -106,6 +104,15 @@ public final class MegaRenderer {
                     baked = bake(shape, placement);
                     BAKED.put(placement, baked);
                 }
+                // EN: Culled by the whole megastructure (every part can turn anywhere about the pivot, so the sphere
+                // through the farthest grid corner), never by the controller block: looking up or aside from the
+                // controller hid the star and the rings.
+                // PT: Recorte pela megaestrutura inteira (toda peça pode girar em qualquer direção em volta do pivô,
+                // então a esfera até o canto mais distante da grade), nunca pelo bloco do controlador: olhar para
+                // cima ou para o lado do controlador escondia a estrela e os anéis.
+                // ZH: 按整个巨构剔除（各部件可绕枢轴任意旋转，因此取到网格最远角的球体），而不是按控制器方块：
+                // 从控制器处向上或侧看时，恒星和环会消失。
+                if (!event.getFrustum().isVisible(reach(shape, baked.pivot))) continue;
                 var fx = MegaFx.get(m.shapeName());
                 var b = baked;
                 Runnable drawFx;
@@ -124,19 +131,24 @@ public final class MegaRenderer {
                     drawFx = () -> MegaShaderPacks.defer(() -> MegaFxRenderer.draw(m, fx, place, proj, seconds));
                 } else drawFx = () -> MegaFxRenderer.draw(m, fx,
                         placement(shape, b, motion, event.getPoseStack(), cam, seconds), projection, seconds);
-                // EN: Draw the 3D overlay model when enabled and present; otherwise fall back to block rings.
-                // PT: Desenha o modelo 3D por cima quando ligado e presente; senão cai no render de blocos.
-                // ZH: 启用且存在模型时绘制 3D 叠加模型；否则回退到方块环渲染。
-                if (!MegaRenderConfig.modelOverlayEnabled() || MegaFxRenderer.hidden(4096) ||
-                        !MegaModelRenderer.draw(m, baked.pivot, baked.axes, motion, event.getPoseStack(), cam,
-                                projection, event.getFrustum(), seconds, drawFx)) {
+                // EN: D-481: no 3D model over the structure any more; the turning parts are the structure's own blocks.
+                // PT: D-481: sem modelo 3D por cima da estrutura; as peças que giram são os próprios blocos dela.
+                // ZH: D-481：结构上方不再叠加 3D 模型；旋转部件就是结构本身的方块。
+                {
                     drawRings(m, baked, motion, event.getPoseStack(), cam, projection, seconds);
                     drawFx.run();
                 }
             }
-        } finally {
-            QUEUE.clear();
         }
+    }
+
+    /** Box of the sphere about the pivot that holds every block of the shape, plus room for the effects. */
+    private static AABB reach(MegaShape shape, Vec3 pivot) {
+        double dx = Math.max(shape.pivotX, shape.nx - shape.pivotX),
+                dy = Math.max(shape.pivotY, shape.ny - shape.pivotY),
+                dz = Math.max(shape.pivotZ, shape.nz - shape.pivotZ);
+        double r = Math.sqrt(dx * dx + dy * dy + dz * dz) + 32;
+        return new AABB(pivot.x - r, pivot.y - r, pivot.z - r, pivot.x + r, pivot.y + r, pivot.z + r);
     }
 
     /** World matrix of a track: grid rotation turned into world axes, about the pivot, plus its shift. */
@@ -165,14 +177,92 @@ public final class MegaRenderer {
         RenderSystem.disableBlend();
         for (var part : m.shape().parts.values()) {
             if (!part.moving() || part.phase() > phases) continue;
-            var mesh = b.rings.computeIfAbsent(part, p -> ringMesh(m, b, p));
+            var mesh = partMesh(m.shapeName(), m.shape(), part);
             var track = motion.tracks.get(part.track());
             if (mesh == null || track == null) continue;
             mesh.bind();
-            mesh.drawWithShader(model(pose, b, track, cam, seconds), projection, shader);
+            mesh.drawWithShader(gridModel(pose, b, track, cam, seconds), projection, shader);
         }
         VertexBuffer.unbind();
         Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
+    }
+
+    /** Grid-space mesh matrix: pivot, grid axes, then the track's turn and shift in grid space. */
+    private static Matrix4f gridModel(PoseStack pose, Baked b, MegaMotion.Track track, Vec3 cam, double seconds) {
+        var q = new Quaternionf();
+        var shift = new Vector3f();
+        track.at(seconds, q, shift);
+        return new Matrix4f(pose.last().pose())
+                .translate((float) (b.pivot.x - cam.x), (float) (b.pivot.y - cam.y), (float) (b.pivot.z - cam.z))
+                .mul(new Matrix4f().set(b.axes)).translate(shift).rotate(q);
+    }
+
+    private record MeshKey(String shape, char letter) {}
+
+    private static final Map<MeshKey, VertexBuffer> PART_MESHES = new HashMap<>();
+
+    /** Drops every part mesh (resource reload: the block models changed). */
+    public static void clearMeshes() {
+        PART_MESHES.values().forEach(VertexBuffer::close);
+        PART_MESHES.clear();
+    }
+
+    /**
+     * EN: A moving part built once per megastructure type from its grid, around the pivot, in grid axes: no world
+     * position and no world light, so every placement, the machine screen and the guide share it (D-481).
+     * PT: Uma peça móvel montada uma vez por tipo de mega a partir da grade, em volta do pivô, nos eixos da grade:
+     * sem posição nem luz do mundo, então toda colocação, a tela da máquina e o guia a compartilham (D-481).
+     * ZH: 每种巨构的运动部件按网格围绕枢轴、在网格坐标轴中构建一次：不含世界位置和世界光照，因此所有放置、机器界面
+     * 和指南共用同一网格（D-481）。
+     */
+    public static VertexBuffer partMesh(String name, MegaShape shape, MegaShape.Part part) {
+        var key = new MeshKey(name, part.letter());
+        var cached = PART_MESHES.get(key);
+        if (cached != null || PART_MESHES.containsKey(key)) return cached;
+        long t0 = System.nanoTime();
+        var cells = new LongOpenHashSet();
+        for (int i = 0; i < shape.nz; i++)
+            for (int j = 0; j < shape.ny; j++)
+                for (int k = 0; k < shape.nx; k++)
+                    if (shape.letter(k, j, i) == part.letter()) cells.add(BlockPos.asLong(k, j, i));
+        VertexBuffer mesh = null;
+        if (!cells.isEmpty()) {
+            var state = MegaCapture.block(part).defaultBlockState();
+            boolean glows = state.getLightEmission() > 0 || "light".equals(part.kind());
+            int light = glows ? LightTexture.FULL_BRIGHT : LightTexture.pack(0, 15);
+            var blockModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+            var random = RandomSource.create(42);
+            var builder = new BufferBuilder(Math.min(cells.size() * 4 * 4, 1 << 18) *
+                    DefaultVertexFormat.BLOCK.getVertexSize());
+            builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            var ps = new PoseStack();
+            var iter = cells.iterator();
+            while (iter.hasNext()) {
+                long packed = iter.nextLong();
+                ps.pushPose();
+                ps.translate(BlockPos.getX(packed) - shape.pivotX - 0.5f, BlockPos.getY(packed) - shape.pivotY - 0.5f,
+                        BlockPos.getZ(packed) - shape.pivotZ - 0.5f);
+                for (Direction side : Direction.values()) {
+                    if (cells.contains(BlockPos.offset(packed, side))) continue;
+                    random.setSeed(42);
+                    float shade = side == Direction.UP ? 1f : side == Direction.DOWN ? 0.5f :
+                            side.getAxis() == Direction.Axis.Z ? 0.8f : 0.6f;
+                    for (var quad : blockModel.getQuads(state, side, random, ModelData.EMPTY, null)) {
+                        float f = quad.isShade() ? shade : 1f;
+                        builder.putBulkData(ps.last(), quad, f, f, f, light, OverlayTexture.NO_OVERLAY);
+                    }
+                }
+                ps.popPose();
+            }
+            mesh = new VertexBuffer(VertexBuffer.Usage.STATIC);
+            mesh.bind();
+            mesh.upload(builder.end());
+            VertexBuffer.unbind();
+            TypeOmegaMod.LOGGER.info("[Type Omega perf] {} part {} mesh: {} blocks in {} ms", name, part.letter(),
+                    cells.size(), (System.nanoTime() - t0) / 1_000_000);
+        }
+        PART_MESHES.put(key, mesh);
+        return mesh;
     }
 
     /** Effect placement of one machine this frame: tracks as world matrices, grid axes, pivot. */
@@ -214,57 +304,6 @@ public final class MegaRenderer {
         return new Baked(pivot, axes);
     }
 
-    /** A captured ring from its block models, positioned around the pivot. */
-    private static VertexBuffer ringMesh(MegaMachine m, Baked b, MegaShape.Part part) {
-        long[] positions = MegaCapture.positions(m.shapeName(), m.getPos(), m.getFrontFacing()).get(part);
-        if (positions == null || positions.length == 0) return null;
-        long t0 = System.nanoTime();
-        var occupied = new LongOpenHashSet(positions);
-        var state = MegaCapture.block(part).defaultBlockState();
-        var level = m.getLevel();
-        var dispatcher = Minecraft.getInstance().getBlockRenderer();
-        // EN: Rings of Type Omega light-giving blocks (lamps, rim lights) keep glowing as they turn: the baked
-        // EN: light is the world's at capture time, so those quads take full brightness.
-        // PT: Anéis de blocos Type Omega que dão luz (lâmpadas, luzes de borda) seguem acesos girando: a luz
-        // PT: gravada é a do mundo na captura, então esses quads usam brilho total.
-        // ZH: 由 Type Omega 发光方块（灯、边缘灯）组成的环旋转时仍保持发光：烘焙光照是捕获时的世界光照，
-        // ZH: 因此这些面片改用全亮度。
-        boolean glows = state.getLightEmission() > 0 &&
-                TypeOmegaMod.MOD_ID.equals(net.minecraftforge.registries.ForgeRegistries.BLOCKS
-                        .getKey(state.getBlock()).getNamespace());
-        var blockModel = dispatcher.getBlockModel(state);
-        var random = RandomSource.create(42);
-        var builder = new BufferBuilder(Math.min(positions.length * 4 * 4, 1 << 18) *
-                DefaultVertexFormat.BLOCK.getVertexSize());
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-        var ps = new PoseStack();
-        float[] shades = new float[6];
-        for (Direction side : Direction.values()) shades[side.ordinal()] = level.getShade(side, true);
-        for (long packed : positions) {
-            var pos = BlockPos.of(packed);
-            ps.pushPose();
-            ps.translate(pos.getX() - b.pivot.x, pos.getY() - b.pivot.y, pos.getZ() - b.pivot.z);
-            for (Direction side : Direction.values()) {
-                if (occupied.contains(BlockPos.offset(packed, side))) continue;
-                random.setSeed(42);
-                float shade = shades[side.ordinal()];
-                int light = glows ? LightTexture.FULL_BRIGHT : LevelRenderer.getLightColor(level, pos.relative(side));
-                for (var quad : blockModel.getQuads(state, side, random, ModelData.EMPTY, null))
-                    builder.putBulkData(ps.last(), quad, quad.isShade() ? shade : 1f, quad.isShade() ? shade : 1f,
-                            quad.isShade() ? shade : 1f, light, OverlayTexture.NO_OVERLAY);
-            }
-            ps.popPose();
-        }
-        var mesh = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        mesh.bind();
-        mesh.upload(builder.end());
-        VertexBuffer.unbind();
-        TypeOmegaMod.LOGGER.info("[Type Omega perf] {} {} mesh: {} blocks in {} ms", m.shapeName(), part.track(),
-                positions.length,
-                (System.nanoTime() - t0) / 1_000_000);
-        return mesh;
-    }
-
     // ------------------------------------------------------------------ dynamic render hook
 
     public static final class Render extends DynamicRender<MegaMachine, Render> {
@@ -303,11 +342,7 @@ public final class MegaRenderer {
             // redesenha o controlador a cada quadro; enfileirá-la desenhava os efeitos no mundo e tocava os sons.
             // ZH: 仅处理当前游玩世界中的机器：指南或预览场景（GuideME、EMI）有自己的 level 且每帧重绘控制器；
             // 将其加入队列会在世界中绘制特效并播放声音。
-            if (machine.getLevel() != null && machine.getLevel() == Minecraft.getInstance().level &&
-                    machine.isFormed()) {
-                QUEUE.put(machine.getPos().immutable(), machine);
-                MegaSoundClient.observe(machine);
-            }
+            // Drawn from MegaInstallations in onRenderLevelStage (D-481).
         }
 
         @Override

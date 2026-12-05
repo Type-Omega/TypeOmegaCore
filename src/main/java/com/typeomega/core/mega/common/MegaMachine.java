@@ -194,6 +194,18 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        MegaInstallations.loaded(this);
+    }
+
+    @Override
+    public void onUnload() {
+        super.onUnload();
+        MegaInstallations.unloaded(this);
+    }
+
+    @Override
     public void setWorkingEnabled(boolean enabled) {
         super.setWorkingEnabled(enabled);
         if (!enabled) {
