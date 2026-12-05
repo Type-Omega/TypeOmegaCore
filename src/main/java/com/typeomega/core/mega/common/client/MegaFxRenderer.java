@@ -55,10 +55,18 @@ final class MegaFxRenderer {
         for (var sh : new ShaderInstance[] { opaque, glow }) sh.safeGetUniform("Time").set(time);
         try {
             RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
             RenderSystem.disableBlend();
             RenderSystem.depthMask(true);
             RenderSystem.disableCull();
+            // EN: In a screen view the opaque bodies write alpha: without it the screen pasted the star's disc as
+            // see-through and it came out black. Glows keep alpha untouched so they only add light.
+            // PT: Na vista da tela os corpos opacos gravam alfa: sem isso a tela colava o disco da estrela como
+            // transparente e ele saía preto. Os brilhos continuam sem gravar alfa, só somando luz.
+            // ZH: 在界面视图中，不透明天体写入 alpha：否则界面会把恒星圆盘当作透明粘贴，显示为黑色。辉光仍不写入 alpha，只叠加光。
+            if (preview) RenderSystem.colorMask(true, true, true, true);
             for (var e : fx.effects) if (shown(m, e)) bodies(m, e, place, projection, opaque);
+            if (preview) RenderSystem.colorMask(true, true, true, false);
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);

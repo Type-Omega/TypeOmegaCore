@@ -74,7 +74,7 @@ public final class MegaPreview {
                               @Nullable IMultiController controller) {
         var fx = MegaFx.get(m.shapeName());
         MegaShape shape = m.shape();
-        if (fx == null || shape == null || controller == null) return;
+        if (shape == null || controller == null) return;
         BlockPos at = controller.self().getPos();
         Direction front = controller.self().getFrontFacing();
         // EN: Same pivot as the world renderer (MegaRenderer.bake), from the controller placed in the shown
@@ -107,11 +107,31 @@ public final class MegaPreview {
             }
         };
         double seconds = (net.minecraft.Util.getMillis() % 86_400_000L) / 1000.0;
+        // EN: A clean depth (glClear honours the write mask, which screens can leave off) and no world fog (the
+        // view's camera sits 512 blocks away, past the world's fog).
+        // PT: Profundidade limpa (o glClear respeita a máscara de escrita, que telas podem deixar desligada) e sem a
+        // névoa do mundo (a câmera da vista fica a 512 blocos, além da névoa do mundo).
+        // ZH: 清理深度（glClear 遵循写入掩码，而界面可能将其关闭），且不使用世界雾效（视图相机位于 512 格外，超出世界雾范围）。
+        float fogStart = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        com.mojang.blaze3d.systems.RenderSystem.clearDepth(1.0);
+        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT,
+                net.minecraft.client.Minecraft.ON_OSX);
+        net.minecraft.client.renderer.FogRenderer.setupNoFog();
+        MegaRenderer.drawStructure(m, still, axes, projection, seconds);
+        com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, false);
         MegaFxRenderer.preview = true;
         try {
-            MegaFxRenderer.draw(m, fx, place, projection, seconds);
+            if (fx != null) MegaFxRenderer.draw(m, fx, place, projection, seconds);
         } finally {
             MegaFxRenderer.preview = false;
+            com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, true);
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogStart);
         }
+    }
+
+    /** True when the screen view draws the structure from its own meshes (a shape with a grid to mesh). */
+    public static boolean drawsStructure(MegaMachine m) {
+        return m.shape() != null;
     }
 }

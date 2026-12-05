@@ -66,7 +66,19 @@ public final class MegaFx {
                 if (in == null) return java.util.Optional.empty();
                 var root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
                 var fx = new MegaFx();
-                for (var e : root.getAsJsonArray("effects")) fx.effects.add(read(e.getAsJsonObject()));
+                // EN: One unknown effect type skips that effect only; it used to drop every effect of the
+                // megastructure.
+                // PT: Um tipo de efeito desconhecido pula só aquele efeito; antes derrubava todos os efeitos da mega.
+                // ZH: 未知特效类型只跳过该特效；此前会导致该巨构的所有特效失效。
+                for (var e : root.getAsJsonArray("effects")) {
+                    var o = e.getAsJsonObject();
+                    try {
+                        fx.effects.add(read(o));
+                    } catch (IllegalArgumentException bad) {
+                        com.typeomega.core.TypeOmegaMod.LOGGER.warn("Effect {} of {} skipped: {}", o.get("name"), n,
+                                bad.getMessage());
+                    }
+                }
                 return java.util.Optional.of(fx);
             } catch (Exception e) {
                 com.typeomega.core.TypeOmegaMod.LOGGER.error("Effects of {} unreadable", n, e);
@@ -76,7 +88,13 @@ public final class MegaFx {
     }
 
     private static Effect read(JsonObject o) {
-        var type = Type.valueOf(o.get("type").getAsString().toUpperCase(java.util.Locale.ROOT));
+        String name = o.get("type").getAsString().toUpperCase(java.util.Locale.ROOT);
+        boolean shell = switch (name) {
+            case "SHIELD", "ENERGY_SHELL", "DISINTEGRATOR_FIELD" -> true;
+            default -> false;
+        };
+        if (shell) o = shield(o);
+        var type = shell ? Type.FIELD : Type.valueOf(name);
         return new Effect(o.get("name").getAsString(), type, num(o, "phase", 1), o.has("active") &&
                 o.get("active").getAsBoolean(),
                 o.has("track") && !o.get("track").isJsonNull() ?
@@ -86,6 +104,34 @@ public final class MegaFx {
                 o.has("shape") ? o.get("shape").getAsString() : "sphere",
                 vec(o, "colourA", 1, 1, 1, 1), vec(o, "colourB", 1, 1, 1, 1), vec(o, "params", 1, 0, 0, 0),
                 vec(o, "colourC", 0, 0, 0, 0), points(o));
+    }
+
+    /**
+     * A shield is a field with the hex pattern. Its params are (hue 0-1, opacity, rim glow, pulse period in seconds);
+     * colours come from the hue when not given.
+     */
+    private static JsonObject shield(JsonObject in) {
+        var o = in.deepCopy();
+        float[] p = vec(in, "params", 0.56f, 0.35f, 1f, 4f);
+        int rgb = java.awt.Color.HSBtoRGB(p[0], 0.75f, 1f), rim = java.awt.Color.HSBtoRGB(p[0], 0.45f, 1f);
+        if (!o.has("colourA")) o.add("colourA", colour(rgb, p[1]));
+        if (!o.has("colourB")) o.add("colourB", colour(rim, p[1]));
+        var params = new JsonArray();
+        params.add(p[1] * (1 + p[2]));
+        params.add(1.5f);
+        params.add(1f / Math.max(0.5f, p[3]));
+        params.add(0);
+        o.add("params", params);
+        return o;
+    }
+
+    private static JsonArray colour(int rgb, float alpha) {
+        var a = new JsonArray();
+        a.add(((rgb >> 16) & 255) / 255f);
+        a.add(((rgb >> 8) & 255) / 255f);
+        a.add((rgb & 255) / 255f);
+        a.add(alpha);
+        return a;
     }
 
     private static float[][] points(JsonObject o) {
