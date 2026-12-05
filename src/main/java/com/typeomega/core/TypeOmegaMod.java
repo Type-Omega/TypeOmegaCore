@@ -111,6 +111,11 @@ public final class TypeOmegaMod {
                         com.typeomega.core.mega.common.client.MegaRenderer::onRenderLevelStage);
                 MinecraftForge.EVENT_BUS.addListener(
                         com.typeomega.core.mega.common.client.MegaDevCommand::register);
+                // Block models change on a resource reload: the part meshes are built from them (D-481).
+                modBus.addListener((net.minecraftforge.client.event.RegisterClientReloadListenersEvent e) -> e
+                        .registerReloadListener(
+                                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) r -> com.typeomega.core.mega.common.client.MegaRenderer
+                                        .clearMeshes()));
             }
         }
         if (System.getProperty(RecipeExport.PROPERTY) != null) {
