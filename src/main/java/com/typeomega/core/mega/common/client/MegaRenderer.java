@@ -177,9 +177,10 @@ public final class MegaRenderer {
         RenderSystem.disableBlend();
         for (var part : m.shape().parts.values()) {
             if (!part.moving() || part.phase() > phases) continue;
-            var mesh = partMesh(m.shapeName(), m.shape(), part);
+            var mesh = partMesh(m.shapeName(), m.shape(), part, false);
             var track = motion.tracks.get(part.track());
             if (mesh == null || track == null) continue;
+            if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0f, 0f, 0f);
             mesh.bind();
             mesh.drawWithShader(gridModel(pose, b, track, cam, seconds), projection, shader);
         }
@@ -210,8 +211,12 @@ public final class MegaRenderer {
         var shift = new Vector3f();
         for (var part : shape.parts.values()) {
             if (part.phase() > phases) continue;
-            var mesh = partMesh(m.shapeName(), shape, part);
+            var mesh = partMesh(m.shapeName(), shape, part, true);
             if (mesh == null) continue;
+            // EN: Chunk shaders add ChunkOffset, which still holds the last world section drawn.
+            // PT: Shaders de chunk somam ChunkOffset, que ainda guarda a última seção do mundo desenhada.
+            // ZH: 区块着色器会加上 ChunkOffset，其中仍保留着上一个绘制的世界区段。
+            if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0f, 0f, 0f);
             var model = new Matrix4f(base);
             var track = part.moving() && motion != null ? motion.tracks.get(part.track()) : null;
             if (track != null) {
@@ -236,7 +241,7 @@ public final class MegaRenderer {
                 .mul(new Matrix4f().set(b.axes)).translate(shift).rotate(q);
     }
 
-    private record MeshKey(String shape, char letter) {}
+    private record MeshKey(String shape, char letter, boolean bright) {}
 
     private static final Map<MeshKey, VertexBuffer> PART_MESHES = new HashMap<>();
 
@@ -254,8 +259,8 @@ public final class MegaRenderer {
      * ZH: 每种巨构的运动部件按网格围绕枢轴、在网格坐标轴中构建一次：不含世界位置和世界光照，因此所有放置、机器界面
      * 和指南共用同一网格（D-481）。
      */
-    public static VertexBuffer partMesh(String name, MegaShape shape, MegaShape.Part part) {
-        var key = new MeshKey(name, part.letter());
+    public static VertexBuffer partMesh(String name, MegaShape shape, MegaShape.Part part, boolean bright) {
+        var key = new MeshKey(name, part.letter(), bright);
         var cached = PART_MESHES.get(key);
         if (cached != null || PART_MESHES.containsKey(key)) return cached;
         long t0 = System.nanoTime();
@@ -268,7 +273,8 @@ public final class MegaRenderer {
         if (!cells.isEmpty()) {
             var state = MegaCapture.block(part).defaultBlockState();
             boolean glows = state.getLightEmission() > 0 || "light".equals(part.kind());
-            int light = glows ? LightTexture.FULL_BRIGHT : LightTexture.pack(0, 15);
+            // Screens show the structure fully lit (bright); the world mesh takes the sky's light, day or night.
+            int light = glows || bright ? LightTexture.FULL_BRIGHT : LightTexture.pack(0, 15);
             var blockModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
             var random = RandomSource.create(42);
             var builder = new BufferBuilder(Math.min(cells.size() * 4 * 4, 1 << 18) *

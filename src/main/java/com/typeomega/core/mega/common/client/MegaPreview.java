@@ -107,12 +107,16 @@ public final class MegaPreview {
             }
         };
         double seconds = (net.minecraft.Util.getMillis() % 86_400_000L) / 1000.0;
-        // EN: No world fog in the view: the view's camera is 512 blocks away, past the world's fog end, so the block
-        // shader faded the far half of the hull into the background.
-        // PT: Sem a névoa do mundo na vista: a câmera da vista fica a 512 blocos, além do fim da névoa do mundo, e o
-        // shader de blocos apagava a metade de trás do casco no fundo.
-        // ZH: 视图中不使用世界雾效：视图相机位于 512 格外，超出世界雾的终点，方块着色器会把外壳后半部分淡入背景。
+        // EN: A clean depth (glClear honours the write mask, which screens can leave off) and no world fog (the
+        // view's camera sits 512 blocks away, past the world's fog).
+        // PT: Profundidade limpa (o glClear respeita a máscara de escrita, que telas podem deixar desligada) e sem a
+        // névoa do mundo (a câmera da vista fica a 512 blocos, além da névoa do mundo).
+        // ZH: 清理深度（glClear 遵循写入掩码，而界面可能将其关闭），且不使用世界雾效（视图相机位于 512 格外，超出世界雾范围）。
         float fogStart = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        com.mojang.blaze3d.systems.RenderSystem.clearDepth(1.0);
+        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT,
+                net.minecraft.client.Minecraft.ON_OSX);
         net.minecraft.client.renderer.FogRenderer.setupNoFog();
         MegaRenderer.drawStructure(m, still, axes, projection, seconds);
         com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, false);

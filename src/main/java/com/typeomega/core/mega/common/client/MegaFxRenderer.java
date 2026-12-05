@@ -59,9 +59,14 @@ final class MegaFxRenderer {
             RenderSystem.disableBlend();
             RenderSystem.depthMask(true);
             RenderSystem.disableCull();
-            if (preview && hidden(65536)) RenderSystem.disableDepthTest();
+            // EN: In a screen view the opaque bodies write alpha: without it the screen pasted the star's disc as
+            // see-through and it came out black. Glows keep alpha untouched so they only add light.
+            // PT: Na vista da tela os corpos opacos gravam alfa: sem isso a tela colava o disco da estrela como
+            // transparente e ele saía preto. Os brilhos continuam sem gravar alfa, só somando luz.
+            // ZH: 在界面视图中，不透明天体写入 alpha：否则界面会把恒星圆盘当作透明粘贴，显示为黑色。辉光仍不写入 alpha，只叠加光。
+            if (preview) RenderSystem.colorMask(true, true, true, true);
             for (var e : fx.effects) if (shown(m, e)) bodies(m, e, place, projection, opaque);
-            RenderSystem.enableDepthTest();
+            if (preview) RenderSystem.colorMask(true, true, true, false);
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);
@@ -147,16 +152,6 @@ final class MegaFxRenderer {
         switch (e.type()) {
             case STAR -> {
                 if (hidden(1)) return;
-                if (preview && hidden(32768)) {
-                    var mm = at(p, e, e.a(), e.axis(), e.r0() * scale, e.r0() * scale, e.r0() * scale);
-                    var c = new org.joml.Vector4f(0, 0, 0, 1).mul(mm);
-                    var edge = new org.joml.Vector4f(0, 0, 1, 1).mul(mm);
-                    var cc = new org.joml.Vector4f(c).mul(proj);
-                    var ec = new org.joml.Vector4f(edge).mul(proj);
-                    com.typeomega.core.TypeOmegaMod.LOGGER.info(
-                            "[fx preview] star view c={} edge={} clip c={} edge={} r0={} scale={}", c, edge, cc, ec,
-                            e.r0(), scale);
-                }
                 // params[1]: surface heave in radii (0: a still sphere).
                 float[] heave = { 0, 0, 0, e.params()[1] };
                 if ("neutron".equals(e.shape())) {
