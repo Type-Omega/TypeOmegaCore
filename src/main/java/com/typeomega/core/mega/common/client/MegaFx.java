@@ -89,8 +89,12 @@ public final class MegaFx {
 
     private static Effect read(JsonObject o) {
         String name = o.get("type").getAsString().toUpperCase(java.util.Locale.ROOT);
-        if ("SHIELD".equals(name)) o = shield(o);
-        var type = "SHIELD".equals(name) ? Type.FIELD : Type.valueOf(name);
+        boolean shell = switch (name) {
+            case "SHIELD", "ENERGY_SHELL", "DISINTEGRATOR_FIELD" -> true;
+            default -> false;
+        };
+        if (shell) o = shield(o);
+        var type = shell ? Type.FIELD : Type.valueOf(name);
         return new Effect(o.get("name").getAsString(), type, num(o, "phase", 1), o.has("active") &&
                 o.get("active").getAsBoolean(),
                 o.has("track") && !o.get("track").isJsonNull() ?
