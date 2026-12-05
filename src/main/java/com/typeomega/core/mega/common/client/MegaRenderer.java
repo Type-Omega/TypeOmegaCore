@@ -187,6 +187,45 @@ public final class MegaRenderer {
         Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
     }
 
+    /**
+     * Every built part of {@code m} (fixed and moving) from the grid meshes, for a screen view: {@code pivotView} puts
+     * the pivot in view space, {@code axes} turns grid axes into the view's block axes.
+     */
+    public static void drawStructure(MegaMachine m, Matrix4f pivotView, Matrix3f axes, Matrix4f projection,
+                                     double seconds) {
+        var shape = m.shape();
+        var motion = MegaMotion.get(m.shapeName());
+        var shader = GameRenderer.getRendertypeCutoutShader();
+        if (shape == null || shader == null) return;
+        int phases = Math.max(1, m.phases());
+        RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+        Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
+        // The screen projection flips Y, which flips the winding: back-face culling would drop the near faces.
+        RenderSystem.disableCull();
+        var base = new Matrix4f(pivotView).mul(new Matrix4f().set(axes));
+        var q = new Quaternionf();
+        var shift = new Vector3f();
+        for (var part : shape.parts.values()) {
+            if (part.phase() > phases) continue;
+            var mesh = partMesh(m.shapeName(), shape, part);
+            if (mesh == null) continue;
+            var model = new Matrix4f(base);
+            var track = part.moving() && motion != null ? motion.tracks.get(part.track()) : null;
+            if (track != null) {
+                track.at(seconds, q, shift);
+                model.translate(shift).rotate(q);
+            }
+            mesh.bind();
+            mesh.drawWithShader(model, projection, shader);
+        }
+        VertexBuffer.unbind();
+        RenderSystem.enableCull();
+        Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
+    }
+
     /** Grid-space mesh matrix: pivot, grid axes, then the track's turn and shift in grid space. */
     private static Matrix4f gridModel(PoseStack pose, Baked b, MegaMotion.Track track, Vec3 cam, double seconds) {
         var q = new Quaternionf();

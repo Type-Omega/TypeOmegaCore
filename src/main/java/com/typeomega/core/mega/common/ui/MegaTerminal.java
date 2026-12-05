@@ -115,9 +115,7 @@ public final class MegaTerminal {
             return all;
         });
         return tab(TerminalIcon.STRUCTURE, Component.translatable("typeomega.mega.ui.tab.structure"),
-                terminal.structurePage(id, centre,
-                        (mv, proj, c) -> com.typeomega.core.mega.common.client.MegaPreview.render(machine, mv, proj,
-                                c)));
+                terminal.structurePage(id, centre, scene(machine)));
     }
 
     /**
@@ -126,7 +124,27 @@ public final class MegaTerminal {
      */
     public static com.typeomega.lib.ui.terminal.StructureView liveView(MegaMachine m, int x, int y, int w, int h) {
         return new com.typeomega.lib.ui.terminal.StructureView(x, y, w, h, m.getDefinition().getId())
-                .scene((mv, proj, c) -> com.typeomega.core.mega.common.client.MegaPreview.render(m, mv, proj, c));
+                .scene(scene(m));
+    }
+
+    /**
+     * The whole megastructure drawn by its own meshes and effects in one view space (D-481): blocks and effects no
+     * longer come from two renderers with two depths.
+     */
+    static com.typeomega.lib.ui.terminal.SceneOverlay scene(MegaMachine m) {
+        return new com.typeomega.lib.ui.terminal.SceneOverlay() {
+
+            @Override
+            public void render(org.joml.Matrix4f mv, org.joml.Matrix4f proj,
+                               com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController c) {
+                com.typeomega.core.mega.common.client.MegaPreview.render(m, mv, proj, c);
+            }
+
+            @Override
+            public boolean drawsStructure() {
+                return com.typeomega.core.mega.common.client.MegaPreview.drawsStructure(m);
+            }
+        };
     }
 
     public MegaTerminal manual(String prefix, int lines, int perPage) {

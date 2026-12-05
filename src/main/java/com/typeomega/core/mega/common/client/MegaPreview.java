@@ -74,7 +74,7 @@ public final class MegaPreview {
                               @Nullable IMultiController controller) {
         var fx = MegaFx.get(m.shapeName());
         MegaShape shape = m.shape();
-        if (fx == null || shape == null || controller == null) return;
+        if (shape == null || controller == null) return;
         BlockPos at = controller.self().getPos();
         Direction front = controller.self().getFrontFacing();
         // EN: Same pivot as the world renderer (MegaRenderer.bake), from the controller placed in the shown
@@ -107,11 +107,27 @@ public final class MegaPreview {
             }
         };
         double seconds = (net.minecraft.Util.getMillis() % 86_400_000L) / 1000.0;
+        // EN: No world fog in the view: the view's camera is 512 blocks away, past the world's fog end, so the block
+        // shader faded the far half of the hull into the background.
+        // PT: Sem a névoa do mundo na vista: a câmera da vista fica a 512 blocos, além do fim da névoa do mundo, e o
+        // shader de blocos apagava a metade de trás do casco no fundo.
+        // ZH: 视图中不使用世界雾效：视图相机位于 512 格外，超出世界雾的终点，方块着色器会把外壳后半部分淡入背景。
+        float fogStart = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        net.minecraft.client.renderer.FogRenderer.setupNoFog();
+        MegaRenderer.drawStructure(m, still, axes, projection, seconds);
+        com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, false);
         MegaFxRenderer.preview = true;
         try {
-            MegaFxRenderer.draw(m, fx, place, projection, seconds);
+            if (fx != null) MegaFxRenderer.draw(m, fx, place, projection, seconds);
         } finally {
             MegaFxRenderer.preview = false;
+            com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, true);
+            com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogStart);
         }
+    }
+
+    /** True when the screen view draws the structure from its own meshes (a shape with a grid to mesh). */
+    public static boolean drawsStructure(MegaMachine m) {
+        return m.shape() != null;
     }
 }

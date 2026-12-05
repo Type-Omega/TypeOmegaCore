@@ -55,10 +55,13 @@ final class MegaFxRenderer {
         for (var sh : new ShaderInstance[] { opaque, glow }) sh.safeGetUniform("Time").set(time);
         try {
             RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
             RenderSystem.disableBlend();
             RenderSystem.depthMask(true);
             RenderSystem.disableCull();
+            if (preview && hidden(65536)) RenderSystem.disableDepthTest();
             for (var e : fx.effects) if (shown(m, e)) bodies(m, e, place, projection, opaque);
+            RenderSystem.enableDepthTest();
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);
@@ -144,6 +147,16 @@ final class MegaFxRenderer {
         switch (e.type()) {
             case STAR -> {
                 if (hidden(1)) return;
+                if (preview && hidden(32768)) {
+                    var mm = at(p, e, e.a(), e.axis(), e.r0() * scale, e.r0() * scale, e.r0() * scale);
+                    var c = new org.joml.Vector4f(0, 0, 0, 1).mul(mm);
+                    var edge = new org.joml.Vector4f(0, 0, 1, 1).mul(mm);
+                    var cc = new org.joml.Vector4f(c).mul(proj);
+                    var ec = new org.joml.Vector4f(edge).mul(proj);
+                    com.typeomega.core.TypeOmegaMod.LOGGER.info(
+                            "[fx preview] star view c={} edge={} clip c={} edge={} r0={} scale={}", c, edge, cc, ec,
+                            e.r0(), scale);
+                }
                 // params[1]: surface heave in radii (0: a still sphere).
                 float[] heave = { 0, 0, 0, e.params()[1] };
                 if ("neutron".equals(e.shape())) {
