@@ -40,6 +40,7 @@ public final class MegaDevCommand {
                 !java.nio.file.Files.exists(net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get()
                         .resolve("typeomega-dev")))
             return;
+        SteamDevCommand.register(event);
         // /typeomega_dev_build <machine> <pos> <phases>: places a megastructure facing north and forms it.
         event.getDispatcher().register(Commands.literal("typeomega_dev_build")
                 .then(Commands.argument("machine", net.minecraft.commands.arguments.ResourceLocationArgument.id())
