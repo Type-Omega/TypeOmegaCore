@@ -42,8 +42,17 @@ public final class ShapeDumpGameTests {
         // lista.
         // ZH: -Ptypeomega.shapeDump=a:b,c:d 可追加要研究的机器（如 GTNA 参考），无需修改列表。
         var ids = new java.util.LinkedHashSet<>(MACHINES);
-        for (String extra : System.getProperty("typeomega.shapeDump", "").split(","))
-            if (!extra.isBlank()) ids.add(extra.trim());
+        for (String extra : System.getProperty("typeomega.shapeDump", "").split(",")) {
+            extra = extra.trim();
+            if (extra.isBlank()) continue;
+            // "@namespace" adds every multiblock of that mod (the website's wiki, D-482).
+            if (extra.startsWith("@")) {
+                String ns = extra.substring(1);
+                for (var def : GTRegistries.MACHINES)
+                    if (def instanceof MultiblockMachineDefinition && def.getId().getNamespace().equals(ns))
+                        ids.add(def.getId().toString());
+            } else ids.add(extra);
+        }
         for (String id : ids) {
             if (!(GTRegistries.MACHINES.get(
                     new net.minecraft.resources.ResourceLocation(id)) instanceof MultiblockMachineDefinition multi))
@@ -51,6 +60,8 @@ public final class ShapeDumpGameTests {
             var shapes = multi.getMatchingShapes();
             if (shapes.isEmpty()) continue;
             var blocks = shapes.get(0).getBlocks();
+            // Megastructures have their own grids (typeomega_mega); skip shapes too big for a page.
+            if ((long) blocks.length * blocks[0].length * blocks[0][0].length > 400_000) continue;
             JsonArray list = new JsonArray();
             for (int x = 0; x < blocks.length; x++)
                 for (int y = 0; y < blocks[x].length; y++)

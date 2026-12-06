@@ -124,6 +124,8 @@ legacyForge {
             // PT: O mesmo filtro -Ptests do cliente; vazio mantém o padrão (tudo menos as pesadas).
             // ZH: 与客户端运行相同的 -Ptests 过滤；为空则保持默认（除重型测试外全部运行）。
             systemProperty('typeomega.tests', project.findProperty('tests') ?: '')
+            // -PshapeDump=a:b,@namespace lists the multiblocks ShapeDumpGameTests writes (the website uses @typeomega,@gtna).
+            systemProperty('typeomega.shapeDump', project.findProperty('shapeDump') ?: '')
             if (project.hasProperty('typeomega.shapeDump')) systemProperty('typeomega.shapeDump', project.property('typeomega.shapeDump'))
         }
         data {
