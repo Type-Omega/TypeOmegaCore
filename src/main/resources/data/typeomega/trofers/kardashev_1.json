@@ -1,7 +1,7 @@
 {
   "colors": {
     "base": "#1E1E28",
-    "accent": ""
+    "accent": "#E0E0E0"
   },
   "display": {
     "scale": 0.6
@@ -11,6 +11,6 @@
   },
   "name": {
     "translate": "typeomega.trophy.kardashev_1",
-    "color": ""
+    "color": "#E0E0E0"
   }
 }
