@@ -17,8 +17,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A megastructure's moving parts: taken out of the world while it runs and drawn moving by the renderer, put back
- * when it stops (as GTNA does with the collider's rings).
+ * A megastructure's moving parts: where they are, and their blocks. While it runs they stay in the world and are
+ * only hidden ({@link MegaHidden}) while the renderer draws them moving.
  */
 public final class MegaCapture {
 
@@ -53,31 +53,24 @@ public final class MegaCapture {
         return block == null ? Blocks.AIR : block;
     }
 
-    static void capture(MegaMachine m, int phases) {
-        var level = m.getLevel();
-        var air = Blocks.AIR.defaultBlockState();
-        // Each removed block would otherwise trigger a structure check.
+    /**
+     * EN: Saves from before D-481 took the moving pieces out of the world while running; this puts them back, where
+     * there is air, once, the first time such a machine loads.
+     * PT: Saves de antes da D-481 tiravam as peças móveis do mundo enquanto rodavam; isto as devolve, onde há ar, uma
+     * vez, na primeira carga dessa máquina.
+     * ZH: D-481 之前的存档会在运行时将运动部件移出世界；此处在这类机器首次加载时，一次性将其放回空气位置。
+     */
+    static void restoreLegacy(MegaMachine m, int phases) {
+        if (!(m.getLevel() instanceof ServerLevel level)) return;
         NexusBuildCheckGuard.quiet(m.getMultiblockState(),
-                () -> positions(m.shapeName(), m.getPos(), m.getFrontFacing())
-                        .forEach((part, list) -> {
-                            if (part.phase() > phases) return;
-                            for (long p : list) set(level, BlockPos.of(p), air);
-                        }));
-    }
-
-    /** Puts back, where there is air, the rings of the phases that were captured. */
-    static void release(MegaMachine m, int phases) {
-        var level = m.getLevel();
-        NexusBuildCheckGuard.quiet(m.getMultiblockState(),
-                () -> positions(m.shapeName(), m.getPos(), m.getFrontFacing())
-                        .forEach((part, list) -> {
-                            if (part.phase() > phases) return;
-                            var state = block(part).defaultBlockState();
-                            for (long p : list) {
-                                var pos = BlockPos.of(p);
-                                if (level.getBlockState(pos).isAir()) set(level, pos, state);
-                            }
-                        }));
+                () -> positions(m.shapeName(), m.getPos(), m.getFrontFacing()).forEach((part, list) -> {
+                    if (part.phase() > phases) return;
+                    var state = block(part).defaultBlockState();
+                    for (long p : list) {
+                        var pos = BlockPos.of(p);
+                        if (level.getBlockState(pos).isAir()) set(level, pos, state);
+                    }
+                }));
     }
 
     /** Sets a plain block straight in its chunk, with the light check and the client update (no neighbour work). */

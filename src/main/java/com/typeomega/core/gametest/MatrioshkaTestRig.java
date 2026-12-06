@@ -95,7 +95,10 @@ final class MatrioshkaTestRig {
             // Rings are taken in while it runs, and the phase count does not drop for it.
             long ring = MegaCapture.positions(MatrioshkaBrainMachine.SHAPE, m.getPos(), FRONT)
                     .get(part(shape, "inner_up", "body"))[0];
-            helper.assertTrue(m.isCaptured() && helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
+            helper.assertTrue(
+                    m.isCaptured() &&
+                            com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(ring)) &&
+                            !helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
                     "the inner ring is in the controller");
             MegaTestRig.lit(helper, m, "field_inner", "field_outer", "feed_front", "feed_back");
             m.countPhases(helper.getLevel());
@@ -124,7 +127,8 @@ final class MatrioshkaTestRig {
             for (int s = 0; s < 40; s++) m.testSecond(owner);
 
             m.setWorkingEnabled(false);
-            helper.assertTrue(!helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
+            helper.assertTrue(!com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(ring)) &&
+                    !helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
                     "switching off puts the rings back");
             helper.assertTrue(m.checkPatternWithLock(), "and the structure still forms: " + error(m));
             helper.succeed();

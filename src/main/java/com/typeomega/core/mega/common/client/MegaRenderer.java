@@ -78,6 +78,7 @@ public final class MegaRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
+        MegaHiddenClient.sync();
         {
             Vec3 cam = event.getCamera().getPosition();
             Matrix4f projection = new Matrix4f(event.getProjectionMatrix());
@@ -294,7 +295,22 @@ public final class MegaRenderer {
                             side.getAxis() == Direction.Axis.Z ? 0.8f : 0.6f;
                     for (var quad : blockModel.getQuads(state, side, random, ModelData.EMPTY, null)) {
                         float f = quad.isShade() ? shade : 1f;
-                        builder.putBulkData(ps.last(), quad, f, f, f, light, OverlayTexture.NO_OVERLAY);
+                        // EN: Tinted quads take the block's colour (GTCEu frames are painted with their material):
+                        // without it the Assembly Yard's tritanium frames came out white.
+                        // PT: Quads tingidos usam a cor do bloco (frames do GTCEu são pintados pelo material): sem isso
+                        // os frames de tritânio do Assembly Yard saíam brancos.
+                        // ZH: 带染色的面片使用方块颜色（GTCEu 框架按材料着色）：否则 Assembly Yard 的氚框架会显示为白色。
+                        float r = f, g = f, bl = f;
+                        if (quad.isTinted()) {
+                            int c = Minecraft.getInstance().getBlockColors().getColor(state, null, null,
+                                    quad.getTintIndex());
+                            if (c != -1) {
+                                r *= ((c >> 16) & 255) / 255f;
+                                g *= ((c >> 8) & 255) / 255f;
+                                bl *= (c & 255) / 255f;
+                            }
+                        }
+                        builder.putBulkData(ps.last(), quad, r, g, bl, light, OverlayTexture.NO_OVERLAY);
                     }
                 }
                 ps.popPose();

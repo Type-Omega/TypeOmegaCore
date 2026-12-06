@@ -108,11 +108,15 @@ final class MegaTestRig {
             }
         helper.assertTrue(moving != null, "the shape has a moving piece in its built phases");
         long piece = MegaCapture.positions(m.shapeName(), m.getPos(), FRONT).get(moving)[0];
-        helper.assertTrue(m.isCaptured() && helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
-                "the moving pieces are in the controller while it runs (" + moving.ring() + ")");
+        // D-481: the pieces stay in the world, hidden while the renderer draws them moving.
+        helper.assertTrue(m.isCaptured() &&
+                com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(piece)) &&
+                !helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
+                "the moving pieces are hidden, not taken out, while it runs (" + moving.ring() + ")");
         m.setWorkingEnabled(false);
-        helper.assertTrue(!helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
-                "switching off puts the moving pieces back as blocks");
+        helper.assertTrue(!com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(piece)) &&
+                !helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
+                "switching off shows the moving pieces again");
         m.setWorkingEnabled(true);
     }
 

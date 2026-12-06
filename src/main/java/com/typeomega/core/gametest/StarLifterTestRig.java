@@ -80,7 +80,10 @@ final class StarLifterTestRig {
             helper.assertTrue(m.view()[13] > 0 || m.view()[11] > 0, "the spires sort out oxygen or iron");
             long ring = MegaCapture.positions(StarLifterMachine.SHAPE, m.getPos(), MegaTestRig.FRONT)
                     .get(MegaTestRig.part(m.shape(), "current", "body"))[0];
-            helper.assertTrue(m.isCaptured() && helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
+            helper.assertTrue(
+                    m.isCaptured() &&
+                            com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(ring)) &&
+                            !helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
                     "the ring current is in the controller");
             MegaTestRig.lit(helper, m, "current_field", "polar_jet_n", "polar_jet_s", "heater_0", "separator_n");
 
@@ -94,7 +97,8 @@ final class StarLifterTestRig {
             helper.assertTrue(m.integrity() <= LifterPhysics.INTEGRITY - 250, "a flare hits the girdle");
 
             m.setWorkingEnabled(false);
-            helper.assertTrue(!helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
+            helper.assertTrue(!com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(ring)) &&
+                    !helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
                     "switching off puts the ring back");
             helper.succeed();
         });

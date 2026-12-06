@@ -17,7 +17,8 @@
     "kardashev.NexusEnergyNetworkMixin",
     "kardashev.NotifiableEnergyContainerMixin",
     "kardashev.SteamBoilerMachineMixin",
-    "kardashev.SteamNetworkDataMixin"
+    "kardashev.SteamNetworkDataMixin",
+    "mega.BlockStateHiddenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
