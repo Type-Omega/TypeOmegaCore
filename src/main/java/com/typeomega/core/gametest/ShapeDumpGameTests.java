@@ -53,7 +53,20 @@ public final class ShapeDumpGameTests {
                         ids.add(def.getId().toString());
             } else ids.add(extra);
         }
+        // EN: -Ptypeomega.shapeDumpBatch=k/n handles only slice k of n (1-based): all of @gtna at once ran out of
+        // memory, because every matching shape stays cached. tools/dump_shapes.sh runs the slices one server each.
+        // PT: -Ptypeomega.shapeDumpBatch=k/n trata só a fatia k de n (a partir de 1): o @gtna inteiro de uma vez
+        // estourava a memória, porque toda forma calculada fica em cache. tools/dump_shapes.sh roda uma fatia por
+        // servidor.
+        // ZH: -Ptypeomega.shapeDumpBatch=k/n 只处理第 k 份（从 1 开始）：一次处理整个 @gtna 会内存溢出，因为所有匹配形状都被缓存。
+        // tools/dump_shapes.sh 每个服务器运行一份。
+        String[] batch = System.getProperty("typeomega.shapeDumpBatch", "1/1").split("/");
+        int slice = Integer.parseInt(batch[0].trim()) - 1, slices = Integer.parseInt(batch[1].trim());
+        Path dir = Path.of("..", "build", "multiblock_shapes");
+        Files.createDirectories(dir);
+        int index = -1;
         for (String id : ids) {
+            if (++index % slices != slice) continue;
             if (!(GTRegistries.MACHINES.get(
                     new net.minecraft.resources.ResourceLocation(id)) instanceof MultiblockMachineDefinition multi))
                 continue;
@@ -80,10 +93,16 @@ public final class ShapeDumpGameTests {
                                         state.getValue(BlockStateProperties.FACING).getName() : "");
                         list.add(entry);
                     }
-            out.add(id, list);
+            Files.writeString(dir.resolve(id.replace(':', '@') + ".json"), list.toString(), StandardCharsets.UTF_8);
         }
-        Path file = Path.of("..", "build", "multiblock_shapes.json");
-        Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
+        try (var files = Files.list(dir)) {
+            for (Path f : (Iterable<Path>) files.sorted()::iterator) {
+                String name = f.getFileName().toString();
+                out.add(name.substring(0, name.length() - 5).replace('@', ':'),
+                        com.google.gson.JsonParser.parseString(Files.readString(f)));
+            }
+        }
+        Files.writeString(Path.of("..", "build", "multiblock_shapes.json"), out.toString(), StandardCharsets.UTF_8);
         h.succeed();
     }
 }

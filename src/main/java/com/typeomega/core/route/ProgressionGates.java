@@ -61,6 +61,13 @@ public final class ProgressionGates {
                 "SGS", "PBP", "PWP", 'S', new MaterialEntry(TagPrefix.screw, GTMaterials.WroughtIron),
                 'G', Tags.Items.GLASS_PANES, 'B', new ItemStack(Items.BOOK),
                 'P', new MaterialEntry(TagPrefix.plate, GTMaterials.WroughtIron), 'W', new ItemStack(Items.REDSTONE));
+        // EN: GTCEu drops vanilla paper (only the LV Chemical Bath makes it), but 0.0 and the steam resistor need it:
+        // the vanilla recipe comes back (D-460).
+        // PT: O GTCEu tira o papel vanilla (só o Banho Químico LV faz), mas o 0,0 e o resistor a vapor precisam
+        // dele: a receita vanilla volta (D-460).
+        // ZH: GTCEu 移除了原版纸（只有 LV 化学浸洗机能做），但 0.0 和蒸汽电阻需要纸：恢复原版配方（D-460）。
+        VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("paper_from_sugar_cane"),
+                new ItemStack(Items.PAPER, 3), "CCC", 'C', new ItemStack(Items.SUGAR_CANE));
         // EN: Wrought iron in the first chapter without a compressor: heat the iron ingot, then hammer it (D-455).
         // PT: Ferro forjado no primeiro capítulo sem compressor: aquece o lingote de ferro e martela (D-455).
         // ZH: 第一章无需压缩机即可获得锻铁：先加热铁锭，再用锤子锻打（D-455）。

@@ -44,6 +44,14 @@ public final class RouteRemovals {
         // Aluminium dust in the EBF: 120 -> 480 EU/t
         ids.add("gtceu:electric_blast_furnace/blast_aluminium");
         ids.add("gtceu:electric_blast_furnace/blast_aluminium_gas");
+        // EN: The infinite water cover recycles into 20 stainless, 18 steel, 16 electrum and 8 silver, but is made of
+        // two HV pumps worth 8, 9, 8 and 4: a duplication loop from HV on (D-484).
+        // PT: A cover de água infinita recicla em 20 inox, 18 aço, 16 electrum e 8 prata, mas é feita de duas bombas
+        // HV que valem 8, 9, 8 e 4: loop de duplicação a partir do HV (D-484).
+        // ZH: 无限水覆盖板回收得到 20 不锈钢、18 钢、16 琥珀金、8 银，但它由价值 8、9、8、4 的两个 HV 泵制成：
+        // 从 HV 起形成复制循环（D-484）。
+        ids.add("gtceu:arc_furnace/arc_infinite_water_cover");
+        ids.add("gtceu:macerator/macerate_infinite_water_cover");
         return List.copyOf(ids);
     }
 

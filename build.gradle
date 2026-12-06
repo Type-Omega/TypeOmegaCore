@@ -126,6 +126,7 @@ legacyForge {
             systemProperty('typeomega.tests', project.findProperty('tests') ?: '')
             // -PshapeDump=a:b,@namespace lists the multiblocks ShapeDumpGameTests writes (the website uses @typeomega,@gtna).
             systemProperty('typeomega.shapeDump', project.findProperty('shapeDump') ?: '')
+            systemProperty('typeomega.shapeDumpBatch', project.findProperty('shapeDumpBatch') ?: '1/1')
             if (project.hasProperty('typeomega.shapeDump')) systemProperty('typeomega.shapeDump', project.property('typeomega.shapeDump'))
         }
         data {
@@ -331,3 +332,14 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
     options.release.set(17)
 }
+
+// EN: Each suite force-loads chunks that pile up in world/data/chunks.dat (the server then needs >12 GB to open) and
+//     leaves typeomega_*.dat team state that makes later runs differ; drop both, keep the generated terrain.
+// PT: Cada suíte força chunks que se acumulam em world/data/chunks.dat (o servidor passa de 12 GB ao abrir) e deixa
+//     estado de time em typeomega_*.dat que muda a rodada seguinte; apaga os dois e mantém o terreno gerado.
+// ZH: 每次测试强制加载的区块会累积在 world/data/chunks.dat（服务器打开时超过 12 GB），typeomega_*.dat 的团队状态会影响下一轮；
+//     删除两者，保留已生成的地形。
+def cleanGameTestWorldState = tasks.register('cleanGameTestWorldState', Delete) {
+    delete fileTree(file('run/world/data')) { include 'chunks.dat', 'typeomega_*.dat' }
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn cleanGameTestWorldState }

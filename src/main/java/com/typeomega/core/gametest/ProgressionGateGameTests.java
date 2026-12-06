@@ -51,7 +51,8 @@ public final class ProgressionGateGameTests {
         removed.addAll(NanoCircuits.ids());
         List<String> kept = new ArrayList<>(
                 List.of("typeomega:assembler/ender_eye", "typeomega:assembler/nexus_flux_matrix",
-                        "typeomega:shaped/basic_terminal", "typeomega:shaped/wrought_iron_from_hot_iron",
+                        "typeomega:shaped/basic_terminal", "typeomega:shaped/paper_from_sugar_cane",
+                        "typeomega:shaped/wrought_iron_from_hot_iron",
                         "typeomega:smelting/hot_iron_ingot", "typeomega:compressor/flawless_emerald_from_gems",
                         "minecraft:glass"));
         NanoCircuits.IDS.forEach(path -> kept.add(TypeOmegaMod.MOD_ID + ":" + path));
