@@ -58,6 +58,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.data.rocket.TypeOmegaRocketBlocks.init();
         com.typeomega.core.mega.blocks.GigaBlocks.init();
         com.typeomega.core.mega.blocks.MegaHullBlocks.init();
+        com.typeomega.core.mega.blocks.OmegaBlocks.init();
         com.typeomega.core.mega.typezero.TypeZeroMegas.init();
         com.typeomega.core.guide.TypeOmegaGuide.init();
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
