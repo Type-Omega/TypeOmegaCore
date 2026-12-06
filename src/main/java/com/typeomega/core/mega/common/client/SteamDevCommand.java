@@ -43,56 +43,63 @@ public final class SteamDevCommand {
 
     public static void register(RegisterClientCommandsEvent event) {
         var d = event.getDispatcher();
-        d.register(Commands.literal("typeomega_dev_steam_steel").then(Commands.argument("pos", BlockPosArgument.blockPos())
-                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 16)).executes(ctx -> {
-                    int r = IntegerArgumentType.getInteger(ctx, "radius");
-                    return onServer(BlockPosArgument.getBlockPos(ctx, "pos"), (level, pos) -> steel(level, pos, r));
-                }))));
-        d.register(Commands.literal("typeomega_dev_steam_click").then(Commands.argument("pos", BlockPosArgument.blockPos())
-                .then(Commands.argument("action", StringArgumentType.word()).executes(ctx -> {
-                    String action = StringArgumentType.getString(ctx, "action");
-                    var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-                    new com.lowdragmc.lowdraglib.gui.util.ClickData().writeToBuf(buf);
-                    var click = com.lowdragmc.lowdraglib.gui.util.ClickData.readFromBuf(buf);
-                    return onServer(BlockPosArgument.getBlockPos(ctx, "pos"), (level, pos) -> {
-                        if (MetaMachine.getMachine(level, pos) instanceof
-                                com.raishxn.gtna.common.machine.multiMachineBase.SteamMultiMachineBase m)
-                            m.handleDisplayClick(action, click);
-                    });
-                }))));
-        d.register(Commands.literal("typeomega_dev_steam_fill").then(Commands.argument("pos", BlockPosArgument.blockPos())
-                .then(Commands.argument("mb", IntegerArgumentType.integer(1)).executes(ctx -> {
-                    int mb = IntegerArgumentType.getInteger(ctx, "mb");
-                    return onServer(BlockPosArgument.getBlockPos(ctx, "pos"), (level, pos) -> forEachPart(level, pos,
-                            part -> {
-                                for (var list : part.getRecipeHandlers())
-                                    for (var h : list.getCapability(FluidRecipeCapability.CAP))
-                                        if (h instanceof NotifiableFluidTank tank && tank.getHandlerIO() == IO.IN)
-                                            tank.setFluidInTank(0, GTMaterials.Steam.getFluid(mb));
-                            }));
-                }))));
-        d.register(Commands.literal("typeomega_dev_steam_insert").then(Commands.argument("pos", BlockPosArgument.blockPos())
-                .then(Commands.argument("item", ResourceLocationArgument.id())
-                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 64)).executes(ctx -> {
-                            ResourceLocation id = ctx.getArgument("item", ResourceLocation.class);
-                            int count = IntegerArgumentType.getInteger(ctx, "count");
-                            var item = ForgeRegistries.ITEMS.getValue(id);
+        d.register(
+                Commands.literal("typeomega_dev_steam_steel").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("radius", IntegerArgumentType.integer(1, 16)).executes(ctx -> {
+                            int r = IntegerArgumentType.getInteger(ctx, "radius");
+                            return onServer(BlockPosArgument.getBlockPos(ctx, "pos"),
+                                    (level, pos) -> steel(level, pos, r));
+                        }))));
+        d.register(
+                Commands.literal("typeomega_dev_steam_click").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("action", StringArgumentType.word()).executes(ctx -> {
+                            String action = StringArgumentType.getString(ctx, "action");
+                            var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+                            new com.lowdragmc.lowdraglib.gui.util.ClickData().writeToBuf(buf);
+                            var click = com.lowdragmc.lowdraglib.gui.util.ClickData.readFromBuf(buf);
                             return onServer(BlockPosArgument.getBlockPos(ctx, "pos"), (level, pos) -> {
-                                boolean[] done = { false };
-                                forEachPart(level, pos, part -> {
-                                    for (var list : part.getRecipeHandlers())
-                                        for (var h : list.getCapability(ItemRecipeCapability.CAP))
-                                            if (h instanceof NotifiableItemStackHandler inv &&
-                                                    inv.getHandlerIO() == IO.IN) {
-                                                for (int i = 0; i < inv.getSlots() && !done[0]; i++) {
-                                                    if (!inv.getStackInSlot(i).isEmpty()) continue;
-                                                    inv.setStackInSlot(i, new ItemStack(item, count));
-                                                    done[0] = true;
-                                                }
-                                            }
-                                });
+                                if (MetaMachine.getMachine(level,
+                                        pos) instanceof com.raishxn.gtna.common.machine.multiMachineBase.SteamMultiMachineBase m)
+                                    m.handleDisplayClick(action, click);
                             });
-                        })))));
+                        }))));
+        d.register(
+                Commands.literal("typeomega_dev_steam_fill").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("mb", IntegerArgumentType.integer(1)).executes(ctx -> {
+                            int mb = IntegerArgumentType.getInteger(ctx, "mb");
+                            return onServer(BlockPosArgument.getBlockPos(ctx, "pos"),
+                                    (level, pos) -> forEachPart(level, pos,
+                                            part -> {
+                                                for (var list : part.getRecipeHandlers())
+                                                    for (var h : list.getCapability(FluidRecipeCapability.CAP))
+                                                        if (h instanceof NotifiableFluidTank tank &&
+                                                                tank.getHandlerIO() == IO.IN)
+                                                            tank.setFluidInTank(0, GTMaterials.Steam.getFluid(mb));
+                                            }));
+                        }))));
+        d.register(Commands.literal("typeomega_dev_steam_insert")
+                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(Commands.argument("item", ResourceLocationArgument.id())
+                                .then(Commands.argument("count", IntegerArgumentType.integer(1, 64)).executes(ctx -> {
+                                    ResourceLocation id = ctx.getArgument("item", ResourceLocation.class);
+                                    int count = IntegerArgumentType.getInteger(ctx, "count");
+                                    var item = ForgeRegistries.ITEMS.getValue(id);
+                                    return onServer(BlockPosArgument.getBlockPos(ctx, "pos"), (level, pos) -> {
+                                        boolean[] done = { false };
+                                        forEachPart(level, pos, part -> {
+                                            for (var list : part.getRecipeHandlers())
+                                                for (var h : list.getCapability(ItemRecipeCapability.CAP))
+                                                    if (h instanceof NotifiableItemStackHandler inv &&
+                                                            inv.getHandlerIO() == IO.IN) {
+                                                                for (int i = 0; i < inv.getSlots() && !done[0]; i++) {
+                                                                    if (!inv.getStackInSlot(i).isEmpty()) continue;
+                                                                    inv.setStackInSlot(i, new ItemStack(item, count));
+                                                                    done[0] = true;
+                                                                }
+                                                            }
+                                        });
+                                    });
+                                })))));
     }
 
     private interface ServerAction {
