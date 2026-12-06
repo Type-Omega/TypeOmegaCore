@@ -3,14 +3,10 @@ package com.typeomega.core.mega.yard;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.typeomega.core.mega.common.MegaScreen;
-import com.typeomega.core.mega.common.client.MegaArt;
 import com.typeomega.core.mega.common.ui.MegaToolScreen;
 import com.typeomega.lib.ui.tool.ToolControls;
 import com.typeomega.lib.ui.tool.ToolStyle;
@@ -55,8 +51,7 @@ public final class AssemblyYardScreen {
 
         var left = MegaToolScreen.pane(THEME, 0, 0, 152, 152, Component.translatable(P + ".ui.radar_pane"),
                 () -> ((int) v(m, 2)) + "/" + ((int) v(m, 3)), () -> THEME.accent());
-        left.addWidget(MegaToolScreen.paint(4, ToolControls.PANE_TOP, 144, 126,
-                () -> (g, x, y) -> radar(g, m, x + 72, y + 60)));
+        left.addWidget(com.typeomega.core.mega.common.ui.MegaTerminal.liveView(m, 4, ToolControls.PANE_TOP, 144, 126));
         page.addWidget(left);
 
         var right = MegaToolScreen.pane(THEME, 157, 0, 217, 152, Component.translatable(P + ".ui.slipway_pane"),
@@ -118,35 +113,5 @@ public final class AssemblyYardScreen {
             return MegaScreen.tr(P, "idle." + (m.blocked().isEmpty() ? "no_recipe" : m.blocked()));
         return m.recipe().substring(m.recipe().indexOf(':') + 1) + " · " +
                 MegaScreen.tr(P, "crafts", String.format("%.0f", v(m, 4)), sci(v(m, 5)));
-    }
-
-    /** The ring from above: the star, 6 plasma pumps, the hub, twelve spokes, and the ninety slipways round the rim. */
-    @OnlyIn(Dist.CLIENT)
-    private static void radar(GuiGraphics g, AssemblyYardMachine m, int cx, int cy) {
-        double t = MegaArt.time();
-        boolean on = v(m, 8) > 0;
-        ellipse(g, cx, cy, 52, 52, 0xFF2E4A66, 0);
-        ellipse(g, cx, cy, 16, 16, 0xFF5A7A9A, 1);
-        for (int k = 0; k < 12; k++) {
-            double a = 2 * Math.PI * (k + 0.5) / 12;
-            line(g, cx + (int) Math.round(Math.cos(a) * 17), cy + (int) Math.round(Math.sin(a) * 17),
-                    cx + (int) Math.round(Math.cos(a) * 51), cy + (int) Math.round(Math.sin(a) * 51), 0xFF24384E);
-        }
-        int pumpColour = on ? 0xFF7FE0FF : 0xFF4A8FB0;
-        for (int k = 0; k < 6; k++) {
-            double a = 2 * Math.PI * k / 6;
-            line(g, cx + (int) Math.round(Math.cos(a) * 8), cy + (int) Math.round(Math.sin(a) * 8),
-                    cx + (int) Math.round(Math.cos(a) * 15), cy + (int) Math.round(Math.sin(a) * 15), pumpColour);
-        }
-        int open = (int) v(m, 2), built = (int) v(m, 3), total = YardPhysics.slipways(5);
-        int sweep = on ? (int) (t * 30) % Math.max(1, open) : -1;
-        for (int i = 0; i < total; i++) {
-            double a = 2 * Math.PI * i / total - Math.PI / 2;
-            int px = cx + (int) Math.round(Math.cos(a) * 45), py = cy + (int) Math.round(Math.sin(a) * 45);
-            int colour = i >= built ? 0xFF1A2430 : i >= open ? 0xFF3A5068 : THEME.accent();
-            if (on && i < open && Math.abs(i - sweep) < 3) colour = 0xFFFFFFFF;
-            g.fill(px - 1, py - 1, px + 2, py + 2, colour);
-        }
-        MegaArt.star(g, cx, cy, 7, Math.max(3000, v(m, 7)));
     }
 }
