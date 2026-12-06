@@ -99,7 +99,10 @@ final class StellarHoopTestRig {
                     "liquid helium carries the heat away");
             long piece = MegaCapture.positions(StellarHoopMachine.SHAPE, m.getPos(), MegaTestRig.FRONT)
                     .get(MegaTestRig.part(m.shape(), "hoop", "body"))[0];
-            helper.assertTrue(m.isCaptured() && helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
+            helper.assertTrue(
+                    m.isCaptured() &&
+                            com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(piece)) &&
+                            !helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
                     "the hoop is in the controller while it turns");
 
             // Without coolant the shields wear.
@@ -107,7 +110,9 @@ final class StellarHoopTestRig {
             m.testSecond(owner);
             helper.assertTrue(m.integrity() < HoopPhysics.INTEGRITY, "no coolant: the shields wear");
             m.setWorkingEnabled(false);
-            helper.assertTrue(!helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
+            helper.assertTrue(
+                    !com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(piece)) &&
+                            !helper.getLevel().getBlockState(BlockPos.of(piece)).isAir(),
                     "switching off puts the hoop back");
             helper.succeed();
         } finally {

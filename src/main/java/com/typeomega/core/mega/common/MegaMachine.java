@@ -203,6 +203,7 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     public void onUnload() {
         super.onUnload();
         MegaInstallations.unloaded(this);
+        MegaHidden.set(this, 0);
     }
 
     @Override
@@ -227,6 +228,7 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
 
     @Override
     protected final void secondTick(ServerLevel level) {
+        loadedCheck();
         if (recount || ++sinceCount >= RECOUNT_SECONDS) countPhases(level);
         if (alertCooldown > 0) alertCooldown--;
         simulated = environment() != null;
@@ -252,8 +254,6 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
             yieldCredit -= 1;
         }
         running = megaSecond(level);
-        // A finished phase brings its pieces in on the next capture.
-        if (running && captured && phases > capturedPhases) release();
         if (running) capture();
         else release();
         if (!wasRunning && running) playMegaSound(level, TypeOmegaMegaSounds.START.get(), 4.0f);
@@ -412,17 +412,30 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         phases = built;
     }
 
+    /** Pieces of a save from before D-481 may still be out of the world: put back once. */
+    private boolean legacyChecked;
+
     private void capture() {
-        if (captured || getLevel() == null) return;
-        MegaCapture.capture(this, phases);
+        if (captured && capturedPhases == phases || getLevel() == null || getLevel().isClientSide) return;
         capturedPhases = phases;
         captured = true;
+        MegaHidden.set(this, capturedPhases);
     }
 
     protected void release() {
         if (!captured || getLevel() == null || getLevel().isClientSide) return;
-        MegaCapture.release(this, capturedPhases);
         captured = false;
         capturedPhases = 0;
+        MegaHidden.set(this, 0);
+    }
+
+    /** Server side, on the first second after loading: hides what was captured, or restores a pre-D-481 save. */
+    private void loadedCheck() {
+        if (legacyChecked) return;
+        legacyChecked = true;
+        if (captured) {
+            MegaCapture.restoreLegacy(this, capturedPhases);
+            MegaHidden.set(this, capturedPhases);
+        }
     }
 }

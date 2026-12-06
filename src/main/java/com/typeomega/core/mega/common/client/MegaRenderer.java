@@ -78,6 +78,7 @@ public final class MegaRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
+        MegaHiddenClient.sync();
         {
             Vec3 cam = event.getCamera().getPosition();
             Matrix4f projection = new Matrix4f(event.getProjectionMatrix());

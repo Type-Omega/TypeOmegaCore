@@ -78,7 +78,10 @@ final class StellarEngineTestRig {
             helper.assertTrue(m.view()[6] == 1 && m.view()[2] > 0, "the Caplan engine burns with Nexus power");
             long ring = MegaCapture.positions(StellarEngineMachine.SHAPE, m.getPos(), MegaTestRig.FRONT)
                     .get(MegaTestRig.part(m.shape(), "collector", "body"))[0];
-            helper.assertTrue(m.isCaptured() && helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
+            helper.assertTrue(
+                    m.isCaptured() &&
+                            com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(ring)) &&
+                            !helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
                     "the collector ring is in the controller");
             helper.assertTrue(m.view()[9] > 0 && m.view()[10] > 0, "hydrogen and helium plasma");
 
@@ -98,7 +101,8 @@ final class StellarEngineTestRig {
             helper.assertTrue(store.farthest(owner) == Region.INTERARM_VOID, "60 km/s: the void between the arms");
 
             m.setWorkingEnabled(false);
-            helper.assertTrue(!helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
+            helper.assertTrue(!com.typeomega.core.mega.common.MegaHidden.hidden(helper.getLevel(), BlockPos.of(ring)) &&
+                    !helper.getLevel().getBlockState(BlockPos.of(ring)).isAir(),
                     "switching off puts the ring back");
             helper.succeed();
         } finally {

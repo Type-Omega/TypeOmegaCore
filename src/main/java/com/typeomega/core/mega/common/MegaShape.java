@@ -116,6 +116,16 @@ public final class MegaShape {
         }).orElse(null);
     }
 
+    /** Every megastructure that may have a shape in the jar. */
+    public static java.util.List<String> names() {
+        return java.util.List.of("assembly_yard", "basement_gateway", "birch_world", "disintegrator",
+                "equatorial_shipyard", "fusion_suppressor", "hraemc", "kugelblitz", "matrioshka_brain",
+                "neutronium_gigaforge", "nidavellir", "penrose_sphere", "planetary_seeder_nexus", "qso", "star_lifter",
+                "stellar_chamber", "stellar_engine", "stellar_harvester", "stellar_hoop", "suprashell",
+                "system_creator",
+                "yggdrasil");
+    }
+
     public static boolean present(String name) {
         return get(name) != null;
     }
