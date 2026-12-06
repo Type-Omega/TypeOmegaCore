@@ -1,12 +1,15 @@
-"""Draft textures for Omega casings, coil, and glass following pixelfx BLOCK_PIPELINE.md:
-- Casings: 8-16 colors, zero #000000, top-left bevel (TL_V > BR_V), calm brushed/paneled interior, optional rivets.
-- Coil: canonical GTCEu 2px metallic rim + 4px diagonal conductor bands + _bloom.
-- Glass: 4-6 colors, 1-2px frame, ultra-calm translucent pane (alpha 65-85), crisp 45-deg specular glints.
-- Generates 16x16 tiles, 32x32 _ctm sheets, _bloom overlays, 8x previews, 3x3 tiled previews, and contact_sheet.png.
+"""Draft textures for Omega casings, coil, and glass following pixelfx BLOCK_PIPELINE.md
+and GTO/GTNA casing & animated bloom conventions:
+- 2px chamfered bevels (outer, top-left light, bottom-right shadow, inner transition).
+- Calm brushed-metal interior (2-4px horizontal streaks, 6-12 colors, zero #000000).
+- Canonical GTCEu 2px rim + 4px diagonal conductor bands for omega_stellar_coil.
+- Animated 8-frame vertical strips (16x128) for _bloom.png overlays with .mcmeta animation.
+- 2px framed translucent glass with crisp 45-deg speculars for omega_hyperglass.
 
     python3 tools/omega_textures.py [--force] [--preview DIR] [block ...]
 """
 import json
+import math
 import pathlib
 import sys
 
@@ -23,70 +26,66 @@ def rgb(h, a=255):
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)] + [a], dtype=np.uint8)
 
 
-def blank(color=None):
-    img = np.zeros((16, 16, 4), np.uint8)
+def mix(a, b, t):
+    return (a.astype(float) * (1 - t) + b.astype(float) * t).astype(np.uint8)
+
+
+def blank(color=None, h=16, w=16):
+    img = np.zeros((h, w, 4), np.uint8)
     if color is not None:
         img[:, :] = color
     return img
 
 
-def apply_bevel(img, sides, light, mid, shadow):
-    """1px top-left light bevel, 1px bottom-right cool shadow, mitered corners."""
+def chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner):
+    """2px GTO/GTNA-style chamfered industrial frame."""
     if "T" in sides:
-        img[0, :] = light
+        img[0, :] = outer
+        img[1, 1:15] = bevel_l
+        img[2, 2:14] = inner
     if "L" in sides:
-        img[:, 0] = light
+        img[:, 0] = outer
+        img[1:15, 1] = bevel_l
+        img[2:14, 2] = inner
     if "B" in sides:
-        img[15, :] = shadow
+        img[15, :] = outer
+        img[14, 1:15] = bevel_s
+        img[13, 2:14] = inner
     if "R" in sides:
-        img[:, 15] = shadow
-    # Mitered corners
-    if "T" in sides and "L" in sides:
-        img[0, 0] = light
-    if "B" in sides and "R" in sides:
-        img[15, 15] = shadow
-    if "T" in sides and "R" in sides:
-        img[0, 15] = mid
-    if "B" in sides and "L" in sides:
-        img[15, 0] = mid
+        img[:, 15] = outer
+        img[1:15, 14] = bevel_s
+        img[2:14, 13] = inner
     return img
 
 
 def add_rivets(img, sides, light, shadow):
-    """Crisp 1x1 corner rivets inset 2px from connected/outer edges."""
     pts = []
     if "T" in sides and "L" in sides:
-        pts.append((2, 2))
+        pts.append((3, 3))
     if "T" in sides and "R" in sides:
-        pts.append((13, 2))
+        pts.append((12, 3))
     if "B" in sides and "L" in sides:
-        pts.append((2, 13))
+        pts.append((3, 12))
     if "B" in sides and "R" in sides:
-        pts.append((13, 13))
+        pts.append((12, 12))
     for x, y in pts:
         img[y, x] = light
-        if x + 1 < 15 and y + 1 < 15:
-            img[y + 1, x + 1] = shadow
+        img[y + 1, x] = shadow
+        img[y, x + 1] = shadow
 
 
-def calm_panel(base_mid, base_alt, seam, accent=None, brushed=True):
-    """Calm 16x16 interior with 2-3 close midtones and subtle 2-3px brushed streaks."""
-    img = blank(base_mid)
-    # Subtle horizontal/vertical panel seams at 8x8
-    for i in range(16):
-        img[8, i] = seam
-        img[i, 8] = seam
-    if brushed:
-        for y in (3, 4, 11, 12):
-            for x in range(3, 6):
-                img[y, x] = base_alt
-            for x in range(10, 13):
-                img[y, x] = base_alt
+def brushed_panel(mid, alt, seam, accent=None):
+    """Calm brushed-metal interior with subtle 2-3px horizontal streaks and center seam."""
+    img = blank(mid)
+    for x in range(16):
+        img[8, x] = seam
+    for y in (4, 6, 10, 12):
+        for x in range(4, 7):
+            img[y, x] = alt
+        for x in range(9, 12):
+            img[y, x] = alt
     if accent is not None:
-        img[7, 7] = accent
-        img[7, 8] = accent
-        img[8, 7] = accent
-        img[8, 8] = accent
+        img[7:9, 7:9] = accent
     return img
 
 
@@ -100,229 +99,258 @@ def connected_sheet(make):
 # --- Connected Casings ---
 
 def omega_stellar_casing():
-    # Dyson/Stellar palette: warm charcoal + solar gold bevel/accent (8 colors)
-    seam = rgb("#1a1812")
-    mid = rgb("#26231b")
-    alt = rgb("#2e2a20")
-    light = rgb("#c9963b")
-    shadow = rgb("#14120d")
-    rivet_l = rgb("#e5b454")
+    outer = rgb("#12100b")
+    inner = rgb("#1c1912")
+    mid = rgb("#262219")
+    alt = rgb("#2e291f")
+    seam = rgb("#17140e")
+    bevel_l = rgb("#d4a243")
+    bevel_s = rgb("#6e521e")
+    rivet_l = rgb("#f0c465")
 
     def make(sides):
-        img = calm_panel(mid, alt, seam, accent=rivet_l)
-        apply_bevel(img, sides, light, mid, shadow)
-        add_rivets(img, sides, rivet_l, shadow)
+        img = brushed_panel(mid, alt, seam, accent=bevel_l)
+        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
+        add_rivets(img, sides, rivet_l, outer)
         return img
 
     return make
 
 
 def omega_void_hull():
-    # Sparble/Hyperconstructs: deep void navy-slate + cool steel bevel (7 colors)
-    seam = rgb("#101724")
-    mid = rgb("#182233")
-    alt = rgb("#1f2c42")
-    light = rgb("#5c7ea8")
-    shadow = rgb("#0b101a")
-    rivet_l = rgb("#7da0cc")
+    outer = rgb("#0a0e17")
+    inner = rgb("#111929")
+    mid = rgb("#182338")
+    alt = rgb("#1f2e47")
+    seam = rgb("#0e1421")
+    bevel_l = rgb("#5c7ea8")
+    bevel_s = rgb("#2a3d57")
+    rivet_l = rgb("#82a6d4")
 
     def make(sides):
-        img = calm_panel(mid, alt, seam)
-        apply_bevel(img, sides, light, mid, shadow)
-        add_rivets(img, sides, rivet_l, shadow)
+        img = brushed_panel(mid, alt, seam)
+        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
+        add_rivets(img, sides, rivet_l, outer)
         return img
 
     return make
 
 
 def omega_hyper_alloy_casing():
-    # Nidavellir: dark slate-purple + emerald-teal bevel (7 colors)
-    seam = rgb("#191821")
-    mid = rgb("#242330")
-    alt = rgb("#2c2b3b")
-    light = rgb("#4fd1b5")
-    shadow = rgb("#121118")
-    rivet_l = rgb("#7de8d0")
+    outer = rgb("#121017")
+    inner = rgb("#1b1924")
+    mid = rgb("#242230")
+    alt = rgb("#2c2a3b")
+    seam = rgb("#171520")
+    bevel_l = rgb("#4fd1b5")
+    bevel_s = rgb("#226658")
+    rivet_l = rgb("#82ebd5")
 
     def make(sides):
-        img = calm_panel(mid, alt, seam, accent=light)
-        apply_bevel(img, sides, light, mid, shadow)
-        add_rivets(img, sides, rivet_l, shadow)
+        img = brushed_panel(mid, alt, seam, accent=bevel_l)
+        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
+        add_rivets(img, sides, rivet_l, outer)
         return img
 
     return make
 
 
-# --- Connected + Emissive Casings ---
+# --- Connected + Animated Emissive Casings ---
 
 def omega_dark_matter_casing():
-    # ACOT/Giga dark matter: deep indigo hull + crisp violet energy cross in _bloom
-    seam = rgb("#140f24")
+    outer = rgb("#0c0817")
+    inner = rgb("#140f24")
     mid = rgb("#1d1633")
     alt = rgb("#251c40")
-    light = rgb("#786bc9")
-    shadow = rgb("#0e0a1a")
-    rivet_l = rgb("#9d91eb")
+    seam = rgb("#110c1f")
+    bevel_l = rgb("#786bc9")
+    bevel_s = rgb("#3a3266")
+    rivet_l = rgb("#a497f0")
 
     def make(sides):
-        img = calm_panel(mid, alt, seam)
+        img = brushed_panel(mid, alt, seam)
         for i in range(5, 11):
-            img[i, 7] = seam
-            img[7, i] = seam
-        apply_bevel(img, sides, light, mid, shadow)
-        add_rivets(img, sides, rivet_l, shadow)
+            img[i, 7] = outer
+            img[7, i] = outer
+        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
+        add_rivets(img, sides, rivet_l, outer)
         return img
 
-    bloom = blank()
-    for i in range(5, 11):
-        bloom[i, 7] = rgb("#8073d6")
-        bloom[7, i] = rgb("#8073d6")
-    bloom[7, 7] = rgb("#d2c9ff")
+    # 8-frame animated bloom strip (16x128)
+    bloom = blank(h=16 * 8, w=16)
+    c_dim = rgb("#5a4eb0")
+    c_hi = rgb("#d2c9ff")
+    for f in range(8):
+        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
+        c = mix(c_dim, c_hi, t)
+        y0 = f * 16
+        for i in range(5, 11):
+            bloom[y0 + i, 7] = c
+            bloom[y0 + 7, i] = c
+        bloom[y0 + 7, 7] = c_hi
     return make, bloom
 
 
-# --- Connected Glass (4-6 colors, ultra-calm pane, 45-deg specular) ---
+# --- Connected Glass ---
 
 def omega_hyperglass():
-    frame_l = rgb("#4fd1e8")
-    frame_m = rgb("#1a4d63")
-    frame_s = rgb("#0e2b38")
-    pane = rgb("#2aa4c4", 72)      # ~28% opacity, ultra-calm
-    glint = rgb("#e6fcff", 190)    # crisp 45-deg specular
+    outer = rgb("#0b222e")
+    bevel_l = rgb("#52d6ed")
+    bevel_s = rgb("#18485c")
+    inner = rgb("#103242")
+    pane = rgb("#2aa4c4", 72)
+    glint = rgb("#e6fcff", 195)
 
     def make(sides):
         img = blank(pane)
-        # Crisp 45-deg specular glint near top-left
         for k in range(3):
             img[3 + k, 5 - k] = glint
         img[11, 12] = glint
         img[12, 11] = glint
-        apply_bevel(img, sides, frame_l, frame_m, frame_s)
+        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
         return img
 
     return make
 
 
-# --- Canonical GTCEu-style Heating Coil ---
+# --- Canonical GTCEu Heating Coil + Animated Bloom ---
 
 def omega_stellar_coil():
-    # 2px metallic rim + 4px diagonal conductor bands + _bloom
+    rim_o = rgb("#1b1e24")
     rim_l = rgb("#6a6e78")
     rim_m = rgb("#3b3f47")
-    rim_s = rgb("#1e2126")
+    rim_s = rgb("#282b33")
     wire_d = rgb("#8c3b12")
     wire_m = rgb("#d96b1e")
     wire_l = rgb("#ffb347")
 
     img = blank(rim_m)
-    bloom = blank()
     for y in range(16):
         for x in range(16):
             if x in (0, 1, 14, 15) or y in (0, 1, 14, 15):
                 if x == 0 or y == 0:
                     img[y, x] = rim_l
                 elif x == 15 or y == 15:
-                    img[y, x] = rim_s
+                    img[y, x] = rim_o
                 else:
-                    img[y, x] = rim_m
+                    img[y, x] = rim_s if (x == 14 or y == 14) else rim_m
             else:
                 band = (x + y) % 6
-                if band in (0, 1):
-                    img[y, x] = wire_l
-                    bloom[y, x] = wire_l
-                elif band in (2, 3):
-                    img[y, x] = wire_m
-                    bloom[y, x] = wire_m
-                else:
-                    img[y, x] = wire_d
+                img[y, x] = wire_l if band in (0, 1) else (wire_m if band in (2, 3) else wire_d)
+
+    bloom = blank(h=16 * 8, w=16)
+    for f in range(8):
+        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
+        c_hi = mix(wire_m, rgb("#ffe099"), t)
+        y0 = f * 16
+        for y in range(2, 14):
+            for x in range(2, 14):
+                if (x + y) % 6 in (0, 1):
+                    bloom[y0 + y, x] = c_hi
     return img, bloom
 
 
-# --- Emissive (non-CTM) Casings ---
+# --- Emissive (non-CTM) Casings with Animated Bloom ---
 
 def omega_photonic_casing():
-    seam = rgb("#212a36")
+    outer = rgb("#141a24")
+    inner = rgb("#212a36")
     mid = rgb("#2e3a4a")
     alt = rgb("#384759")
-    light = rgb("#8ad8f0")
-    shadow = rgb("#151c24")
+    seam = rgb("#1c2430")
+    bevel_l = rgb("#8ad8f0")
+    bevel_s = rgb("#38657a")
 
-    img = calm_panel(mid, alt, seam)
+    img = brushed_panel(mid, alt, seam)
     for y in range(4, 12):
-        img[y, 7] = rgb("#66d9ff")
-        img[y, 8] = rgb("#66d9ff")
-    apply_bevel(img, "LRTB", light, mid, shadow)
-    add_rivets(img, "LRTB", light, shadow)
+        img[y, 7:9] = rgb("#4eb8d9")
+    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
+    add_rivets(img, "LRTB", bevel_l, outer)
 
-    bloom = blank()
-    for y in range(4, 12):
-        bloom[y, 7] = rgb("#9be8ff")
-        bloom[y, 8] = rgb("#e6fbff")
+    bloom = blank(h=16 * 8, w=16)
+    for f in range(8):
+        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
+        c = mix(rgb("#66d9ff"), rgb("#ffffff"), t)
+        y0 = f * 16
+        for y in range(4, 12):
+            bloom[y0 + y, 7:9] = c
     return img, bloom
 
 
 def omega_matrioshka_computronium():
-    seam = rgb("#261c1c")
-    mid = rgb("#332525")
-    alt = rgb("#3d2d2d")
-    light = rgb("#d98b48")
-    shadow = rgb("#171111")
+    outer = rgb("#171010")
+    inner = rgb("#241919")
+    mid = rgb("#332424")
+    alt = rgb("#3d2c2c")
+    seam = rgb("#211717")
+    bevel_l = rgb("#d98b48")
+    bevel_s = rgb("#6e421e")
 
-    img = calm_panel(mid, alt, seam)
+    img = brushed_panel(mid, alt, seam)
     for y in (4, 11):
         for x in (4, 11):
             img[y, x] = rgb("#ffb347")
-    apply_bevel(img, "LRTB", light, mid, shadow)
+    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
 
-    bloom = blank()
-    for y in (4, 11):
-        for x in (4, 11):
-            bloom[y, x] = rgb("#ffd08a")
+    bloom = blank(h=16 * 8, w=16)
+    for f in range(8):
+        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
+        c = mix(rgb("#ff8822"), rgb("#ffe6a3"), t)
+        y0 = f * 16
+        for y in (4, 11):
+            for x in (4, 11):
+                bloom[y0 + y, x] = c
     return img, bloom
 
 
 # --- Flat (Type 0) Casings ---
 
 def omega_substation_casing():
-    seam = rgb("#22262e")
+    outer = rgb("#16191f")
+    inner = rgb("#22262e")
     mid = rgb("#323842")
     alt = rgb("#3c434f")
-    light = rgb("#6c7687")
-    shadow = rgb("#181b21")
+    seam = rgb("#262b33")
+    bevel_l = rgb("#6c7687")
+    bevel_s = rgb("#252a33")
     warn = rgb("#d9b23a")
 
-    img = calm_panel(mid, alt, seam)
-    for x in range(2, 14):
+    img = brushed_panel(mid, alt, seam)
+    for x in range(3, 13):
         if (x // 2) % 2 == 0:
-            img[13, x] = warn
-    apply_bevel(img, "LRTB", light, mid, shadow)
-    add_rivets(img, "LRTB", light, shadow)
+            img[12, x] = warn
+    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
+    add_rivets(img, "LRTB", bevel_l, outer)
     return img
 
 
 def omega_tokamak_cryo_casing():
-    seam = rgb("#122436")
+    outer = rgb("#0b1621")
+    inner = rgb("#122436")
     mid = rgb("#1b3652")
     alt = rgb("#234569")
-    light = rgb("#7ec8f2")
-    shadow = rgb("#0c1824")
+    seam = rgb("#14293d")
+    bevel_l = rgb("#7ec8f2")
+    bevel_s = rgb("#2a5375")
 
-    img = calm_panel(mid, alt, seam, accent=light)
-    apply_bevel(img, "LRTB", light, mid, shadow)
-    add_rivets(img, "LRTB", light, shadow)
+    img = brushed_panel(mid, alt, seam, accent=bevel_l)
+    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
+    add_rivets(img, "LRTB", bevel_l, outer)
     return img
 
 
 def omega_microwave_dish_casing():
-    seam = rgb("#56606b")
+    outer = rgb("#38404a")
+    inner = rgb("#56606b")
     mid = rgb("#798594")
     alt = rgb("#8895a6")
-    light = rgb("#c8d3de")
-    shadow = rgb("#3d444d")
+    seam = rgb("#636e7a")
+    bevel_l = rgb("#c8d3de")
+    bevel_s = rgb("#4a535e")
 
-    img = calm_panel(mid, alt, seam)
-    apply_bevel(img, "LRTB", light, mid, shadow)
-    add_rivets(img, "LRTB", light, shadow)
+    img = brushed_panel(mid, alt, seam)
+    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
+    add_rivets(img, "LRTB", bevel_l, outer)
     return img
 
 
@@ -372,7 +400,6 @@ def generate_previews(preview_dir, tiles):
     for name, arr in tiles:
         im = Image.fromarray(arr, "RGBA").resize((128, 128), Image.NEAREST)
         im.save(preview_dir / f"{name}_8x.png")
-        # 3x3 tiled preview (48x48 -> 192x192)
         tiled = np.tile(arr, (3, 3, 1))
         Image.fromarray(tiled, "RGBA").resize((192, 192), Image.NEAREST).save(preview_dir / f"{name}_3x3.png")
 
@@ -401,6 +428,12 @@ def main(argv):
         argv = argv[:idx] + argv[idx + 2:]
     only = [a for a in argv if not a.startswith("--")]
 
+    bloom_meta = {
+        "animation": {"frametime": 3, "interpolate": True},
+        "ldlib": {"emissive": True},
+        "shimmer": {"bloom": True},
+    }
+
     tiles = []
     for name, factory in CONNECTED_CASINGS.items():
         if only and name not in only:
@@ -422,7 +455,7 @@ def main(argv):
         save(CASING_OUT, name + "_ctm.png", connected_sheet(make), force)
         write_mcmeta(CASING_OUT, name, {"ldlib": {"connection": "typeomega:block/casing/" + name + "_ctm"}}, force)
         save(CASING_OUT, name + "_bloom.png", bloom, force)
-        write_mcmeta(CASING_OUT, name + "_bloom", {"ldlib": {"emissive": True}, "shimmer": {"bloom": True}}, force)
+        write_mcmeta(CASING_OUT, name + "_bloom", bloom_meta, force)
 
     for name, factory in CONNECTED_GLASS.items():
         if only and name not in only:
@@ -441,7 +474,7 @@ def main(argv):
         tiles.append((name, base))
         save(CASING_OUT, name + ".png", base, force)
         save(CASING_OUT, name + "_bloom.png", bloom, force)
-        write_mcmeta(CASING_OUT, name + "_bloom", {"ldlib": {"emissive": True}, "shimmer": {"bloom": True}}, force)
+        write_mcmeta(CASING_OUT, name + "_bloom", bloom_meta, force)
 
     for name, factory in FLAT_CASINGS.items():
         if only and name not in only:
