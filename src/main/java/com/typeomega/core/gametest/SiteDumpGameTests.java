@@ -47,6 +47,7 @@ public final class SiteDumpGameTests {
             JsonObject m = new JsonObject();
             m.addProperty("id", def.getId().toString());
             m.addProperty("name", def.getDescriptionId());
+            m.add("display", JsonParser.parseString(Component.Serializer.toJson(def.asStack().getHoverName())));
             m.addProperty("tier", def.getTier());
             m.addProperty("multiblock", def instanceof MultiblockMachineDefinition);
             JsonArray types = new JsonArray();
@@ -67,6 +68,8 @@ public final class SiteDumpGameTests {
             JsonObject o = new JsonObject();
             o.addProperty("id", key.toString());
             o.addProperty("name", stack.getDescriptionId());
+            // The hover name carries the material of GT material items ("Block of %s" + Steel).
+            o.add("display", JsonParser.parseString(Component.Serializer.toJson(stack.getHoverName())));
             o.addProperty("block", item instanceof net.minecraft.world.item.BlockItem);
             o.add("tooltip", tooltip(stack, null));
             items.add(o);
