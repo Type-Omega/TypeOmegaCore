@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "block.typeomega.captive_star": "Captive Star",
+    "typeomega.mega.captive_star.tooltip": "Containment cage around a captive star (Sparble's Stellar Hyperconstructs). Runs Plasma Generator and Fusion recipes in 32x parallel per phase."
+  },
+  "pt_br": {
+    "block.typeomega.captive_star": "Estrela Cativa",
+    "typeomega.mega.captive_star.tooltip": "Gaiola de contenção ao redor de uma estrela cativa (Sparble's Stellar Hyperconstructs). Roda receitas de Gerador de Plasma e Fusão em paralelo 32x por fase."
+  },
+  "zh_cn": {
+    "block.typeomega.captive_star": "囚禁恒星",
+    "typeomega.mega.captive_star.tooltip": "囚禁恒星的约束笼（Sparble's Stellar Hyperconstructs）。每阶段以 32 倍并行运行等离子发电机与聚变配方。"
+  }
+}

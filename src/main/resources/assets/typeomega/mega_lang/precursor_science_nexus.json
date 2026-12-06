@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "block.typeomega.precursor_science_nexus": "Precursor Science Nexus",
+    "typeomega.mega.precursor_science_nexus.tooltip": "Ancient Precursor research complex (ACOT). Runs Research Station and Scanner recipes in 16x parallel per phase."
+  },
+  "pt_br": {
+    "block.typeomega.precursor_science_nexus": "Nexus Científico Precursor",
+    "typeomega.mega.precursor_science_nexus.tooltip": "Complexo de pesquisa Precursor antigo (ACOT). Roda receitas de Estação de Pesquisa e Scanner em paralelo 16x por fase."
+  },
+  "zh_cn": {
+    "block.typeomega.precursor_science_nexus": "先驱者科学枢纽",
+    "typeomega.mega.precursor_science_nexus.tooltip": "远古先驱者研究设施（ACOT）。每阶段以 16 倍并行运行研究站与扫描仪配方。"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "block.typeomega.automated_stripmine": "Automated Stripmine",
+    "typeomega.mega.automated_stripmine.tooltip": "Planetary-scale orbital drill (Gigastructural Engineering). Runs Macerator and Ore Washer recipes in 64x parallel per phase."
+  },
+  "pt_br": {
+    "block.typeomega.automated_stripmine": "Mineradora Orbital Automatizada",
+    "typeomega.mega.automated_stripmine.tooltip": "Broca orbital em escala planetária (Gigastructural Engineering). Roda receitas de Macerador e Lavadora de Minérios em paralelo 64x por fase."
+  },
+  "zh_cn": {
+    "block.typeomega.automated_stripmine": "自动化露天采矿场",
+    "typeomega.mega.automated_stripmine.tooltip": "行星级轨道钻机（Gigastructural Engineering）。每阶段以 64 倍并行运行研磨机与洗矿机配方。"
+  }
+}
