@@ -32,6 +32,7 @@ public final class ChemLineRecipes {
 
     private static final int LV = 30;
     private static final int MV = 120;
+    private static final int HV = 480;
 
     private ChemLineRecipes() {}
 
@@ -40,6 +41,7 @@ public final class ChemLineRecipes {
         lv(provider);
         lvAluminium(provider);
         mv(provider);
+        stainlessAod(provider);
     }
 
     private static void steam(Consumer<FinishedRecipe> provider) {
@@ -255,6 +257,34 @@ public final class ChemLineRecipes {
                 .outputItems(TagPrefix.dust, GTMaterials.SodiumBicarbonate)
                 .outputItems(TagPrefix.dust, GTMaterials.AmmoniumChloride, 2)
                 .duration(200).EUt(MV).save(provider);
+    }
+
+    private static void stainlessAod(Consumer<FinishedRecipe> provider) {
+        // EN: 2:1 O2/Ar AOD blowing gas (MV Mixer) because GTCEu's EBF has one fluid input slot.
+        // PT: Mistura gasosa O2/Ar 2:1 do AOD (Mixer MV) porque o EBF do GTCEu tem um único slot de fluido.
+        // ZH: 2:1 氧氩 AOD 吹炼混合气（MV 搅拌机），因 GTCEu 电高炉仅有一个流体输入槽。
+        GTRecipeTypes.MIXER_RECIPES.recipeBuilder(TypeOmegaMod.id("aod_gas"))
+                .inputFluids(GTMaterials.Oxygen.getFluid(500), GTMaterials.Argon.getFluid(250))
+                .outputFluids(ChemMaterials.AOD_GAS.getFluid(750))
+                .duration(80).EUt(MV).save(provider);
+
+        // EN: Gasless stainless steel EBF at 2x duration (2,200 ticks vs GTCEu's 1,100) so players without argon
+        // are not blocked, while AOD decarburisation (550 ticks, 4x faster) pays off argon + oxygen.
+        // PT: Aço inox sem gás no EBF com duração 2x (2.200 ticks vs 1.100 do GTCEu) para não travar quem ainda não
+        // tem argônio, enquanto a descarburação AOD (550 ticks, 4x mais rápida) recompensa o uso de argônio + oxigênio.
+        // ZH: 无保护气体不锈钢电高炉耗时翻倍（2200 ticks，原 1100），不卡住尚无氩气的玩家，而 AOD 脱碳（550 ticks，快 4 倍）让氩气+氧气物有所值。
+        GTRecipeTypes.BLAST_RECIPES.recipeBuilder(TypeOmegaMod.id("stainless_steel_slow"))
+                .circuitMeta(1)
+                .inputItems(TagPrefix.dust, GTMaterials.StainlessSteel)
+                .outputItems(TagPrefix.ingot, GTMaterials.StainlessSteel)
+                .blastFurnaceTemp(1700).duration(2200).EUt(HV).save(provider);
+
+        GTRecipeTypes.BLAST_RECIPES.recipeBuilder(TypeOmegaMod.id("stainless_steel_aod"))
+                .circuitMeta(3)
+                .inputItems(TagPrefix.dust, GTMaterials.StainlessSteel)
+                .inputFluids(ChemMaterials.AOD_GAS.getFluid(750))
+                .outputItems(TagPrefix.ingot, GTMaterials.StainlessSteel)
+                .blastFurnaceTemp(1700).duration(550).EUt(HV).save(provider);
     }
 
     private static void distill(Consumer<FinishedRecipe> provider, String name, int circuit, FluidStack in,

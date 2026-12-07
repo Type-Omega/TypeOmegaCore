@@ -72,7 +72,11 @@ public final class ChemRouteRemovals {
             // PT: Madeira: a receita de retorta no Coke Oven substitui a do GTCEu; o Pyrolyse Oven do MV mantém as
             // receitas de tora como a rota eficiente da madeira (D-345).
             // ZH: 木材：焦炉干馏配方取代 GTCEu 的配方；MV 热解炉保留原木配方，作为高效木材路线（D-345）。
-            "gtceu:coke_oven/log_to_charcoal");
+            "gtceu:coke_oven/log_to_charcoal",
+            // EN: Stainless steel: slow down the gasless EBF blast (2x) in favour of AOD decarburisation (D-508, D-523).
+            // PT: Aço inox: lentifica a queima sem gás no EBF (2x) em favor da descarburação AOD (D-508, D-523).
+            // ZH: 不锈钢：将无保护气体的电高炉配方耗时翻倍（2x），以突出氩氧脱碳（AOD）路线（D-508、D-523）。
+            "gtceu:electric_blast_furnace/blast_stainless_steel");
 
     private ChemRouteRemovals() {}
 
