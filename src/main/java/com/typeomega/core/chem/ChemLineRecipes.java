@@ -32,6 +32,8 @@ public final class ChemLineRecipes {
 
     private static final int LV = 30;
     private static final int MV = 120;
+    private static final int HV = 480;
+    private static final int EV = 1920;
 
     private ChemLineRecipes() {}
 
@@ -40,6 +42,7 @@ public final class ChemLineRecipes {
         lv(provider);
         lvAluminium(provider);
         mv(provider);
+        tungsten(provider);
     }
 
     private static void steam(Consumer<FinishedRecipe> provider) {
@@ -255,6 +258,60 @@ public final class ChemLineRecipes {
                 .outputItems(TagPrefix.dust, GTMaterials.SodiumBicarbonate)
                 .outputItems(TagPrefix.dust, GTMaterials.AmmoniumChloride, 2)
                 .duration(200).EUt(MV).save(provider);
+    }
+
+    private static void tungsten(Consumer<FinishedRecipe> provider) {
+        // EN: CaWO4 + 2 NaOH -> Na2WO4 + Ca(OH)2: alkaline digestion of scheelite (6 dust = 1 mol CaWO4 in GTCEu)
+        // at MV, feeding 1000 mB sodium tungstate per batch; tungstate (wolframite) follows the same path.
+        // PT: CaWO4 + 2 NaOH -> Na2WO4 + Ca(OH)2: digestão alcalina da scheelita (6 pós = 1 mol de CaWO4 no GTCEu)
+        // no MV, gerando 1.000 mB de tungstato de sódio por batelada; tungstato (wolframita) segue o mesmo caminho.
+        // ZH: CaWO4 + 2 NaOH -> Na2WO4 + Ca(OH)2：白钨矿在 MV 碱法浸出（GTCEu 中 6 份粉为 1 摩尔 CaWO4），每批产出 1000 mB 钨酸钠；黑钨矿走相同路线。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("tungsten_scheelite_leaching"))
+                .inputItems(TagPrefix.dust, GTMaterials.Scheelite, 6)
+                .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 2)
+                .inputFluids(GTMaterials.Water.getFluid(1000))
+                .outputFluids(ChemMaterials.SODIUM_TUNGSTATE.getFluid(1000))
+                .outputItems(TagPrefix.dust, GTMaterials.CalciumHydroxide)
+                .duration(200).EUt(MV).save(provider);
+        var wolframite = GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("tungsten_wolframite_leaching"))
+                .inputItems(TagPrefix.dust, GTMaterials.Tungstate, 7)
+                .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 2)
+                .inputFluids(GTMaterials.Water.getFluid(1000))
+                .outputFluids(ChemMaterials.SODIUM_TUNGSTATE.getFluid(1000));
+        var lithiumOxide = ForgeRegistries.ITEMS.getValue(new ResourceLocation("gtceu", "lithium_oxide_dust"));
+        if (lithiumOxide != null && lithiumOxide != Items.AIR) wolframite.outputItems(new ItemStack(lithiumOxide));
+        wolframite.duration(200).EUt(MV).save(provider);
+
+        // EN: Sodium tungstate + 2 NH4Cl -> APT + 2 NaCl (HV): crystallisation of ammonium paratungstate,
+        // consuming ammonium chloride from Solvay and returning salt to chlor-alkali.
+        // PT: Tungstato de sódio + 2 NH4Cl -> APT + 2 NaCl (HV): cristalização do paratungstato de amônio,
+        // consumindo cloreto de amônio do Solvay e devolvendo sal ao cloro-álcali.
+        // ZH: 钨酸钠 + 2 NH4Cl -> APT + 2 NaCl（HV）：仲钨酸铵结晶，消耗索尔维法副产氯化铵并将盐返回氯碱法。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("tungsten_ammonium_paratungstate"))
+                .inputFluids(ChemMaterials.SODIUM_TUNGSTATE.getFluid(1000))
+                .inputItems(TagPrefix.dust, GTMaterials.AmmoniumChloride, 2)
+                .outputItems(TagPrefix.dust, ChemMaterials.AMMONIUM_PARATUNGSTATE)
+                .outputItems(TagPrefix.dust, GTMaterials.Salt, 2)
+                .duration(240).EUt(HV).save(provider);
+
+        // EN: Thermal decomposition of APT at 1,200 K (HV): produces WO3 and recycles 500 mB ammonia to Ostwald.
+        // PT: Calcinação do APT a 1.200 K (HV): gera WO3 e recicla 500 mB de amônia para o processo Ostwald.
+        // ZH: APT 在 1200 K（HV）热分解：生成三氧化钨（WO3）并回收 500 mB 氨用于奥斯特瓦尔德法。
+        GTRecipeTypes.BLAST_RECIPES.recipeBuilder(TypeOmegaMod.id("tungsten_trioxide_calcination"))
+                .inputItems(TagPrefix.dust, ChemMaterials.AMMONIUM_PARATUNGSTATE)
+                .outputItems(TagPrefix.dust, ChemMaterials.TUNGSTEN_TRIOXIDE)
+                .outputFluids(GTMaterials.Ammonia.getFluid(500))
+                .blastFurnaceTemp(1200).duration(300).EUt(HV).save(provider);
+
+        // EN: WO3 + 3 H2 -> W + 3 H2O at 2,500 K (EV): hydrogen reduction gates tungsten dust behind EV EBF.
+        // PT: WO3 + 3 H2 -> W + 3 H2O a 2.500 K (EV): redução com hidrogênio coloca o pó de tungstênio atrás do EBF EV.
+        // ZH: WO3 + 3 H2 -> W + 3 H2O，于 2500 K（EV）进行：氢还原将钨粉置于 EV 电高炉之后。
+        GTRecipeTypes.BLAST_RECIPES.recipeBuilder(TypeOmegaMod.id("tungsten_hydrogen_reduction"))
+                .inputItems(TagPrefix.dust, ChemMaterials.TUNGSTEN_TRIOXIDE)
+                .inputFluids(GTMaterials.Hydrogen.getFluid(3000))
+                .outputItems(TagPrefix.dust, GTMaterials.Tungsten)
+                .outputFluids(GTMaterials.Steam.getFluid(3000))
+                .blastFurnaceTemp(2500).duration(400).EUt(EV).save(provider);
     }
 
     private static void distill(Consumer<FinishedRecipe> provider, String name, int circuit, FluidStack in,

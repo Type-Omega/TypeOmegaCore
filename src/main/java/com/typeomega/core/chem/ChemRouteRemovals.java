@@ -72,7 +72,11 @@ public final class ChemRouteRemovals {
             // PT: Madeira: a receita de retorta no Coke Oven substitui a do GTCEu; o Pyrolyse Oven do MV mantém as
             // receitas de tora como a rota eficiente da madeira (D-345).
             // ZH: 木材：焦炉干馏配方取代 GTCEu 的配方；MV 热解炉保留原木配方，作为高效木材路线（D-345）。
-            "gtceu:coke_oven/log_to_charcoal");
+            "gtceu:coke_oven/log_to_charcoal",
+            // EN: Tungsten: APT + hydrogen reduction replaces direct tungstic acid electrolysis (D-508, D-520).
+            // PT: Tungstênio: APT + redução com hidrogênio substitui a eletrólise direta de ácido túngstico (D-508, D-520).
+            // ZH: 钨：仲钨酸铵（APT）+ 氢还原路线取代钨酸直接电解（D-508、D-520）。
+            "gtceu:electrolyzer/tungstic_acid_electrolysis");
 
     private ChemRouteRemovals() {}
 
