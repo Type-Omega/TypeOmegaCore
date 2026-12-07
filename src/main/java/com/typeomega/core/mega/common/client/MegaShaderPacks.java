@@ -20,7 +20,7 @@ public final class MegaShaderPacks {
     private static final List<Runnable> DEFERRED = new ArrayList<>();
     private static Method getInstance, inUse;
     private static boolean looked;
-    private static Method pipelineManager, pipeline, textureId;
+    private static Method pipelineManager, pipeline, noTranslucents, textureId;
     private static Field renderTargets;
     private static boolean depthLooked;
     private static int readFbo;
@@ -74,15 +74,17 @@ public final class MegaShaderPacks {
     }
 
     // EN: After the pack's final pass the main depth buffer no longer holds the level, so the deferred effects passed
-    // the depth test everywhere and a shield sphere covered the whole screen. Copy the pack's full depth
-    // (turning parts included) into the main target first. Reflection on Oculus 1.8 internals; any miss
+    // the depth test everywhere and a shield sphere covered the whole screen. Copy the pack's depth taken
+    // before translucents (turning parts included, glass left out) into the main target first. Reflection on Oculus 1.8
+    // internals; any miss
     // leaves the old behaviour.
     // PT: Depois do último passe do pack, o depth da tela principal não guarda mais o mundo, então os efeitos
     // atrasados passavam no teste de profundidade em todo lugar e a esfera de escudo cobria a tela. Copia antes o
-    // depth completo do pack (com as peças que giram). Reflexão no interno do Oculus 1.8; se falhar, fica
+    // depth do pack de antes dos translúcidos (com as peças que giram, sem o vidro). Reflexão no interno do Oculus 1.8;
+    // se falhar, fica
     // como antes.
     // ZH: 光影包最终处理后主深度缓冲不再保存世界深度，延迟绘制的特效处处通过深度测试，护盾球体覆盖整个屏幕。先把光影包的
-    // 完整深度（含旋转部件）复制到主渲染目标。通过反射访问 Oculus 1.8 内部；失败时保持原有行为。
+    // 半透明之前的深度（含旋转部件，不含玻璃）复制到主渲染目标。通过反射访问 Oculus 1.8 内部；失败时保持原有行为。
     private static void copyPackDepth(com.mojang.blaze3d.pipeline.RenderTarget main) {
         try {
             if (!depthLooked) {
@@ -93,12 +95,14 @@ public final class MegaShaderPacks {
                 renderTargets = Class.forName("net.irisshaders.iris.pipeline.IrisRenderingPipeline")
                         .getDeclaredField("renderTargets");
                 renderTargets.setAccessible(true);
-                textureId = Class.forName("net.irisshaders.iris.targets.RenderTargets").getMethod("getDepthTexture");
+                noTranslucents = Class.forName("net.irisshaders.iris.targets.RenderTargets")
+                        .getMethod("getDepthTextureNoTranslucents");
+                textureId = Class.forName("net.irisshaders.iris.targets.DepthTexture").getMethod("getTextureId");
             }
             if (textureId == null) return;
             Object p = pipeline.invoke(pipelineManager.invoke(null));
             if (p == null || !renderTargets.getDeclaringClass().isInstance(p)) return;
-            int depth = (int) textureId.invoke(renderTargets.get(p));
+            int depth = (int) textureId.invoke(noTranslucents.invoke(renderTargets.get(p)));
             if (readFbo == 0) readFbo = GL30.glGenFramebuffers();
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFbo);
             GL30.glFramebufferTexture2D(GL30.GL_READ_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL11.GL_TEXTURE_2D, depth,

@@ -75,7 +75,21 @@ public final class MegaRenderer {
             MegaLens.apply(new Matrix4f(event.getProjectionMatrix()));
             return;
         }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        // EN: Effects go before translucent blocks, so glass and water drawn later blend over them instead of hiding
+        // them through the depth they write. The turning parts stay after translucents without a shader pack (before
+        // them the chunk shader still held another section's offset and they vanished); under a pack they go before,
+        // so they are in the depth the pack keeps from before translucents.
+        // PT: Os efeitos vão antes dos blocos translúcidos, para vidro e água desenhados depois misturarem por cima em
+        // vez de escondê-los pelo depth que gravam. Sem shader pack as peças que giram ficam depois dos translúcidos
+        // (antes deles o shader de chunk ainda guardava o offset de outra seção e elas sumiam); com pack vão antes,
+        // para entrarem no depth que o pack guarda de antes dos translúcidos.
+        // ZH: 特效在半透明方块之前绘制，使之后绘制的玻璃和水混合在其上，而不是通过写入的深度遮住它们。无光影包时旋转部件仍在
+        // 半透明之后绘制（在此之前区块着色器仍保存着其他区段的偏移，部件会消失）；有光影包时放在之前，以进入光影包保存的半透明前深度。
+        var stage = event.getStage();
+        boolean cutout = stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS;
+        if (!cutout && stage != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        boolean packOn = MegaShaderPacks.inUse();
+        boolean ringsNow = packOn == cutout, fxNow = cutout;
         // EN: Oculus draws the level a second time from the sun for shadows; effects queued there were drawn again
         // with the sun's camera, a ghost copy near the bottom of the screen.
         // PT: O Oculus desenha o mundo de novo a partir do sol para as sombras; efeitos guardados nessa passada eram
@@ -89,13 +103,12 @@ public final class MegaRenderer {
             Vec3 cam = event.getCamera().getPosition();
             Matrix4f projection = new Matrix4f(event.getProjectionMatrix());
             double seconds = (net.minecraft.Util.getMillis() % 86_400_000L) / 1000.0;
-            boolean packOn = MegaShaderPacks.inUse();
             for (var m : com.typeomega.core.mega.common.MegaInstallations.all()) {
                 if (!m.isFormed() || m.getLevel() != level) continue;
                 var shape = m.shape();
                 var motion = MegaMotion.get(m.shapeName());
                 if (shape == null || motion == null) continue;
-                MegaSoundClient.observe(m);
+                if (cutout) MegaSoundClient.observe(m);
                 var placement = new Placement(m.shapeName(), m.getPos().immutable(), m.getFrontFacing());
                 var baked = BAKED.get(placement);
                 if (baked == null) {
@@ -142,8 +155,8 @@ public final class MegaRenderer {
                 // PT: D-481: sem modelo 3D por cima da estrutura; as peças que giram são os próprios blocos dela.
                 // ZH: D-481：结构上方不再叠加 3D 模型；旋转部件就是结构本身的方块。
                 {
-                    drawRings(m, baked, motion, event.getPoseStack(), cam, projection, seconds);
-                    drawFx.run();
+                    if (ringsNow) drawRings(m, baked, motion, event.getPoseStack(), cam, projection, seconds);
+                    if (fxNow) drawFx.run();
                 }
             }
         }
