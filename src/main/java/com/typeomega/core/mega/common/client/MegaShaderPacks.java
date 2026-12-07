@@ -2,10 +2,6 @@ package com.typeomega.core.mega.common.client;
 
 import net.minecraft.client.Minecraft;
 
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
-
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,10 +16,6 @@ public final class MegaShaderPacks {
     private static final List<Runnable> DEFERRED = new ArrayList<>();
     private static Method getInstance, inUse;
     private static boolean looked;
-    private static Method pipelineManager, pipeline, noTranslucents, textureId;
-    private static Field renderTargets;
-    private static boolean depthLooked;
-    private static int readFbo;
 
     private MegaShaderPacks() {}
 
@@ -51,55 +43,12 @@ public final class MegaShaderPacks {
     public static void drawDeferred() {
         if (DEFERRED.isEmpty()) return;
         try {
-            var main = Minecraft.getInstance().getMainRenderTarget();
-            copyPackDepth(main);
-            main.bindWrite(false);
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
             for (var draw : DEFERRED) draw.run();
         } catch (RuntimeException e) {
             com.typeomega.core.TypeOmegaMod.LOGGER.warn("Deferred megastructure effects failed", e);
         } finally {
             DEFERRED.clear();
-        }
-    }
-
-    // EN: After the pack's final pass the main depth buffer no longer holds the level, so the deferred effects passed
-    // the depth test everywhere and a shield sphere covered the whole screen. Copy the pack's opaque depth
-    // (taken before translucents) into the main target first. Reflection on Oculus 1.8 internals; any miss
-    // leaves the old behaviour.
-    // PT: Depois do último passe do pack, o depth da tela principal não guarda mais o mundo, então os efeitos
-    // atrasados passavam no teste de profundidade em todo lugar e a esfera de escudo cobria a tela. Copia antes o
-    // depth opaco do pack (tirado antes dos translúcidos). Reflexão no interno do Oculus 1.8; se falhar, fica
-    // como antes.
-    // ZH: 光影包最终处理后主深度缓冲不再保存世界深度，延迟绘制的特效处处通过深度测试，护盾球体覆盖整个屏幕。先把光影包的
-    // 不透明深度（半透明之前）复制到主渲染目标。通过反射访问 Oculus 1.8 内部；失败时保持原有行为。
-    private static void copyPackDepth(com.mojang.blaze3d.pipeline.RenderTarget main) {
-        try {
-            if (!depthLooked) {
-                depthLooked = true;
-                pipelineManager = Class.forName("net.irisshaders.iris.Iris").getMethod("getPipelineManager");
-                pipeline = Class.forName("net.irisshaders.iris.pipeline.PipelineManager")
-                        .getMethod("getPipelineNullable");
-                renderTargets = Class.forName("net.irisshaders.iris.pipeline.IrisRenderingPipeline")
-                        .getDeclaredField("renderTargets");
-                renderTargets.setAccessible(true);
-                noTranslucents = Class.forName("net.irisshaders.iris.targets.RenderTargets")
-                        .getMethod("getDepthTextureNoTranslucents");
-                textureId = Class.forName("net.irisshaders.iris.targets.DepthTexture").getMethod("getTextureId");
-            }
-            if (textureId == null) return;
-            Object p = pipeline.invoke(pipelineManager.invoke(null));
-            if (p == null || !renderTargets.getDeclaringClass().isInstance(p)) return;
-            int depth = (int) textureId.invoke(noTranslucents.invoke(renderTargets.get(p)));
-            if (readFbo == 0) readFbo = GL30.glGenFramebuffers();
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFbo);
-            GL30.glFramebufferTexture2D(GL30.GL_READ_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL11.GL_TEXTURE_2D, depth,
-                    0);
-            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, main.frameBufferId);
-            GL30.glBlitFramebuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height,
-                    GL11.GL_DEPTH_BUFFER_BIT, GL11.GL_NEAREST);
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, 0);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
-            textureId = null;
         }
     }
 }
