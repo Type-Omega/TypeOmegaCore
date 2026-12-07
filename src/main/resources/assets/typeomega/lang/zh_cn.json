@@ -1669,5 +1669,16 @@
   "gtna.ui.o.sh_lever": "高度控制",
   "typeomega.stellar_hoop.shields": "护盾",
   "typeomega.suprashell.hosted": "托管",
-  "typeomega.system_creator.era": "纪元"
+  "typeomega.system_creator.era": "纪元",
+  "block.typeomega.omega_stellar_casing": "欧米伽恒星外壳",
+  "block.typeomega.omega_dark_matter_casing": "欧米伽暗物质外壳",
+  "block.typeomega.omega_hyperglass": "欧米伽超维玻璃",
+  "block.typeomega.omega_stellar_coil": "欧米伽恒星线圈",
+  "block.typeomega.omega_void_hull": "欧米伽虚空船体",
+  "block.typeomega.omega_photonic_casing": "欧米伽光子外壳",
+  "block.typeomega.omega_hyper_alloy_casing": "欧米伽超合金外壳",
+  "block.typeomega.omega_matrioshka_computronium": "欧米伽套娃计算物质",
+  "block.typeomega.omega_substation_casing": "欧米伽变电站外壳",
+  "block.typeomega.omega_tokamak_cryo_casing": "欧米伽托卡马克低温外壳",
+  "block.typeomega.omega_microwave_dish_casing": "欧米伽微波反射板外壳"
 }

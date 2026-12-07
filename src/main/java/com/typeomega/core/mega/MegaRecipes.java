@@ -291,6 +291,7 @@ public final class MegaRecipes {
                 .save(provider);
         // D-445: the casings of the pilot megastructures (GTNA's blocks are among their ingredients).
         if (TypeOmegaMegastructures.gtna()) MegaCasingRecipes.add(provider);
+        OmegaBlockRecipes.add(provider);
         if (TypeOmegaMegastructures.STAR_LIFTER_DEF != null) starLifter(provider);
         if (TypeOmegaMegastructures.STELLAR_HOOP_DEF != null) stellarHoop(provider);
         if (TypeOmegaMegastructures.SYSTEM_CREATOR_DEF != null) systemCreator(provider);
