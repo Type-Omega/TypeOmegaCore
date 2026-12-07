@@ -43,6 +43,17 @@ public final class MegaShaderPacks {
         }
     }
 
+    /** True while Oculus draws the level from the sun for its shadow map; nothing of ours belongs in that pass. */
+    public static boolean shadowPass() {
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object inst = api.getMethod("getInstance").invoke(null);
+            return (boolean) api.getMethod("isRenderingShadowPass").invoke(inst);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return false;
+        }
+    }
+
     static void defer(Runnable draw) {
         DEFERRED.add(draw);
     }

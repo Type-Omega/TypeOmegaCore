@@ -76,6 +76,12 @@ public final class MegaRenderer {
             return;
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        // EN: Oculus draws the level a second time from the sun for shadows; effects queued there were drawn again
+        // with the sun's camera, a ghost copy near the bottom of the screen.
+        // PT: O Oculus desenha o mundo de novo a partir do sol para as sombras; efeitos guardados nessa passada eram
+        // desenhados outra vez com a câmera do sol, uma cópia fantasma perto da parte de baixo da tela.
+        // ZH: Oculus 会从太阳视角再次绘制世界以生成阴影；在该通道中排队的特效会以太阳相机再绘制一次，在屏幕底部附近出现重影。
+        if (MegaShaderPacks.shadowPass()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         MegaHiddenClient.sync();
