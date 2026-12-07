@@ -13,6 +13,7 @@ uniform vec4 ColorB;
 uniform vec4 Params;
 uniform vec4 Params2;
 uniform vec4 Shape;
+uniform float Gain;
 
 in vec3 objPos;
 in vec3 objNormal;
@@ -407,4 +408,5 @@ void main() {
     // ZH: 任何通道产生的 NaN 或 Inf 在部分驱动（NVIDIA）的加性混合下会扩散到整帧：巨构附近黑屏。丢弃这些像素，且绝不叠加负光。
     if (any(isnan(fragColor)) || any(isinf(fragColor))) discard;
     fragColor = clamp(fragColor, vec4(0.0), vec4(64.0));
+    fragColor.rgb *= Gain;
 }

@@ -53,6 +53,14 @@ final class MegaFxRenderer {
         if (opaque == null || glow == null) return;
         float time = (float) (seconds % 3600.0);
         for (var sh : new ShaderInstance[] { opaque, glow }) sh.safeGetUniform("Time").set(time);
+        // EN: Under a shader pack the glows are added to the pack's final, already tone-mapped picture, so at full
+        // strength a shield around the camera washed the screen white. 0.3 brings them back to what they look
+        // like without a pack.
+        // PT: Com shader pack os brilhos somam na imagem final do pack, já com tonemap; com força total o escudo
+        // em volta da câmera deixava a tela branca. 0,3 deixa parecido com o visual sem pack.
+        // ZH: 使用光影包时，辉光叠加在光影包已完成色调映射的最终画面上；全强度下环绕镜头的护盾会让屏幕发白。0.3 使其接近无光影包时的效果。
+        opaque.safeGetUniform("Gain").set(1.0f);
+        glow.safeGetUniform("Gain").set(!preview && MegaShaderPacks.inUse() ? 0.3f : 1.0f);
         try {
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
