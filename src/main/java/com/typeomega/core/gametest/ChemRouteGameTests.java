@@ -1,8 +1,15 @@
 package com.typeomega.core.gametest;
 
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
+
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -25,6 +32,13 @@ public final class ChemRouteGameTests {
             "typeomega:electric_blast_furnace/czochralski/silicon_boule",
             "typeomega:electric_blast_furnace/hall_heroult_aluminium",
             "typeomega:chemical_reactor/ethanol_to_ethylene", "typeomega:coke_oven/wood_retort_logs",
+            "typeomega:chemical_reactor/oxalic_acid",
+            "typeomega:chemical_reactor/rare_earth_monazite_leaching",
+            "typeomega:chemical_reactor/rare_earth_bastnasite_leaching",
+            "typeomega:centrifuge/rare_earth_sulfate",
+            "typeomega:chemical_reactor/rare_earth_oxalate",
+            "typeomega:electric_blast_furnace/rare_earth_oxide_calcination",
+            "typeomega:electrolyzer/rare_earth_oxide_electrolysis",
             // by-products and the cracking route stay
             "gtceu:electrolyzer/decomposition_electrolyzing_hydrochloric_acid",
             "gtceu:electrolyzer/decomposition_electrolyzing_silicon_dioxide",
@@ -39,6 +53,21 @@ public final class ChemRouteGameTests {
         var missing = KEPT.stream().map(ResourceLocation::new).filter(id -> manager.byKey(id).isEmpty()).toList();
         h.assertTrue(present.isEmpty(), "competing routes still loaded: " + present);
         h.assertTrue(missing.isEmpty(), "Type Omega lines or kept by-products missing: " + missing);
+        h.succeed();
+    }
+
+    @GameTest(template = "qa_empty_5x5", batch = "chem_routes", timeoutTicks = 20)
+    public static void rareEarthsRouteProducesNeodymium(GameTestHelper h) {
+        var manager = h.getLevel().getServer().getRecipeManager();
+        var elecId = TypeOmegaMod.id("electrolyzer/rare_earth_oxide_electrolysis");
+        var elecRecipe = manager.byKey(elecId).orElse(null);
+        h.assertTrue(elecRecipe instanceof GTRecipe, "missing rare earth oxide electrolysis: " + elecId);
+
+        var neodymiumDust = ChemicalHelper.get(TagPrefix.dust, GTMaterials.Neodymium);
+        boolean makesNd = ((GTRecipe) elecRecipe).getOutputContents(ItemRecipeCapability.CAP).stream()
+                .map(c -> (Ingredient) c.getContent())
+                .anyMatch(ing -> ing.test(neodymiumDust));
+        h.assertTrue(makesNd, "rare earth oxide electrolysis does not output neodymium dust");
         h.succeed();
     }
 }

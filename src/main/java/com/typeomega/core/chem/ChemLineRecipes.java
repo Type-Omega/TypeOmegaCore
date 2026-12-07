@@ -32,6 +32,8 @@ public final class ChemLineRecipes {
 
     private static final int LV = 30;
     private static final int MV = 120;
+    private static final int HV = 480;
+    private static final int EV = 1920;
 
     private ChemLineRecipes() {}
 
@@ -40,6 +42,7 @@ public final class ChemLineRecipes {
         lv(provider);
         lvAluminium(provider);
         mv(provider);
+        rareEarths(provider);
     }
 
     private static void steam(Consumer<FinishedRecipe> provider) {
@@ -255,6 +258,66 @@ public final class ChemLineRecipes {
                 .outputItems(TagPrefix.dust, GTMaterials.SodiumBicarbonate)
                 .outputItems(TagPrefix.dust, GTMaterials.AmmoniumChloride, 2)
                 .duration(200).EUt(MV).save(provider);
+    }
+
+    private static void rareEarths(Consumer<FinishedRecipe> provider) {
+        // EN: CH3COOH + 3 O -> H2C2O4 + H2O (MV): oxalic acid from wood-line acetic acid for rare-earth precipitation.
+        // PT: CH3COOH + 3 O -> H2C2O4 + H2O (MV): ácido oxálico a partir do ácido acético da madeira para precipitar terras raras.
+        // ZH: CH3COOH + 3 O -> H2C2O4 + H2O（MV）：由木材路线的乙酸氧化制取草酸，用于沉淀稀土。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("oxalic_acid"))
+                .inputFluids(GTMaterials.AceticAcid.getFluid(1000), GTMaterials.Oxygen.getFluid(3000))
+                .outputFluids(ChemMaterials.OXALIC_ACID.getFluid(1000), GTMaterials.Water.getFluid(1000))
+                .duration(160).EUt(MV).save(provider);
+
+        // EN: Sulfuric acid leaching of lunar monazite and bastnasite (HV): guaranteed rare-earth leach without RNG.
+        // PT: Lixiviação sulfúrica de monazita e bastnasita lunar (HV): lixívia de terras raras garantida sem sorte.
+        // ZH: 月球独居石与氟碳铈矿的硫酸浸出（HV）：稳定获得稀土浸出液，无需依赖副产物随机率。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("rare_earth_monazite_leaching"))
+                .inputItems(TagPrefix.dust, GTMaterials.Monazite, 2)
+                .inputFluids(GTMaterials.SulfuricAcid.getFluid(1000))
+                .outputFluids(ChemMaterials.RARE_EARTH_LEACH.getFluid(1000))
+                .outputItems(TagPrefix.dust, GTMaterials.Phosphate)
+                .duration(240).EUt(HV).save(provider);
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("rare_earth_bastnasite_leaching"))
+                .inputItems(TagPrefix.dust, GTMaterials.Bastnasite, 2)
+                .inputFluids(GTMaterials.SulfuricAcid.getFluid(1000))
+                .outputFluids(ChemMaterials.RARE_EARTH_LEACH.getFluid(1000), GTMaterials.CarbonDioxide.getFluid(1000))
+                .duration(240).EUt(HV).save(provider);
+
+        // EN: Centrifugal separation of rare-earth sulfate and diluted sulfuric acid (recycled in Distillery).
+        // PT: Separação centrífuga do sulfato de terras raras e ácido sulfúrico diluído (reciclado no destilador).
+        // ZH: 离心分离硫酸稀土与稀硫酸（稀硫酸可在蒸馏室回收）。
+        GTRecipeTypes.CENTRIFUGE_RECIPES.recipeBuilder(TypeOmegaMod.id("rare_earth_sulfate"))
+                .inputFluids(ChemMaterials.RARE_EARTH_LEACH.getFluid(1000))
+                .outputItems(TagPrefix.dust, ChemMaterials.RARE_EARTH_SULFATE)
+                .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(500))
+                .duration(200).EUt(HV).save(provider);
+
+        // EN: Oxalic precipitation and 1,200 K calcination into mixed rare-earth oxide (HV).
+        // PT: Precipitação oxálica e calcinação a 1.200 K para óxido de terras raras (HV).
+        // ZH: 草酸沉淀并于 1200 K 煅烧得到混合稀土氧化物（HV）。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("rare_earth_oxalate"))
+                .inputItems(TagPrefix.dust, ChemMaterials.RARE_EARTH_SULFATE)
+                .inputFluids(ChemMaterials.OXALIC_ACID.getFluid(1000))
+                .outputItems(TagPrefix.dust, ChemMaterials.RARE_EARTH_OXALATE)
+                .outputFluids(GTMaterials.SulfuricAcid.getFluid(1000))
+                .duration(200).EUt(HV).save(provider);
+        GTRecipeTypes.BLAST_RECIPES.recipeBuilder(TypeOmegaMod.id("rare_earth_oxide_calcination"))
+                .inputItems(TagPrefix.dust, ChemMaterials.RARE_EARTH_OXALATE)
+                .outputItems(TagPrefix.dust, ChemMaterials.RARE_EARTH_OXIDE)
+                .outputFluids(GTMaterials.CarbonMonoxide.getFluid(2000))
+                .blastFurnaceTemp(1200).duration(240).EUt(HV).save(provider);
+
+        // EN: EV electrolysis of rare-earth oxide (1,920 EU/t): deterministic neodymium, lanthanum, and cerium.
+        // PT: Eletrólise EV do óxido de terras raras (1.920 EU/t): neodímio, lantânio e cério determinísticos.
+        // ZH: 稀土氧化物 EV 电解（1920 EU/t）：稳定产出钕、镧与铈。
+        GTRecipeTypes.ELECTROLYZER_RECIPES.recipeBuilder(TypeOmegaMod.id("rare_earth_oxide_electrolysis"))
+                .inputItems(TagPrefix.dust, ChemMaterials.RARE_EARTH_OXIDE, 2)
+                .outputItems(TagPrefix.dust, GTMaterials.Neodymium)
+                .outputItems(TagPrefix.dust, GTMaterials.Lanthanum)
+                .outputItems(TagPrefix.dust, GTMaterials.Cerium)
+                .outputFluids(GTMaterials.Oxygen.getFluid(3000))
+                .duration(320).EUt(EV).save(provider);
     }
 
     private static void distill(Consumer<FinishedRecipe> provider, String name, int circuit, FluidStack in,
