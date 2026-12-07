@@ -1,491 +1,241 @@
-"""Draft textures for Omega casings, coil, and glass following pixelfx BLOCK_PIPELINE.md
-and GTO/GTNA casing & animated bloom conventions:
-- 2px chamfered bevels (outer, top-left light, bottom-right shadow, inner transition).
-- Calm brushed-metal interior (2-4px horizontal streaks, 6-12 colors, zero #000000).
-- Canonical GTCEu 2px rim + 4px diagonal conductor bands for omega_stellar_coil.
-- Animated 8-frame vertical strips (16x128) for _bloom.png overlays with .mcmeta animation.
-- 2px framed translucent glass with crisp 45-deg speculars for omega_hyperglass.
+#!/usr/bin/env python3
+"""Omega casing textures (D-524 redesign, 2026-12-07).
 
-    python3 tools/omega_textures.py [--force] [--preview DIR] [block ...]
+EN: Every casing has its own drawing function and motif; there is no shared template. CTM sheets are derived
+    from the loose tile, bloom strips animate only the lit details. Writes PNGs only; .mcmeta files are kept.
+PT: Cada casing tem a própria função de desenho e motivo; não há molde comum. O CTM sai do bloco solto e o
+    bloom anima só os detalhes acesos. Grava só PNG; os .mcmeta ficam.
+ZH: 每个外壳都有自己的绘制函数和图案，没有共用模板。CTM 由单块贴图派生，bloom 只为发光细节做动画。只写 PNG，保留 .mcmeta。
+
+Usage: python3 tools/omega_textures.py [--out DIR]
 """
-import json
-import math
-import pathlib
-import sys
+import argparse, math, os
+from PIL import Image
+def H(c): c=c.lstrip('#'); return tuple(int(c[i:i+2],16) for i in (0,2,4))+(255,)
+def ramp(*cs): return [H(c) for c in cs]
+def nz(x,y,s=0): return ((x*73856093)^(y*19349663)^(s*83492791))&0xff
+class T:
+    def __init__(s,fill=(0,0,0,0)): s.im=Image.new("RGBA",(16,16),fill); s.p=s.im.load()
+    def __setitem__(s,k,v):
+        x,y=k
+        if 0<=x<16 and 0<=y<16: s.p[x,y]=v
+    def __getitem__(s,k): return s.p[k] if 0<=k[0]<16 and 0<=k[1]<16 else None
+    def rect(s,x0,y0,x1,y1,c):
+        for y in range(y0,y1+1):
+            for x in range(x0,x1+1): s[x,y]=c
+    def grain(s,x0,y0,x1,y1,r,base,seed,amt=60):
+        for y in range(y0,y1+1):
+            for x in range(x0,x1+1):
+                n=nz(x,y,seed); i=base+(1 if n<amt else -1 if n>255-amt//2 else 0)
+                s[x,y]=r[max(0,min(len(r)-1,i))]
+    def bevel(s,x0,y0,x1,y1,hi,lo):
+        for x in range(x0,x1+1): s[x,y0]=hi; s[x,y1]=lo
+        for y in range(y0,y1+1): s[x0,y]=hi; s[x1,y]=lo
 
-import numpy as np
-from PIL import Image, ImageDraw
+def void_hull():  # staggered hull armour plates, brushed, weld beads on seams
+    r=ramp('#0b0e17','#151a28','#1f2638','#2b3449','#3c4760','#56637f')
+    t=T(); t.grain(0,0,15,15,r,2,1,70)
+    for y in range(16):
+        for x in range(16):
+            if (x+nz(0,y,9)%3)%5==0 and nz(x,y,2)<90: t[x,y]=r[3]   # horizontal brushing
+    for y0,off in ((0,0),(5,6),(11,3)):
+        for x in range(16): t[x,y0]=r[0]; t[x,y0+1]=r[4] if y0 else r[0]
+        for y in range(y0+1,min(16,y0+6)): t[(off+8)%16,y]=r[0]; t[(off+9)%16,y]=r[1]
+    for x,y in ((3,5),(13,5),(7,11),(1,11)): t[x,y]=r[5]
+    t.bevel(0,0,15,15,r[4],r[0]); return t
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-CASING_OUT = ROOT / "src/main/resources/assets/typeomega/textures/block/casing"
-GLASS_OUT = ROOT / "src/main/resources/assets/typeomega/textures/block/glass"
+def hyper_alloy_casing():  # 2px chamfer frame with diagonal ribbed alloy core
+    r=ramp('#0c1a1a','#163030','#21484a','#2f6466','#4a8e8c','#78c2b8','#b6ece0')
+    t=T(); t.grain(0,0,15,15,r,3,3)
+    for y in range(3,13):
+        for x in range(3,13):
+            d=(x+y)%4; t[x,y]=r[[1,3,5,4][d]]
+            if d==2 and nz(x,y,4)<50: t[x,y]=r[6]
+    t.bevel(0,0,15,15,r[5],r[0]); t.bevel(1,1,14,14,r[4],r[1]); t.bevel(2,2,13,13,r[1],r[5])
+    for c in ((0,0),(15,0),(0,15),(15,15)): t[c]=r[1]
+    return t
 
+def stellar_casing():  # 2x2 heat-shield tiles, scorched toward the seams
+    r=ramp('#1d1005','#33200b','#553611','#7a5417','#a8761f','#d6a43a','#f4d77a')
+    t=T()
+    for y in range(16):
+        for x in range(16):
+            lx,ly=x%8,y%8; edge=min(lx,ly,7-lx,7-ly)
+            i=[1,3,4,5][min(edge,3)]-(1 if nz(x,y,5)<50 else 0)
+            t[x,y]=r[i]
+            if lx==0 or ly==0: t[x,y]=r[0]
+            elif lx==1 or ly==1: t[x,y]=r[6] if (lx+ly)%3 else r[5]
+            elif lx==7 or ly==7: t[x,y]=r[1]
+    for x,y in ((4,4),(12,12),(11,4),(4,11)): t[x,y]=r[6]
+    return t
 
-def rgb(h, a=255):
-    h = h.lstrip("#")
-    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)] + [a], dtype=np.uint8)
+def tokamak_cryo_casing():  # serpentine coolant pipe over steel, frost in the bends
+    s=ramp('#141a20','#1f2830','#2e3a45','#43535f','#5d707d')
+    c=ramp('#0d3552','#1767a0','#3aa6e0','#9be3ff','#eafaff')
+    t=T(); t.grain(0,0,15,15,s,2,6)
+    path=[(x,3) for x in range(2,14)]+[(13,y) for y in range(3,8)]+[(x,7) for x in range(13,1,-1)]+[(2,y) for y in range(7,12)]+[(x,11) for x in range(2,14)]
+    for x,y in path:
+        t[x,y-1]=c[3]; t[x,y]=c[2]; t[x,y+1]=c[1]
+        if y in (3,7,11): pass
+    for x,y in path:
+        if x in (2,13): t[x-1,y]=c[3] if x==2 else c[1]; t[x+1 if x==13 else x,y]=c[2]
+    for x,y in path[::5]: t[x,y]=c[0]
+    for x,y in ((1,2),(14,6),(1,8),(14,12),(3,13),(12,1)): t[x,y]=c[4]
+    t.bevel(0,0,15,15,s[4],s[0]); return t
 
+def dark_matter_casing():  # frameless void stone with violet fracture veins and specks
+    r=ramp('#050308','#0c0814','#150f22','#211835','#2f2349')
+    v=ramp('#4a1f8a','#7b3ff0','#c8a2ff')
+    t=T()
+    for y in range(16):
+        for x in range(16): t[x,y]=r[1+nz(x,y,7)%3 if nz(x//2,y//2,8)>60 else 1]
+    vein=[(0,6),(1,6),(2,5),(3,5),(4,6),(5,7),(6,7),(7,8),(8,8),(9,7),(10,6),(11,6),(12,7),(13,8),(14,8),(15,9),
+          (7,9),(6,10),(6,11),(5,12),(4,13),(4,14),(4,15),(10,5),(10,4),(11,3),(12,2),(12,1),(13,0)]
+    for x,y in vein: t[x,y]=v[1]; t[x+1,y+1]=r[0] if t[x+1,y+1]!=v[1] else v[1]
+    for x,y in ((7,8),(10,6),(4,13)): t[x,y]=v[2]
+    for x,y in ((2,1),(14,13),(9,13),(1,11)): t[x,y]=v[0]
+    return t
 
-def mix(a, b, t):
-    return (a.astype(float) * (1 - t) + b.astype(float) * t).astype(np.uint8)
+def photonic_casing():  # bundle of optical fibres between clamp bars, lit fibre tips
+    m=ramp('#10161c','#1b2630','#2a3a48','#40576a','#6a8aa2','#c4dbe8')
+    f=ramp('#0b3246','#155f80','#2a9cc8','#7fdcf6','#e0fbff')
+    t=T(); t.grain(0,0,15,15,m,1,8)
+    for x in range(2,14):
+        base=[1,2,1,3][x%4]
+        for y in range(4,12): t[x,y]=f[base-(1 if y==11 else 0)]
+        t[x,4]=f[4] if x%4==3 else f[3]
+        if nz(x,1,3)<70: t[x,7+x%3]=f[4]
+    for y in (2,3,12,13):
+        for x in range(1,15): t[x,y]=m[4] if y in (2,12) else m[2]
+    for x in (4,11):
+        for y in (2,3,12,13): t[x,y]=m[5] if y in (2,12) else m[3]
+    t.bevel(0,0,15,15,m[3],m[0]); return t
 
+def matrioshka_computronium():  # circuit board: traces, chip pads, two amber status LEDs
+    b=ramp('#140a04','#24130a','#3a2010','#55331a')
+    tr=ramp('#7a4a12','#c07a1c','#ffc15a','#fff0c0')
+    t=T(); t.grain(0,0,15,15,b,1,12,40)
+    traces=[[(x,2) for x in range(0,7)]+[(6,y) for y in range(2,6)],
+            [(x,13) for x in range(9,16)]+[(9,y) for y in range(9,14)],
+            [(13,y) for y in range(0,6)]+[(x,5) for x in range(10,14)],
+            [(2,y) for y in range(8,16)]+[(x,8) for x in range(2,6)]]
+    for tc in traces:
+        for p in tc: t[p]=tr[1]
+        t[tc[-1]]=tr[2]
+    t.rect(6,6,9,9,b[3]); t.bevel(6,6,9,9,b[3],b[0]); t[7,7]=tr[0]; t[8,8]=tr[0]
+    for i in range(6,10): t[i,5]=tr[0]; t[i,10]=tr[0]; t[5,i]=tr[0]; t[10,i]=tr[0]
+    t[3,4]=tr[3]; t[12,11]=tr[3]; return t
 
-def blank(color=None, h=16, w=16):
-    img = np.zeros((h, w, 4), np.uint8)
-    if color is not None:
-        img[:, :] = color
-    return img
+def microwave_dish_casing():  # perforated waveguide plate: 4x4 round holes, lit lower lip, cross rib
+    r=ramp('#16191c','#262b30','#3a4148','#535c64','#727d85','#9ba6ad','#d0d8dc')
+    t=T(); t.grain(0,0,15,15,r,4,13,30)
+    for cy in (2,5,10,13):
+        for cx in (2,5,10,13):
+            t[cx,cy]=r[0]; t[cx+1,cy]=r[0]; t[cx,cy+1]=r[1]; t[cx+1,cy+1]=r[1]
+            t[cx,cy-1]=r[2]; t[cx+1,cy-1]=r[2]; t[cx,cy+2]=r[6]; t[cx+1,cy+2]=r[5]
+    for i in range(16):
+        t[i,8]=r[5]; t[i,7]=r[3]; t[8,i]=r[5]; t[7,i]=r[3]
+    t[7,7]=r[2]; t[8,8]=r[6]
+    t.bevel(0,0,15,15,r[6],r[1]); return t
 
-
-def chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner):
-    """2px GTO/GTNA-style chamfered industrial frame."""
-    if "T" in sides:
-        img[0, :] = outer
-        img[1, 1:15] = bevel_l
-        img[2, 2:14] = inner
-    if "L" in sides:
-        img[:, 0] = outer
-        img[1:15, 1] = bevel_l
-        img[2:14, 2] = inner
-    if "B" in sides:
-        img[15, :] = outer
-        img[14, 1:15] = bevel_s
-        img[13, 2:14] = inner
-    if "R" in sides:
-        img[:, 15] = outer
-        img[1:15, 14] = bevel_s
-        img[2:14, 13] = inner
-    return img
-
-
-def add_rivets(img, sides, light, shadow):
-    pts = []
-    if "T" in sides and "L" in sides:
-        pts.append((3, 3))
-    if "T" in sides and "R" in sides:
-        pts.append((12, 3))
-    if "B" in sides and "L" in sides:
-        pts.append((3, 12))
-    if "B" in sides and "R" in sides:
-        pts.append((12, 12))
-    for x, y in pts:
-        img[y, x] = light
-        img[y + 1, x] = shadow
-        img[y, x + 1] = shadow
-
-
-def brushed_panel(mid, alt, seam, accent=None):
-    """Calm brushed-metal interior with subtle 2-3px horizontal streaks and center seam."""
-    img = blank(mid)
+def substation_casing():  # two cabinet doors with louvres, hazard stripe at the foot
+    r=ramp('#13171b','#1e252b','#2d363e','#3f4a54','#58656f','#8492a0')
+    y=ramp('#2a2208','#e0b020','#ffd95a')
+    t=T(); t.grain(0,0,15,15,r,3,14,90)
+    for dx in (1,9):
+        t.grain(dx,1,dx+5,11,r,3,dx,90); t.bevel(dx,1,dx+5,11,r[5],r[1])
+        for ly in range(3,10,2):
+            for x in range(dx+1,dx+5): t[x,ly]=r[0]; t[x,ly+1]=r[4]
+        t[dx+5 if dx==1 else dx,6]=y[2]
+    for x in range(7,9):
+        for yy in range(1,12): t[x,yy]=r[1]
     for x in range(16):
-        img[8, x] = seam
-    for y in (4, 6, 10, 12):
-        for x in range(4, 7):
-            img[y, x] = alt
-        for x in range(9, 12):
-            img[y, x] = alt
-    if accent is not None:
-        img[7:9, 7:9] = accent
-    return img
+        for yy in range(12,15): t[x,yy]=y[1] if (x+yy)%4<2 else y[0]
+    t.bevel(0,0,15,15,r[4],r[0]); return t
+
+def stellar_coil():  # wound hot wire: cylinder-shaded turns, three dark retaining straps
+    w=ramp('#3a1204','#7a2a06','#c2520c','#f08a1a','#ffc04a','#fff1b0')
+    k=ramp('#120c0a','#231915','#3a2a22','#58443a','#7a6254')
+    t=T()
+    for y in range(16):
+        band=y%3
+        for x in range(16):
+            i=[5,3,1][band] if nz(x,y,16)>60 else [4,2,1][band]
+            t[x,y]=w[i]
+    for x in (0,7,8,15):
+        for y in range(16): t[x,y]=k[3] if x in (0,8) else k[1]
+        for y in range(0,16,3): t[x,y]=k[4] if x in (0,8) else k[2]
+    return t
+
+def omega_hyperglass():  # clear pane; colour lives in the rim, two diagonal glints
+    r=ramp('#0e3a48','#1e6f86','#45b4cc','#a6eef8')
+    t=T()
+    t.bevel(0,0,15,15,r[2],r[0])
+    for i in range(1,15): t[i,1]=r[1]+(0,) if False else (r[1][0],r[1][1],r[1][2],255)
+    for a,b in ((2,6),(3,5),(4,4),(5,3),(6,2),(9,13),(10,12),(11,11)): t[a,b]=(r[3][0],r[3][1],r[3][2],200)
+    for x,y in ((1,1),(14,14)): t[x,y]=r[3]
+    return t
+
+ALL=[void_hull,hyper_alloy_casing,stellar_casing,tokamak_cryo_casing,dark_matter_casing,photonic_casing,
+     matrioshka_computronium,microwave_dish_casing,substation_casing,stellar_coil,omega_hyperglass]
+
+# Border thickness that the CTM drops where neighbours connect (0 = frameless, sheet is the tile four times).
+CTM = {"void_hull": 1, "hyper_alloy_casing": 3, "stellar_casing": 0, "dark_matter_casing": 0, "hyperglass": 2}
 
 
-def connected_sheet(make):
-    sheet = np.zeros((32, 32, 4), np.uint8)
-    for (qx, qy), sides in (((0, 0), ""), ((1, 0), "LR"), ((0, 1), "TB"), ((1, 1), "LRTB")):
-        sheet[qy * 16:qy * 16 + 16, qx * 16:qx * 16 + 16] = make(sides)
+def ctm_sheet(tile, b):
+    src = tile.im
+    def band(keep_lr, keep_tb):
+        out = Image.new("RGBA", (16, 16)); p = out.load(); s = src.load(); n = 16 - 2 * b
+        for y in range(16):
+            for x in range(16):
+                bx = x < b or x >= 16 - b; by = y < b or y >= 16 - b
+                sx = x if (not bx or keep_lr) else b + (x - b) % n
+                sy = y if (not by or keep_tb) else b + (y - b) % n
+                p[x, y] = s[sx, sy]
+        return out
+    sheet = Image.new("RGBA", (32, 32))
+    if b == 0:
+        for q in ((0, 0), (16, 0), (0, 16), (16, 16)): sheet.paste(src, q)
+        return sheet
+    sheet.paste(band(False, False), (0, 0)); sheet.paste(band(True, False), (16, 0))
+    sheet.paste(band(False, True), (0, 16)); sheet.paste(src, (16, 16))
     return sheet
 
 
-# --- Connected Casings ---
-
-def omega_stellar_casing():
-    outer = rgb("#12100b")
-    inner = rgb("#1c1912")
-    mid = rgb("#262219")
-    alt = rgb("#2e291f")
-    seam = rgb("#17140e")
-    bevel_l = rgb("#d4a243")
-    bevel_s = rgb("#6e521e")
-    rivet_l = rgb("#f0c465")
-
-    def make(sides):
-        img = brushed_panel(mid, alt, seam, accent=bevel_l)
-        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
-        add_rivets(img, sides, rivet_l, outer)
-        return img
-
-    return make
+# Lit pixels pulse in 8 frames; phase(x, y) makes the light travel instead of blinking all at once.
+GLOW = {
+    "dark_matter_casing": (lambda c: c[2] > 180 and c[0] < 220, lambda x, y: (x + y) / 16),
+    "photonic_casing": (lambda c: c[2] > 190 and c[1] > 150, lambda x, y: y / 12 + x / 32),
+    "matrioshka_computronium": (lambda c: c[0] > 180 and c[1] > 100, lambda x, y: (x * 3 + y) / 24),
+    "stellar_coil": (lambda c: c[0] > 230 and c[1] > 130, lambda x, y: y / 16),
+}
 
 
-def omega_void_hull():
-    outer = rgb("#0a0e17")
-    inner = rgb("#111929")
-    mid = rgb("#182338")
-    alt = rgb("#1f2e47")
-    seam = rgb("#0e1421")
-    bevel_l = rgb("#5c7ea8")
-    bevel_s = rgb("#2a3d57")
-    rivet_l = rgb("#82a6d4")
-
-    def make(sides):
-        img = brushed_panel(mid, alt, seam)
-        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
-        add_rivets(img, sides, rivet_l, outer)
-        return img
-
-    return make
-
-
-def omega_hyper_alloy_casing():
-    outer = rgb("#121017")
-    inner = rgb("#1b1924")
-    mid = rgb("#242230")
-    alt = rgb("#2c2a3b")
-    seam = rgb("#171520")
-    bevel_l = rgb("#4fd1b5")
-    bevel_s = rgb("#226658")
-    rivet_l = rgb("#82ebd5")
-
-    def make(sides):
-        img = brushed_panel(mid, alt, seam, accent=bevel_l)
-        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
-        add_rivets(img, sides, rivet_l, outer)
-        return img
-
-    return make
-
-
-# --- Connected + Animated Emissive Casings ---
-
-def omega_dark_matter_casing():
-    outer = rgb("#0c0817")
-    inner = rgb("#140f24")
-    mid = rgb("#1d1633")
-    alt = rgb("#251c40")
-    seam = rgb("#110c1f")
-    bevel_l = rgb("#786bc9")
-    bevel_s = rgb("#3a3266")
-    rivet_l = rgb("#a497f0")
-
-    def make(sides):
-        img = brushed_panel(mid, alt, seam)
-        for i in range(5, 11):
-            img[i, 7] = outer
-            img[7, i] = outer
-        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
-        add_rivets(img, sides, rivet_l, outer)
-        return img
-
-    # 8-frame animated bloom strip (16x128)
-    bloom = blank(h=16 * 8, w=16)
-    c_dim = rgb("#5a4eb0")
-    c_hi = rgb("#d2c9ff")
+def bloom_strip(tile, lit, phase):
+    s = tile.im.load(); strip = Image.new("RGBA", (16, 128)); p = strip.load()
     for f in range(8):
-        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
-        c = mix(c_dim, c_hi, t)
-        y0 = f * 16
-        for i in range(5, 11):
-            bloom[y0 + i, 7] = c
-            bloom[y0 + 7, i] = c
-        bloom[y0 + 7, 7] = c_hi
-    return make, bloom
+        for y in range(16):
+            for x in range(16):
+                c = s[x, y]
+                if c[3] and lit(c):
+                    k = 0.55 + 0.45 * math.sin(2 * math.pi * (f / 8 - phase(x, y)))
+                    p[x, y + 16 * f] = (min(255, int(c[0] * k + 40 * k)), min(255, int(c[1] * k + 40 * k)),
+                                        min(255, int(c[2] * k + 40 * k)), 255)
+    return strip
 
 
-# --- Connected Glass ---
-
-def omega_hyperglass():
-    outer = rgb("#0b222e")
-    bevel_l = rgb("#52d6ed")
-    bevel_s = rgb("#18485c")
-    inner = rgb("#103242")
-    pane = rgb("#2aa4c4", 72)
-    glint = rgb("#e6fcff", 195)
-
-    def make(sides):
-        img = blank(pane)
-        for k in range(3):
-            img[3 + k, 5 - k] = glint
-        img[11, 12] = glint
-        img[12, 11] = glint
-        chamfer_frame(img, sides, outer, bevel_l, bevel_s, inner)
-        return img
-
-    return make
-
-
-# --- Canonical GTCEu Heating Coil + Animated Bloom ---
-
-def omega_stellar_coil():
-    rim_o = rgb("#1b1e24")
-    rim_l = rgb("#6a6e78")
-    rim_m = rgb("#3b3f47")
-    rim_s = rgb("#282b33")
-    wire_d = rgb("#8c3b12")
-    wire_m = rgb("#d96b1e")
-    wire_l = rgb("#ffb347")
-
-    img = blank(rim_m)
-    for y in range(16):
-        for x in range(16):
-            if x in (0, 1, 14, 15) or y in (0, 1, 14, 15):
-                if x == 0 or y == 0:
-                    img[y, x] = rim_l
-                elif x == 15 or y == 15:
-                    img[y, x] = rim_o
-                else:
-                    img[y, x] = rim_s if (x == 14 or y == 14) else rim_m
-            else:
-                band = (x + y) % 6
-                img[y, x] = wire_l if band in (0, 1) else (wire_m if band in (2, 3) else wire_d)
-
-    bloom = blank(h=16 * 8, w=16)
-    for f in range(8):
-        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
-        c_hi = mix(wire_m, rgb("#ffe099"), t)
-        y0 = f * 16
-        for y in range(2, 14):
-            for x in range(2, 14):
-                if (x + y) % 6 in (0, 1):
-                    bloom[y0 + y, x] = c_hi
-    return img, bloom
-
-
-# --- Emissive (non-CTM) Casings with Animated Bloom ---
-
-def omega_photonic_casing():
-    outer = rgb("#141a24")
-    inner = rgb("#212a36")
-    mid = rgb("#2e3a4a")
-    alt = rgb("#384759")
-    seam = rgb("#1c2430")
-    bevel_l = rgb("#8ad8f0")
-    bevel_s = rgb("#38657a")
-
-    img = brushed_panel(mid, alt, seam)
-    for y in range(4, 12):
-        img[y, 7:9] = rgb("#4eb8d9")
-    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
-    add_rivets(img, "LRTB", bevel_l, outer)
-
-    bloom = blank(h=16 * 8, w=16)
-    for f in range(8):
-        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
-        c = mix(rgb("#66d9ff"), rgb("#ffffff"), t)
-        y0 = f * 16
-        for y in range(4, 12):
-            bloom[y0 + y, 7:9] = c
-    return img, bloom
-
-
-def omega_matrioshka_computronium():
-    outer = rgb("#171010")
-    inner = rgb("#241919")
-    mid = rgb("#332424")
-    alt = rgb("#3d2c2c")
-    seam = rgb("#211717")
-    bevel_l = rgb("#d98b48")
-    bevel_s = rgb("#6e421e")
-
-    img = brushed_panel(mid, alt, seam)
-    for y in (4, 11):
-        for x in (4, 11):
-            img[y, x] = rgb("#ffb347")
-    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
-
-    bloom = blank(h=16 * 8, w=16)
-    for f in range(8):
-        t = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
-        c = mix(rgb("#ff8822"), rgb("#ffe6a3"), t)
-        y0 = f * 16
-        for y in (4, 11):
-            for x in (4, 11):
-                bloom[y0 + y, x] = c
-    return img, bloom
-
-
-# --- Flat (Type 0) Casings ---
-
-def omega_substation_casing():
-    outer = rgb("#16191f")
-    inner = rgb("#22262e")
-    mid = rgb("#323842")
-    alt = rgb("#3c434f")
-    seam = rgb("#262b33")
-    bevel_l = rgb("#6c7687")
-    bevel_s = rgb("#252a33")
-    warn = rgb("#d9b23a")
-
-    img = brushed_panel(mid, alt, seam)
-    for x in range(3, 13):
-        if (x // 2) % 2 == 0:
-            img[12, x] = warn
-    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
-    add_rivets(img, "LRTB", bevel_l, outer)
-    return img
-
-
-def omega_tokamak_cryo_casing():
-    outer = rgb("#0b1621")
-    inner = rgb("#122436")
-    mid = rgb("#1b3652")
-    alt = rgb("#234569")
-    seam = rgb("#14293d")
-    bevel_l = rgb("#7ec8f2")
-    bevel_s = rgb("#2a5375")
-
-    img = brushed_panel(mid, alt, seam, accent=bevel_l)
-    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
-    add_rivets(img, "LRTB", bevel_l, outer)
-    return img
-
-
-def omega_microwave_dish_casing():
-    outer = rgb("#38404a")
-    inner = rgb("#56606b")
-    mid = rgb("#798594")
-    alt = rgb("#8895a6")
-    seam = rgb("#636e7a")
-    bevel_l = rgb("#c8d3de")
-    bevel_s = rgb("#4a535e")
-
-    img = brushed_panel(mid, alt, seam)
-    chamfer_frame(img, "LRTB", outer, bevel_l, bevel_s, inner)
-    add_rivets(img, "LRTB", bevel_l, outer)
-    return img
-
-
-CONNECTED_CASINGS = {
-    "omega_stellar_casing": omega_stellar_casing,
-    "omega_void_hull": omega_void_hull,
-    "omega_hyper_alloy_casing": omega_hyper_alloy_casing,
-}
-CONNECTED_GLOW_CASINGS = {
-    "omega_dark_matter_casing": omega_dark_matter_casing,
-}
-CONNECTED_GLASS = {
-    "omega_hyperglass": omega_hyperglass,
-}
-GLOWING_CASINGS = {
-    "omega_stellar_coil": omega_stellar_coil,
-    "omega_photonic_casing": omega_photonic_casing,
-    "omega_matrioshka_computronium": omega_matrioshka_computronium,
-}
-FLAT_CASINGS = {
-    "omega_substation_casing": omega_substation_casing,
-    "omega_tokamak_cryo_casing": omega_tokamak_cryo_casing,
-    "omega_microwave_dish_casing": omega_microwave_dish_casing,
-}
-
-
-def save(out_dir, name, array, force):
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / name
-    if path.exists() and not force:
-        print("keeps", path.relative_to(ROOT))
-        return False
-    Image.fromarray(array, "RGBA").save(path)
-    print("wrote", path.relative_to(ROOT))
-    return True
-
-
-def write_mcmeta(out_dir, name, meta, force):
-    path = out_dir / (name + ".png.mcmeta")
-    if path.exists() and not force:
-        return
-    path.write_text(json.dumps(meta, indent=4) + "\n", encoding="utf-8")
-
-
-def generate_previews(preview_dir, tiles):
-    preview_dir.mkdir(parents=True, exist_ok=True)
-    for name, arr in tiles:
-        im = Image.fromarray(arr, "RGBA").resize((128, 128), Image.NEAREST)
-        im.save(preview_dir / f"{name}_8x.png")
-        tiled = np.tile(arr, (3, 3, 1))
-        Image.fromarray(tiled, "RGBA").resize((192, 192), Image.NEAREST).save(preview_dir / f"{name}_3x3.png")
-
-    cols = 4
-    rows = (len(tiles) + cols - 1) // cols
-    pad, cell, label_h = 16, 128, 24
-    sheet = Image.new("RGBA", (cols * (cell + pad) + pad, rows * (cell + label_h + pad) + pad), (24, 26, 32, 255))
-    draw = ImageDraw.Draw(sheet)
-    for idx, (name, arr) in enumerate(tiles):
-        r, c = divmod(idx, cols)
-        x = pad + c * (cell + pad)
-        y = pad + r * (cell + label_h + pad)
-        im = Image.fromarray(arr, "RGBA").resize((cell, cell), Image.NEAREST)
-        sheet.paste(im, (x, y), im)
-        draw.text((x, y + cell + 4), name, fill=(230, 235, 245, 255))
-    sheet.save(preview_dir / "contact_sheet.png")
-    print("wrote", preview_dir / "contact_sheet.png")
-
-
-def main(argv):
-    force = "--force" in argv
-    preview_dir = None
-    if "--preview" in argv:
-        idx = argv.index("--preview")
-        preview_dir = pathlib.Path(argv[idx + 1])
-        argv = argv[:idx] + argv[idx + 2:]
-    only = [a for a in argv if not a.startswith("--")]
-
-    bloom_meta = {
-        "animation": {"frametime": 3, "interpolate": True},
-        "ldlib": {"emissive": True},
-        "shimmer": {"bloom": True},
-    }
-
-    tiles = []
-    for name, factory in CONNECTED_CASINGS.items():
-        if only and name not in only:
-            continue
-        make = factory()
-        tile = make("LRTB")
-        tiles.append((name, tile))
-        save(CASING_OUT, name + ".png", tile, force)
-        save(CASING_OUT, name + "_ctm.png", connected_sheet(make), force)
-        write_mcmeta(CASING_OUT, name, {"ldlib": {"connection": "typeomega:block/casing/" + name + "_ctm"}}, force)
-
-    for name, factory in CONNECTED_GLOW_CASINGS.items():
-        if only and name not in only:
-            continue
-        make, bloom = factory()
-        tile = make("LRTB")
-        tiles.append((name, tile))
-        save(CASING_OUT, name + ".png", tile, force)
-        save(CASING_OUT, name + "_ctm.png", connected_sheet(make), force)
-        write_mcmeta(CASING_OUT, name, {"ldlib": {"connection": "typeomega:block/casing/" + name + "_ctm"}}, force)
-        save(CASING_OUT, name + "_bloom.png", bloom, force)
-        write_mcmeta(CASING_OUT, name + "_bloom", bloom_meta, force)
-
-    for name, factory in CONNECTED_GLASS.items():
-        if only and name not in only:
-            continue
-        make = factory()
-        tile = make("LRTB")
-        tiles.append((name, tile))
-        save(GLASS_OUT, name + ".png", tile, force)
-        save(GLASS_OUT, name + "_ctm.png", connected_sheet(make), force)
-        write_mcmeta(GLASS_OUT, name, {"ldlib": {"connection": "typeomega:block/glass/" + name + "_ctm"}}, force)
-
-    for name, factory in GLOWING_CASINGS.items():
-        if only and name not in only:
-            continue
-        base, bloom = factory()
-        tiles.append((name, base))
-        save(CASING_OUT, name + ".png", base, force)
-        save(CASING_OUT, name + "_bloom.png", bloom, force)
-        write_mcmeta(CASING_OUT, name + "_bloom", bloom_meta, force)
-
-    for name, factory in FLAT_CASINGS.items():
-        if only and name not in only:
-            continue
-        tile = factory()
-        tiles.append((name, tile))
-        save(CASING_OUT, name + ".png", tile, force)
-
-    if preview_dir is not None:
-        generate_previews(preview_dir, tiles)
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="src/main/resources/assets/typeomega/textures/block")
+    a = ap.parse_args()
+    for f in ALL:
+        key = f.__name__.replace("omega_", ""); name = "omega_" + key
+        sub = os.path.join(a.out, "glass" if "glass" in key else "casing"); t = f()
+        t.im.save(os.path.join(sub, name + ".png"))
+        if key in CTM: ctm_sheet(t, CTM[key]).save(os.path.join(sub, name + "_ctm.png"))
+        if key in GLOW: bloom_strip(t, *GLOW[key]).save(os.path.join(sub, name + "_bloom.png"))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()
