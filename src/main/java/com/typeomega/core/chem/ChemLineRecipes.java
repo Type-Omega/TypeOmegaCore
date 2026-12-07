@@ -32,6 +32,7 @@ public final class ChemLineRecipes {
 
     private static final int LV = 30;
     private static final int MV = 120;
+    private static final int HV = 480;
 
     private ChemLineRecipes() {}
 
@@ -40,6 +41,7 @@ public final class ChemLineRecipes {
         lv(provider);
         lvAluminium(provider);
         mv(provider);
+        lithium(provider);
     }
 
     private static void steam(Consumer<FinishedRecipe> provider) {
@@ -255,6 +257,41 @@ public final class ChemLineRecipes {
                 .outputItems(TagPrefix.dust, GTMaterials.SodiumBicarbonate)
                 .outputItems(TagPrefix.dust, GTMaterials.AmmoniumChloride, 2)
                 .duration(200).EUt(MV).save(provider);
+    }
+
+    private static void lithium(Consumer<FinishedRecipe> provider) {
+        // EN: 2 LiAl(SiO3)2 + H2SO4 -> Li2SO4 + Al2O3 + 4 SiO2 (HV): acid roasting of spodumene (20 dust = 2 mol
+        // LiAlSi2O6 in GTCEu), returning alumina to Hall-Heroult.
+        // PT: 2 LiAl(SiO3)2 + H2SO4 -> Li2SO4 + Al2O3 + 4 SiO2 (HV): lixiviação ácida do espodumênio (20 pós = 2 mol
+        // de LiAlSi2O6 no GTCEu), devolvendo alumina para o Hall-Héroult.
+        // ZH: 2 LiAl(SiO3)2 + H2SO4 -> Li2SO4 + Al2O3 + 4 SiO2（HV）：锂辉石酸浸（GTCEu 中 20 份粉为 2 摩尔），将氧化铝返回霍尔-埃鲁法。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("lithium_spodumene_leaching"))
+                .inputItems(TagPrefix.dust, GTMaterials.Spodumene, 20)
+                .inputFluids(GTMaterials.SulfuricAcid.getFluid(1000))
+                .outputFluids(ChemMaterials.LITHIUM_SULFATE.getFluid(1000))
+                .outputItems(TagPrefix.dust, TypeOmegaAlloys.ALUMINA)
+                .outputItems(TagPrefix.dust, GTMaterials.SiliconDioxide, 4)
+                .duration(240).EUt(HV).save(provider);
+
+        // EN: Li2SO4 + Na2CO3 -> Li2CO3 + Na2SO4 (HV): precipitation with Solvay soda ash.
+        // PT: Li2SO4 + Na2CO3 -> Li2CO3 + Na2SO4 (HV): precipitação com barrilha do processo Solvay.
+        // ZH: Li2SO4 + Na2CO3 -> Li2CO3 + Na2SO4（HV）：用索尔维纯碱沉淀碳酸锂。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("lithium_carbonate"))
+                .inputFluids(ChemMaterials.LITHIUM_SULFATE.getFluid(1000))
+                .inputItems(TagPrefix.dust, GTMaterials.SodaAsh)
+                .outputItems(TagPrefix.dust, ChemMaterials.LITHIUM_CARBONATE)
+                .outputItems(TagPrefix.dust, ChemMaterials.SODIUM_SULFATE)
+                .duration(200).EUt(HV).save(provider);
+
+        // EN: Li2CO3 + 2 HCl -> 2 LiCl + CO2 + H2O (HV): 4 GTCEu LiCl dust (2 mol) feed the electrolyzer for 2 Li + Cl2.
+        // PT: Li2CO3 + 2 HCl -> 2 LiCl + CO2 + H2O (HV): 4 pós de LiCl do GTCEu (2 mol) alimentam o eletrolisador para 2 Li + Cl2.
+        // ZH: Li2CO3 + 2 HCl -> 2 LiCl + CO2 + H2O（HV）：4 份 GTCEu 氯化锂粉（2 摩尔）送入电解槽制取 2 Li + Cl2。
+        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("lithium_chloride_from_carbonate"))
+                .inputItems(TagPrefix.dust, ChemMaterials.LITHIUM_CARBONATE)
+                .inputFluids(GTMaterials.HydrochloricAcid.getFluid(2000))
+                .outputItems(TagPrefix.dust, GTMaterials.LithiumChloride, 4)
+                .outputFluids(GTMaterials.CarbonDioxide.getFluid(1000), GTMaterials.Water.getFluid(1000))
+                .duration(160).EUt(HV).save(provider);
     }
 
     private static void distill(Consumer<FinishedRecipe> provider, String name, int circuit, FluidStack in,
