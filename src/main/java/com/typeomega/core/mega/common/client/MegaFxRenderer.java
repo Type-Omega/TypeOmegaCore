@@ -7,6 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.client.MegaFx.Effect;
+import com.typeomega.core.mega.common.client.blackhole.BlackHoleRenderer;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -78,7 +79,7 @@ final class MegaFxRenderer {
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);
-            for (var e : fx.effects) if (shown(m, e)) light(m, e, place, projection, glow);
+            for (var e : fx.effects) if (shown(m, e)) light(m, e, place, projection, glow, fx, time);
             if (hidden(32768) && !preview) trace(m, fx, place);
         } finally {
             VertexBuffer.unbind();
@@ -177,10 +178,15 @@ final class MegaFxRenderer {
                         e.r0() * scale), proj, sh);
             }
             case HOLE -> {
-                set(sh, 6, null, null, null, null, null);
                 float r = e.r0() * scale;
                 var model = at(p, e, e.a(), e.axis(), r, r, r);
-                draw(MegaFxMeshes.sphere(), model, proj, sh);
+                // EN: The traced hole (light pass) draws its own shadow; the black sphere is the fallback.
+                // PT: O buraco traçado (passe de luz) desenha a própria sombra; a esfera preta é o reserva.
+                // ZH: 光线追踪黑洞（光照阶段）自行绘制阴影；黑色球体仅作后备。
+                if (!BlackHoleRenderer.ready()) {
+                    set(sh, 6, null, null, null, null, null);
+                    draw(MegaFxMeshes.sphere(), model, proj, sh);
+                }
                 // EN: Lens: Einstein radius ~2.2 shadows here (it grows with the square root of the distance to the
                 // light behind; the sky is far, so this is a look, not a measure).
                 // PT: Lente: raio de Einstein ~2,2 sombras aqui (cresce com a raiz da distância até a luz de trás;
@@ -201,7 +207,8 @@ final class MegaFxRenderer {
         }
     }
 
-    private static void light(MegaMachine m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh) {
+    private static void light(MegaMachine m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh, MegaFx fx,
+                              float time) {
         float level = m.fxLevel(e.name()), scale = m.fxScale(e.name());
         float[] pr = e.params();
         switch (e.type()) {
@@ -261,18 +268,25 @@ final class MegaFxRenderer {
                 draw(mesh, at(p, e, e.a(), e.axis(), r, r, r), proj, sh);
             }
             case DISK -> {
+                var owner = holeOf(fx, e);
+                if (BlackHoleRenderer.ready() && owner != null && shown(m, owner) && !hidden(256)) return;
                 float r = e.r1() * scale;
                 set(sh, 5, e.colourA(), e.colourB(), new float[] { e.r0() / Math.max(1e-3f, e.r1()),
                         pr[0] * level, pr[1], pr[2] }, e.colourC(), null);
                 draw(MegaFxMeshes.square(), at(p, e, e.a(), e.axis(), r, r, r), proj, sh);
             }
             case HOLE -> {
-                // Photon ring just outside the shadow, and a faint glow.
+                if (hidden(256)) return;
                 float r = e.r0() * scale;
+                if (hole(m, e, p, proj, level, r, fx, time)) {
+                    sh.apply();
+                    return;
+                }
+                // Fallback without the traced shader: photon ring just outside the shadow, and a faint glow.
                 set(sh, 7, e.colourA(), e.colourB(), new float[] { 0.8f * level, 1 / 3f, 9, 0 },
                         new float[] { 0, 0.36f, 0.025f, 0 }, new float[] { r * 3, r * 1.05f, 0, 0 });
                 draw(MegaFxMeshes.quad(), at(p, e, e.a(), new float[3], 1, 1, 1), proj, sh);
-                if (!hidden(256)) MegaFxCosmic.horizonLight(e, p, proj, sh, level, r);
+                MegaFxCosmic.horizonLight(e, p, proj, sh, level, r);
             }
             case STREAM, ARCS, ORBIT, WELL -> {
                 if (!hidden(2048)) MegaFxCosmic.effect(m, e, p, proj, sh, level, scale);
@@ -290,6 +304,39 @@ final class MegaFxRenderer {
                 draw(MegaFxMeshes.quad(), at(p, e, e.a(), new float[3], 1, 1, 1), proj, sh);
             }
         }
+    }
+
+    /**
+     * The traced black hole, with the disk of the same centre and track when there is one (that disk is then drawn
+     * by the hole, not flat). False when the shader is not loaded.
+     */
+    private static boolean hole(MegaMachine m, Effect e, Placement p, Matrix4f proj, float level, float r, MegaFx fx,
+                                float time) {
+        var disk = diskOf(fx, e);
+        float diskScale = disk == null ? 0 : m.fxScale(disk.name());
+        boolean diskOn = disk != null && shown(m, disk) && !hidden(128);
+        float[] hot = disk != null ? disk.colourA() : e.colourA(), cool = disk != null ? disk.colourB() : e.colourB();
+        var centre = at(p, e, e.a(), disk != null ? disk.axis() : e.axis(), 1, 1, 1);
+        float spin = disk != null && disk.params()[2] > 0 ? disk.params()[2] : 1f;
+        return BlackHoleRenderer.draw(MegaFxMeshes.sphere(), centre, proj, time, r,
+                diskOn ? disk.r0() * diskScale : 0, diskOn ? disk.r1() * diskScale : 0, spin, Math.min(level, 1.4f),
+                hot, cool);
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static Effect diskOf(MegaFx fx, Effect hole) {
+        for (var d : fx.effects) if (d.type() == MegaFx.Type.DISK && same(d, hole)) return d;
+        return null;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static Effect holeOf(MegaFx fx, Effect disk) {
+        for (var h : fx.effects) if (h.type() == MegaFx.Type.HOLE && same(h, disk)) return h;
+        return null;
+    }
+
+    private static boolean same(Effect a, Effect b) {
+        return java.util.Objects.equals(a.track(), b.track()) && len(sub(a.a(), b.a())) < 0.01f;
     }
 
     /**

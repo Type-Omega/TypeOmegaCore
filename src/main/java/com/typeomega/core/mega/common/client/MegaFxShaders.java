@@ -26,6 +26,7 @@ public final class MegaFxShaders {
                     DefaultVertexFormat.POSITION_TEX), s -> fxAdd = s);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), TypeOmegaMod.id("mega_lens"),
                     DefaultVertexFormat.POSITION_TEX), s -> lens = s);
+            com.typeomega.core.mega.common.client.blackhole.BlackHoleRenderer.register(event);
         } catch (IOException e) {
             TypeOmegaMod.LOGGER.error("Megastructure shaders failed to load", e);
         }
