@@ -42,6 +42,7 @@ public final class PortedMegaWorkGameTests {
     /** Builds phase 1, puts two input buses, one input hatch and one output bus on its hatch casings, and runs. */
     private static void works(GameTestHelper helper, String shape, MultiblockMachineDefinition def, int slot,
                               boolean itemsOut, Work work) {
+        if (PortedMegasGameTests.skip(helper, def, shape)) return;
         try {
             MegaMachine.anyDimensionForTests = true;
             MegaMachine m = MegaTestRig.build(helper, shape, def, 1, slot);
