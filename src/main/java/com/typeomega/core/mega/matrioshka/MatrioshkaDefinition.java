@@ -32,7 +32,7 @@ public final class MatrioshkaDefinition {
                 .allowFlip(false)
                 .recipeType(GTRecipeTypes.DUMMY_RECIPES)
                 .appearanceBlock(() -> MegaPattern.block(
-                        MegaShape.get(MatrioshkaBrainMachine.SHAPE).part(MegaShape.Part.STATION).block()))
+                        MegaShape.get(MatrioshkaBrainMachine.SHAPE).controllerBlock()))
                 .pattern(MatrioshkaDefinition::pattern)
                 .modelProperty(com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.RECIPE_LOGIC_STATUS,
                         com.gregtechceu.gtceu.api.machine.trait.RecipeLogic.Status.IDLE)

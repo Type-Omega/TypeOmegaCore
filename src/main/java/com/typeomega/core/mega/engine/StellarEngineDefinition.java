@@ -29,7 +29,7 @@ public final class StellarEngineDefinition {
                 .allowFlip(false)
                 .recipeType(GTRecipeTypes.DUMMY_RECIPES)
                 .appearanceBlock(() -> MegaPattern.block(
-                        MegaShape.get(StellarEngineMachine.SHAPE).part(MegaShape.Part.STATION).block()))
+                        MegaShape.get(StellarEngineMachine.SHAPE).controllerBlock()))
                 .pattern(StellarEngineDefinition::pattern)
                 .modelProperty(com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties.RECIPE_LOGIC_STATUS,
                         com.gregtechceu.gtceu.api.machine.trait.RecipeLogic.Status.IDLE)
