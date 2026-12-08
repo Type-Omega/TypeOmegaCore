@@ -328,14 +328,36 @@ vec4 arc() {
     return vec4(col * a * Params.x, 1.0);
 }
 
+float gridLine(float x, float px) {
+    // Antialiased line at whole values of x, about px pixels wide whatever the distance.
+    float d = abs(fract(x - 0.5) - 0.5) / max(fwidth(x), 1e-4);
+    return 1.0 - smoothstep(0.5 * px, 0.5 * px + 1.0, d);
+}
+
 vec4 well() {
-    // Space-time grid sinking into the hole's well. Params = (brightness, lines across, depth colour scale).
-    vec2 f = fract(uv * Params.y);
-    vec2 dl = min(f, 1.0 - f);
-    float line = 1.0 - smoothstep(0.0, 0.05, min(dl.x, dl.y));
-    float r = length(uv - 0.5) * 2.0;
-    float a = line * smoothstep(1.0, 0.6, r) * (0.4 + 0.6 * (1.0 - r));
-    vec3 col = mix(ColorB.rgb, ColorA.rgb, clamp(-objPos.y * Params.z, 0.0, 1.0));
+    // EN: Space-time grid sinking into the hole's well (D-527). Params = (brightness, lines across, depth colour
+    // scale). A square grid drawn on the curved sheet, so straight lines visibly bend as they dive into the well;
+    // near the throat the grid twists (frame dragging) and waves run outward. Lines stay a pixel or two wide at any
+    // distance, so the grid no longer shimmers.
+    // PT: Grade do espaço-tempo afundando no poço do buraco (D-527). Params = (brilho, linhas, escala de cor da
+    // profundidade). Grade quadrada desenhada sobre a folha curva, então linhas retas se dobram ao mergulhar no
+    // poço; perto da garganta a grade torce (arrasto de referencial) e ondas correm para fora. As linhas ficam com um
+    // ou dois pixels a qualquer distância, então a grade não cintila mais.
+    // ZH: 下沉至黑洞引力井的时空网格（D-527）。Params =（亮度、线数、深度颜色比例）。在弯曲的面上绘制方格，使直线在落入引力井时明显弯曲；
+    // 喉部附近网格扭转（参考系拖曳），波向外传播。线宽在任意距离下都保持一到两个像素，网格不再闪烁。
+    vec2 p = uv * 2.0 - 1.0;
+    float r = length(p);
+    if (r > 1.0) discard;
+    float twist = (0.9 + 0.25 * sin(Time * 0.3)) * exp(-r * 9.0);
+    float c = cos(twist), sn = sin(twist);
+    vec2 q = mat2(c, sn, -sn, c) * p;
+    float lines = max(Params.y, 20.0) * 0.5;
+    float grid = max(gridLine(q.x * lines, 1.3), gridLine(q.y * lines, 1.3));
+    float wave = 0.5 + 0.5 * sin(r * 26.0 - Time * 1.6);
+    float depth = clamp(-objPos.y * Params.z, 0.0, 1.0);
+    float a = grid * (0.75 + 0.6 * wave * wave) * smoothstep(1.0, 0.72, r) * smoothstep(0.03, 0.1, r)
+        * (0.9 + 1.6 * depth);
+    vec3 col = mix(ColorB.rgb, ColorA.rgb, depth) + vec3(1.0, 0.9, 0.75) * pow(depth, 4.0) * 0.6;
     return vec4(col * a * Params.x, 1.0);
 }
 

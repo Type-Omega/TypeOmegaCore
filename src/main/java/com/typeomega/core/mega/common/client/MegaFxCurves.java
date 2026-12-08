@@ -75,10 +75,12 @@ final class MegaFxCurves {
      * Grid of half-size 1 in the XZ plane sinking {@code depth} at the centre: y = -depth m / sqrt(r^2 + m^2), the
      * embedding-diagram funnel of a point mass, flattened far out.
      */
+    /** Throat of the well, a share of its half-size: inside it the sheet stays at the bottom. */
+    private static final double THROAT = 0.06;
+
     static VertexBuffer well(float depth) {
-        return CACHE.computeIfAbsent("well/" + Math.round(depth * 1000), k -> {
+        return CACHE.computeIfAbsent("flamm/" + Math.round(depth * 1000), k -> {
             int n = 96;
-            double m = 0.12;
             var b = MegaFxMeshes.begin(n * n * 6);
             for (int i = 0; i < n; i++)
                 for (int j = 0; j < n; j++) {
@@ -86,7 +88,14 @@ final class MegaFxCurves {
                     int[][] c = { { i, j }, { i + 1, j }, { i + 1, j + 1 }, { i, j + 1 } };
                     for (int v = 0; v < 4; v++) {
                         double x = 2.0 * c[v][0] / n - 1, z = 2.0 * c[v][1] / n - 1;
-                        double y = -depth * m / Math.sqrt(x * x + z * z + m * m);
+                        // EN: Flamm's paraboloid, the embedding of a Schwarzschild hole's space: height grows with
+                        // sqrt(r - throat), so the sheet is nearly flat far out and plunges near the horizon.
+                        // PT: Paraboloide de Flamm, a imersão do espaço de um buraco de Schwarzschild: a altura cresce
+                        // com sqrt(r - garganta), então a folha é quase plana longe e despenca perto do horizonte.
+                        // ZH: 弗拉姆抛物面，即史瓦西黑洞空间的嵌入：高度随 sqrt(r - 喉部半径) 增长，远处近乎平坦，近视界处急剧下坠。
+                        double rr = Math.sqrt(x * x + z * z);
+                        double y = rr <= THROAT ? -depth :
+                                -depth * (1 - Math.sqrt(Math.min(1, (rr - THROAT) / (1 - THROAT))));
                         q[v] = new float[] { (float) x, (float) y, (float) z, (float) c[v][0] / n,
                                 (float) c[v][1] / n };
                     }

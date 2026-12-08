@@ -332,9 +332,18 @@ final class MegaFxRenderer {
         var model = at(p, e, e.a(), new float[3], 1, 1, 1);
         float[] deep = { c[0], c[1] * 0.55f, c[2] * 0.35f, 1 };
         float strength = "neutron".equals(e.shape()) ? 0.6f : 0.32f;
+        // EN: Small stars (radius under ~12) get fewer, relatively larger flames: at 6 blocks the 2,400 flames of
+        // a big star are a fine dust that reads as noise. One flame per 1/200 of the surface, 600 at least.
+        // PT: Estrelas pequenas (raio abaixo de ~12) ganham menos chamas, proporcionalmente maiores: com 6 blocos as
+        // 2.400 chamas de uma estrela grande viram um pó fino que parece ruído. Uma chama a cada 1/200 da superfície,
+        // no mínimo 600.
+        // ZH: 小恒星（半径约 12 以下）使用更少但相对更大的火焰：半径 6 格时，大恒星的 2400 团火焰会变成像噪点的细尘。
+        // 每 1/200 表面一团火焰，至少 600 团。
+        float small = Math.max(1f, Math.min(2.2f, 12f / Math.max(r, 1f)));
+        int flames = Math.max(600, Math.min(2400, Math.round(r * r * 16)));
         set(sh, 23, mix(c, 0.35f), deep, new float[] { strength * level, 0, 4f, 2f }, null,
-                new float[] { r * 1.01f, r * 0.06f, r * 0.18f, 0 });
-        draw(MegaFxMeshes.particles(2400), model, proj, sh);
+                new float[] { r * 1.01f, r * 0.06f * small, r * 0.18f * small, 0 });
+        draw(MegaFxMeshes.particles(flames), model, proj, sh);
         set(sh, 24, mix(c, 0.5f), c, new float[] { 0.35f * level, 0, 10f, 2f }, null,
                 new float[] { r * 0.95f, r * 0.6f, r * 1.5f, 0 });
         draw(MegaFxMeshes.particles(25), model, proj, sh);
