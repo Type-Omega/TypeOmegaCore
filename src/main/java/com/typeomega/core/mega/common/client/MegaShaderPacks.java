@@ -54,8 +54,13 @@ public final class MegaShaderPacks {
         }
     }
 
-    static void defer(Runnable draw) {
+    /** Projection of the frame whose effects are deferred, for the lens drawn after them. */
+    @org.jetbrains.annotations.Nullable
+    private static org.joml.Matrix4f projection;
+
+    static void defer(Runnable draw, org.joml.Matrix4f proj) {
         DEFERRED.add(draw);
+        projection = proj;
     }
 
     /** Called right after the level has been drawn (and a shader pack has written its picture). */
@@ -66,6 +71,15 @@ public final class MegaShaderPacks {
             copyPackDepth(main);
             main.bindWrite(false);
             for (var draw : DEFERRED) draw.run();
+            // EN: The black holes' lens runs here under a pack: the holes were queued by the draws above, and the main
+            // target now holds the pack's final picture and its depth, which the lens bends. At the end of the level
+            // it would bend a picture the pack then paints over.
+            // PT: Com shader pack a lente dos buracos negros roda aqui: os buracos entraram na fila nos desenhos acima,
+            // e a tela principal já tem a imagem final do pack e a profundidade dele, que a lente entorta. No fim do
+            // mundo ela entortaria uma imagem que o pack depois pinta por cima.
+            // ZH: 使用光影包时，黑洞透镜在此执行：黑洞已在上面的绘制中入队，且主渲染目标此时保存光影包的最终画面及其深度，供透镜弯曲。
+            // 若在世界渲染结束时执行，弯曲的画面随后会被光影包覆盖。
+            if (projection != null && !MegaFxRenderer.hidden(8192)) MegaLens.apply(projection);
         } catch (RuntimeException e) {
             com.typeomega.core.TypeOmegaMod.LOGGER.warn("Deferred megastructure effects failed", e);
         } finally {

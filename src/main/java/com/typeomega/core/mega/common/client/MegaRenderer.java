@@ -148,7 +148,7 @@ public final class MegaRenderer {
                     snap.last().normal().set(event.getPoseStack().last().normal());
                     var place = placement(shape, b, motion, snap, cam, seconds);
                     var proj = new Matrix4f(projection);
-                    drawFx = () -> MegaShaderPacks.defer(() -> MegaFxRenderer.draw(m, fx, place, proj, seconds));
+                    drawFx = () -> MegaShaderPacks.defer(() -> MegaFxRenderer.draw(m, fx, place, proj, seconds), proj);
                 } else drawFx = () -> MegaFxRenderer.draw(m, fx,
                         placement(shape, b, motion, event.getPoseStack(), cam, seconds), projection, seconds);
                 // EN: D-481: no 3D model over the structure any more; the turning parts are the structure's own blocks.

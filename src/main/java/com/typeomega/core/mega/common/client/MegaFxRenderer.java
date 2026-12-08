@@ -80,7 +80,7 @@ final class MegaFxRenderer {
             // transparente e ele saía preto. Os brilhos continuam sem gravar alfa, só somando luz.
             // ZH: 在界面视图中，不透明天体写入 alpha：否则界面会把恒星圆盘当作透明粘贴，显示为黑色。辉光仍不写入 alpha，只叠加光。
             if (preview) RenderSystem.colorMask(true, true, true, true);
-            for (var e : fx.effects) if (shown(m, e)) bodies(m, e, place, projection, opaque);
+            for (var e : fx.effects) if (shown(m, e)) bodies(m, e, place, projection, opaque, fx);
             if (preview) RenderSystem.colorMask(true, true, true, false);
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
@@ -162,7 +162,8 @@ final class MegaFxRenderer {
 
     // ------------------------------------------------------------------ passes
 
-    private static void bodies(MegaMachine m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh) {
+    private static void bodies(MegaMachine m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh,
+                               MegaFx fx) {
         float level = m.fxLevel(e.name()), scale = m.fxScale(e.name());
         switch (e.type()) {
             case STAR -> {
@@ -204,7 +205,11 @@ final class MegaFxRenderer {
                 // PT: Lente: raio de Einstein ~2,2 sombras aqui (cresce com a raiz da distância até a luz de trás;
                 // o céu está longe, então é aparência, não medida).
                 // ZH: 透镜：此处爱因斯坦半径约为 2.2 个阴影半径（随到后方光源距离的平方根增长；天空很远，因此这是外观而非测量）。
-                if (!preview) MegaLens.add(model, r, r * 2.2f, r * 8f, Math.min(1f, level));
+                // EN: A hole whose disk is traced already bends its disk; the screen lens on top would bend it twice.
+                // PT: Um buraco com disco traçado já entorta o disco; a lente de tela por cima entortaria duas vezes.
+                // ZH: 已追踪吸积盘的黑洞自身已弯曲吸积盘；再叠加屏幕透镜会弯曲两次。
+                boolean traced = BlackHoleRenderer.ready() && diskOf(fx, e) != null;
+                if (!preview && !traced) MegaLens.add(model, r, r * 2.2f, r * 8f, Math.min(1f, level));
             }
             case PLANET -> {
                 float r = e.r0() * scale;
