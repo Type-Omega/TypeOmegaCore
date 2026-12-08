@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "typeomega:block/omega_stellar_casing"
+    }
+  }
+}

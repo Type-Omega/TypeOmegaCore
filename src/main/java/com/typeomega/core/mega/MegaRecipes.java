@@ -281,6 +281,85 @@ public final class MegaRecipes {
                 .save(provider);
     }
 
+    /** Provisional (D-500): the drill rig of a planet-scale mine, at the end of UV. */
+    private static void automatedStripmine(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("automated_stripmine"))
+                .inputItems(com.gregtechceu.gtceu.common.data.GTMachines.MACERATOR[GTValues.UV].asStack(16))
+                .inputItems(GTItems.CONVEYOR_MODULE_UV.asStack(32))
+                .inputItems(GTItems.ROBOT_ARM_UV.asStack(16))
+                .inputItems(CustomTags.UV_CIRCUITS, 16)
+                .inputFluids(GTMaterials.Tritanium.getFluid(9216))
+                .outputItems(TypeOmegaMegastructures.AUTOMATED_STRIPMINE_DEF.asStack())
+                .EUt(GTValues.VA[GTValues.UV]).duration(8000)
+                .save(provider);
+    }
+
+    /** Provisional (D-500): a cage of fusion casings round a star, beside the Star Lifter. */
+    private static void captiveStar(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("captive_star"))
+                .inputItems(com.gregtechceu.gtceu.common.data.machines.GTMultiMachines.LARGE_PLASMA_TURBINE.asStack(8))
+                .inputItems(com.gregtechceu.gtceu.common.data.GTBlocks.SUPERCONDUCTING_COIL.asStack(64))
+                .inputItems(GTItems.FIELD_GENERATOR_UV.asStack(16))
+                .inputItems(CustomTags.UEV_CIRCUITS, 16)
+                .inputFluids(GTMaterials.Neutronium.getFluid(4608))
+                .outputItems(TypeOmegaMegastructures.CAPTIVE_STAR_DEF.asStack())
+                .EUt(GTValues.VA[GTValues.UEV]).duration(6000)
+                .save(provider);
+    }
+
+    /** Provisional (D-500): research stations and scanners rebuilt on Precursor ruins. */
+    private static void precursorScienceNexus(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("precursor_science_nexus"))
+                .inputItems(GTResearchMachines.RESEARCH_STATION.asStack(4))
+                .inputItems(com.gregtechceu.gtceu.common.data.GTMachines.SCANNER[GTValues.UV].asStack(16))
+                .inputItems(GTItems.SENSOR_UV.asStack(32))
+                .inputItems(GTItems.QUANTUM_STAR.asStack(32))
+                .inputItems(CustomTags.UEV_CIRCUITS, 16)
+                .inputFluids(GTMaterials.Neutronium.getFluid(4608))
+                .outputItems(TypeOmegaMegastructures.PRECURSOR_SCIENCE_NEXUS_DEF.asStack())
+                .EUt(GTValues.VA[GTValues.UEV]).duration(6000)
+                .save(provider);
+    }
+
+    /** Provisional (D-528): robot arms and assemblers taught to work backwards. */
+    private static void naniteDisassembler(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("nanite_disassembler"))
+                .inputItems(com.gregtechceu.gtceu.common.data.GTMachines.ASSEMBLER[GTValues.UV].asStack(16))
+                .inputItems(GTItems.ROBOT_ARM_UV.asStack(32))
+                .inputItems(GTItems.FIELD_GENERATOR_UV.asStack(8))
+                .inputItems(CustomTags.UV_CIRCUITS, 16)
+                .inputFluids(GTMaterials.Tritanium.getFluid(9216))
+                .outputItems(TypeOmegaMegastructures.NANITE_DISASSEMBLER_DEF.asStack())
+                .EUt(GTValues.VA[GTValues.UV]).duration(8000)
+                .save(provider);
+    }
+
+    /** Provisional (D-528): field generators strong enough to fold a dimension. */
+    private static void dimensionalTearer(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("dimensional_tearer"))
+                .inputItems(com.gregtechceu.gtceu.common.data.GTMachines.MIXER[GTValues.UV].asStack(16))
+                .inputItems(GTItems.FIELD_GENERATOR_UV.asStack(32))
+                .inputItems(GTItems.GRAVI_STAR.asStack(32))
+                .inputItems(CustomTags.UEV_CIRCUITS, 16)
+                .inputFluids(GTMaterials.Neutronium.getFluid(4608))
+                .outputItems(TypeOmegaMegastructures.DIMENSIONAL_TEARER_DEF.asStack())
+                .EUt(GTValues.VA[GTValues.UEV]).duration(6000)
+                .save(provider);
+    }
+
+    /** Provisional (D-528): the first swarm modules ride in with the shell. */
+    private static void precursorDysonSphere(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("precursor_dyson_sphere"))
+                .inputItems(com.raishxn.gtna.common.data.GTNAItems.DYSON_SWARM_MODULE.asStack(64))
+                .inputItems(GTItems.FIELD_GENERATOR_UV.asStack(64))
+                .inputItems(GTItems.GRAVI_STAR.asStack(64))
+                .inputItems(CustomTags.UIV_CIRCUITS, 32)
+                .inputFluids(GTMaterials.Neutronium.getFluid(73728))
+                .outputItems(TypeOmegaMegastructures.PRECURSOR_DYSON_SPHERE_DEF.asStack())
+                .EUt(GTValues.VA[GTValues.UIV]).duration(12000)
+                .save(provider);
+    }
+
     public static void addRecipes(Consumer<FinishedRecipe> provider) {
         // Helium II: liquid helium cooled below the lambda point (2.17 K).
         GTRecipeTypes.VACUUM_RECIPES.recipeBuilder(TypeOmegaMod.id("superfluid_helium"))
@@ -291,6 +370,7 @@ public final class MegaRecipes {
                 .save(provider);
         // D-445: the casings of the pilot megastructures (GTNA's blocks are among their ingredients).
         if (TypeOmegaMegastructures.gtna()) MegaCasingRecipes.add(provider);
+        OmegaBlockRecipes.add(provider);
         if (TypeOmegaMegastructures.STAR_LIFTER_DEF != null) starLifter(provider);
         if (TypeOmegaMegastructures.STELLAR_HOOP_DEF != null) stellarHoop(provider);
         if (TypeOmegaMegastructures.SYSTEM_CREATOR_DEF != null) systemCreator(provider);
@@ -311,6 +391,12 @@ public final class MegaRecipes {
         if (TypeOmegaMegastructures.BIRCH_WORLD_DEF != null) birchWorld(provider);
         if (TypeOmegaMegastructures.QSO_DEF != null) qso(provider);
         if (TypeOmegaMegastructures.STELLAR_CHAMBER_DEF != null) stellarChamber(provider);
+        if (TypeOmegaMegastructures.AUTOMATED_STRIPMINE_DEF != null) automatedStripmine(provider);
+        if (TypeOmegaMegastructures.CAPTIVE_STAR_DEF != null) captiveStar(provider);
+        if (TypeOmegaMegastructures.PRECURSOR_SCIENCE_NEXUS_DEF != null) precursorScienceNexus(provider);
+        if (TypeOmegaMegastructures.NANITE_DISASSEMBLER_DEF != null) naniteDisassembler(provider);
+        if (TypeOmegaMegastructures.DIMENSIONAL_TEARER_DEF != null) dimensionalTearer(provider);
+        if (TypeOmegaMegastructures.PRECURSOR_DYSON_SPHERE_DEF != null) precursorDysonSphere(provider);
         if (TypeOmegaMegastructures.MATRIOSHKA_BRAIN == null) return;
         GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("matrioshka_brain"))
                 .inputItems(GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY.asStack(16))

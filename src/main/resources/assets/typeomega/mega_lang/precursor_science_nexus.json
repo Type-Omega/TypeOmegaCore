@@ -1,0 +1,42 @@
+{
+ "block.typeomega.precursor_science_nexus": [
+  "Precursor Science Nexus",
+  "Nexus Científico Precursor",
+  "先驱者科学枢纽"
+ ],
+ "typeomega.machine.precursor_science_nexus.tooltip.purpose": [
+  "A research complex built on Precursor ruins that scans in bulk",
+  "Um complexo de pesquisa erguido sobre ruínas Precursoras que escaneia em massa",
+  "建于先驱者遗迹之上、批量扫描的研究综合体"
+ ],
+ "typeomega.machine.precursor_science_nexus.tooltip.runs": [
+  "Runs %s recipes",
+  "Roda receitas de %s",
+  "运行%s配方"
+ ],
+ "typeomega.machine.precursor_science_nexus.tooltip.parallel": [
+  "Parallel: %s per built phase",
+  "Paralelo: %s por fase construída",
+  "并行：每个已建阶段 %s"
+ ],
+ "typeomega.machine.precursor_science_nexus.tooltip.power": [
+  "EU comes from the owner's Nexus network",
+  "O EU vem da rede Nexus do dono",
+  "EU 来自所有者的 Nexus 网络"
+ ],
+ "typeomega.machine.precursor_science_nexus.tooltip.mount": [
+  "Controller on a service deck fixed to the phase-1 structure",
+  "Controlador num deck de serviço preso à estrutura da fase 1",
+  "控制器位于固定在第 1 阶段结构上的检修平台"
+ ],
+ "typeomega.machine.precursor_science_nexus.tooltip.humor": [
+  "They left notes. Mostly warnings",
+  "Eles deixaram anotações. Quase todas avisos",
+  "他们留下了笔记。大多是警告"
+ ],
+ "typeomega.machine.precursor_science_nexus.tooltip.detail": [
+  "Scans Assembly Line research in bulk, up to %s data sticks or orbs at once",
+  "Escaneia em massa a pesquisa da Assembly Line, até %s data sticks ou orbes de uma vez",
+  "批量扫描装配线研究，一次最多 %s 个数据棒或数据球"
+ ]
+}

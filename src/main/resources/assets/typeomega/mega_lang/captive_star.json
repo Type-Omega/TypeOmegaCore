@@ -1,0 +1,42 @@
+{
+ "block.typeomega.captive_star": [
+  "Captive Star",
+  "Estrela Cativa",
+  "囚禁恒星"
+ ],
+ "typeomega.machine.captive_star.tooltip.purpose": [
+  "A containment cage round a captive star that burns plasma as fuel",
+  "Uma gaiola de contenção em volta de uma estrela cativa que queima plasma como combustível",
+  "围绕囚禁恒星、以等离子体为燃料的约束笼"
+ ],
+ "typeomega.machine.captive_star.tooltip.runs": [
+  "Runs %s recipes",
+  "Roda receitas de %s",
+  "运行%s配方"
+ ],
+ "typeomega.machine.captive_star.tooltip.parallel": [
+  "Parallel: %s per built phase",
+  "Paralelo: %s por fase construída",
+  "并行：每个已建阶段 %s"
+ ],
+ "typeomega.machine.captive_star.tooltip.power": [
+  "The EU goes to the owner's Nexus network",
+  "O EU vai para a rede Nexus do dono",
+  "EU 输送到所有者的 Nexus 网络"
+ ],
+ "typeomega.machine.captive_star.tooltip.mount": [
+  "Controller on a service deck fixed to the phase-1 structure",
+  "Controlador num deck de serviço preso à estrutura da fase 1",
+  "控制器位于固定在第 1 阶段结构上的检修平台"
+ ],
+ "typeomega.machine.captive_star.tooltip.humor": [
+  "It did not consent to this",
+  "Ela não concordou com isso",
+  "它可没同意过"
+ ],
+ "typeomega.machine.captive_star.tooltip.detail": [
+  "Each batch delivers the fuel's full EU to the network, %s times the single generator",
+  "Cada lote entrega à rede o EU inteiro do combustível, %s vezes o gerador avulso",
+  "每批向网络输送燃料的全部 EU，相当于单台发电机的 %s 倍"
+ ]
+}

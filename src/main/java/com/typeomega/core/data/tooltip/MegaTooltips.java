@@ -8,17 +8,21 @@ import net.minecraft.network.chat.MutableComponent;
 
 import com.typeomega.core.data.TypeOmegaTooltips;
 import com.typeomega.core.mega.birch.BirchPhysics;
+import com.typeomega.core.mega.captivestar.CaptiveStarMachine;
 import com.typeomega.core.mega.chamber.StarBudget;
 import com.typeomega.core.mega.disintegrator.DisintegratorPhysics;
+import com.typeomega.core.mega.dyson.PrecursorDysonMachine;
 import com.typeomega.core.mega.gateway.BasementGatewayPhysics;
 import com.typeomega.core.mega.gigaforge.GigaforgePhysics;
 import com.typeomega.core.mega.hraemc.HraePhysics;
 import com.typeomega.core.mega.kugelblitz.KugelblitzPhysics;
 import com.typeomega.core.mega.nidavellir.NidavellirPhysics;
 import com.typeomega.core.mega.penrose.PenrosePhysics;
+import com.typeomega.core.mega.precursornexus.PrecursorScienceNexusMachine;
 import com.typeomega.core.mega.qso.QsoPhysics;
 import com.typeomega.core.mega.seeder.SeederPhysics;
 import com.typeomega.core.mega.shipyard.EquatorialShipyardPhysics;
+import com.typeomega.core.mega.stripmine.AutomatedStripmineMachine;
 import com.typeomega.core.mega.suprashell.ShellPhysics;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 import com.typeomega.core.mega.yard.YardPhysics;
@@ -75,6 +79,19 @@ public final class MegaTooltips {
         TypeOmegaTooltips.register("birch_world", MegaTooltips::birch);
         TypeOmegaTooltips.register("qso", MegaTooltips::qso);
         TypeOmegaTooltips.register("stellar_chamber", MegaTooltips::stellarChamber);
+        TypeOmegaTooltips.register("automated_stripmine", () -> batch("automated_stripmine", "miner",
+                AutomatedStripmineMachine.runs(), AutomatedStripmineMachine.PARALLEL_PER_PHASE));
+        TypeOmegaTooltips.register("captive_star", () -> batch("captive_star", "generator",
+                CaptiveStarMachine.runs(), CaptiveStarMachine.PARALLEL_PER_PHASE));
+        TypeOmegaTooltips.register("precursor_science_nexus", () -> batch("precursor_science_nexus", "research",
+                PrecursorScienceNexusMachine.runs(), PrecursorScienceNexusMachine.PARALLEL_PER_PHASE));
+        TypeOmegaTooltips.register("nanite_disassembler", () -> batch("nanite_disassembler", "demolition",
+                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.runs(),
+                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.PARALLEL_PER_PHASE));
+        TypeOmegaTooltips.register("dimensional_tearer", () -> batch("dimensional_tearer", "mixing_plus",
+                com.typeomega.core.mega.tearer.DimensionalTearerMachine.runs(),
+                com.typeomega.core.mega.tearer.DimensionalTearerMachine.PARALLEL_PER_PHASE));
+        TypeOmegaTooltips.register("precursor_dyson_sphere", MegaTooltips::precursorDyson);
     }
 
     private static List<Component> equatorialShipyard() {
@@ -354,6 +371,38 @@ public final class MegaTooltips {
                 .separator()
                 .warning(own(id, "finite"))
                 .warning(own(id, "end"));
+        return finish(b, id);
+    }
+
+    /** The D-500 ports: one recipe family in parallel per phase. */
+    private static List<Component> batch(String id, String type,
+                                         List<com.gregtechceu.gtceu.api.recipe.GTRecipeType> runs, int parallel) {
+        var b = begin(id, type, "megastructure")
+                .line(own(id, "runs"), highlight(Component.translatable(runs.get(0).registryName.toLanguageKey())))
+                .line(own(id, "parallel"), parallels(parallel))
+                .line(shared("batch.max_parallel"), parallels(parallel * 5))
+                .line(shared("batch.batches"), value(com.typeomega.core.mega.common.MegaRecipeEngine.MAX_BATCHES))
+                .line(shared("batch.hatches"))
+                .line(shared("batch.no_energy_hatch"))
+                .line(own(id, "power"))
+                .line(own(id, "detail"), parallels(parallel * 5))
+                .warning(shared("batch.stops"))
+                .line(own(id, "mount"));
+        return finish(b, id);
+    }
+
+    private static List<Component> precursorDyson() {
+        String id = "precursor_dyson_sphere";
+        var b = begin(id, "generator", "megastructure")
+                .line(own(id, "detail"), value(PrecursorDysonMachine.MODULES_PER_LAUNCH))
+                .line(own(id, "launches"), value(PrecursorDysonMachine.LAUNCHES_PER_PHASE))
+                .line(own(id, "launch"), eu(sci(PrecursorDysonMachine.EU_PER_LAUNCH) + " EU"))
+                .line(own(id, "swarm"), value(num(PrecursorDysonMachine.MODULES_PER_PHASE)))
+                .line(own(id, "output"), eu(pow2(PrecursorDysonMachine.EUT_PER_MODULE) + " EU/t"))
+                .line(shared("batch.hatches"))
+                .line(shared("batch.no_energy_hatch"))
+                .warning(shared("batch.stops"))
+                .line(own(id, "mount"));
         return finish(b, id);
     }
 }

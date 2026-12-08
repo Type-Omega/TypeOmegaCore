@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "typeomega:block/omega_substation_casing"
+    }
+  }
+}

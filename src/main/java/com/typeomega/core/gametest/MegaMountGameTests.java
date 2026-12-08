@@ -51,7 +51,7 @@ public final class MegaMountGameTests {
     @GameTest(template = TEMPLATE, batch = "mega_mount_shape", timeoutTicks = 100)
     public static void controllerSitsOnAStaticMount(GameTestHelper helper) {
         if (skipWithoutShapes(helper)) return;
-        for (String name : MegaMountShapeRig.PILOT) MegaMountShapeRig.controllerOnStaticMount(helper, name);
+        for (String name : MegaMountShapeRig.mounted()) MegaMountShapeRig.controllerOnStaticMount(helper, name);
         helper.succeed();
     }
 
@@ -67,7 +67,7 @@ public final class MegaMountGameTests {
     @GameTest(template = TEMPLATE, batch = "mega_mount_shape", timeoutTicks = 200)
     public static void noMovingPieceReachesTheMount(GameTestHelper helper) {
         if (skipWithoutShapes(helper)) return;
-        for (String name : MegaMountShapeRig.PILOT) MegaMountShapeRig.sweepIsClear(helper, name);
+        for (String name : MegaMountShapeRig.mounted()) MegaMountShapeRig.sweepIsClear(helper, name);
         helper.succeed();
     }
 

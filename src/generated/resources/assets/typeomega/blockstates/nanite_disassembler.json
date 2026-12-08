@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "typeomega:block/machine/nanite_disassembler",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "typeomega:block/machine/nanite_disassembler"
+    },
+    "facing=south": {
+      "model": "typeomega:block/machine/nanite_disassembler",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "typeomega:block/machine/nanite_disassembler",
+      "y": 270
+    }
+  }
+}

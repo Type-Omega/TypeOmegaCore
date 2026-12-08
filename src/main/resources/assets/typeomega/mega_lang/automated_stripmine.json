@@ -1,0 +1,42 @@
+{
+ "block.typeomega.automated_stripmine": [
+  "Automated Stripmine",
+  "Mineradora Automática",
+  "自动化剥采场"
+ ],
+ "typeomega.machine.automated_stripmine.tooltip.purpose": [
+  "A drill rig that strips a planet down to the bedrock",
+  "Uma plataforma de perfuração que arranca um planeta até o bedrock",
+  "将行星剥采至基岩的钻探平台"
+ ],
+ "typeomega.machine.automated_stripmine.tooltip.runs": [
+  "Runs %s recipes",
+  "Roda receitas de %s",
+  "运行%s配方"
+ ],
+ "typeomega.machine.automated_stripmine.tooltip.parallel": [
+  "Parallel: %s per built phase",
+  "Paralelo: %s por fase construída",
+  "并行：每个已建阶段 %s"
+ ],
+ "typeomega.machine.automated_stripmine.tooltip.power": [
+  "EU comes from the owner's Nexus network",
+  "O EU vem da rede Nexus do dono",
+  "EU 来自所有者的 Nexus 网络"
+ ],
+ "typeomega.machine.automated_stripmine.tooltip.mount": [
+  "Controller on a service deck fixed to the phase-1 structure",
+  "Controlador num deck de serviço preso à estrutura da fase 1",
+  "控制器位于固定在第 1 阶段结构上的检修平台"
+ ],
+ "typeomega.machine.automated_stripmine.tooltip.humor": [
+  "We ran out of crust",
+  "Acabou a crosta",
+  "地壳用完了"
+ ],
+ "typeomega.machine.automated_stripmine.tooltip.detail": [
+  "Mines Bedrockium for the Godforge and ore from the void, up to %s batches at once",
+  "Minera Bedrockium para a Godforge e minério do vazio, até %s lotes de uma vez",
+  "为神之锻炉开采基岩素并从虚空采矿，一次最多 %s 批"
+ ]
+}

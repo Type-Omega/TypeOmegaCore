@@ -21,6 +21,22 @@ final class MegaMountShapeRig {
     static final String[] PILOT = { TypeOmegaMegastructures.YGGDRASIL, TypeOmegaMegastructures.NIDAVELLIR,
             TypeOmegaMegastructures.STAR_LIFTER };
 
+    // EN: System Creator keeps its station: its only static phase-1 piece sits inside rings whose sweep covers the
+    // EN: whole axis, so any arm would cross them. Waiting for the author's choice (see design/core/QA.md).
+    // PT: O System Creator mantém a estação: a única peça estática da fase 1 fica dentro de anéis cuja varredura
+    // PT: cobre o eixo inteiro, então qualquer braço os cruzaria. Aguarda a escolha do autor (ver design/core/QA.md).
+    // ZH: 系统创造者暂保留控制站：其唯一的第 1 阶段静态部件位于旋转环内部，环的扫掠覆盖整条轴线，
+    // ZH: 任何支臂都会与环相交。等待作者决定（见 design/core/QA.md）。
+    static final java.util.Set<String> STATION_PENDING = java.util.Set.of(TypeOmegaMegastructures.SYSTEM_CREATOR);
+
+    /** Every megastructure with shape files whose controller must sit on a mount (D-445, extended 2026-12-08). */
+    static java.util.List<String> mounted() {
+        var out = new java.util.ArrayList<String>();
+        for (String name : TypeOmegaMegastructures.ALL)
+            if (!STATION_PENDING.contains(name) && MegaShape.get(name) != null) out.add(name);
+        return out;
+    }
+
     private MegaMountShapeRig() {}
 
     /** The casings each pilot shape must use (D-445 M2); the first of each list is the controller's casing. */
@@ -90,6 +106,24 @@ final class MegaMountShapeRig {
         int[] lo = { Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE }, hi = { -1, -1, -1 };
         mountBox(shape, lo, hi);
         helper.assertTrue(hi[2] - lo[2] >= 7 && hi[0] - lo[0] >= 6, name + ": the mount is at least 7 wide and 5 deep");
+        // The mount is held by the structure: a mount or arm cell touches a static piece that is neither.
+        int touching = 0;
+        int[][] near = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+        for (int i = 0; i < shape.nz; i++)
+            for (int j = 0; j < shape.ny; j++)
+                for (int k = 0; k < shape.nx; k++) {
+                    var part = shape.part(shape.letter(k, j, i));
+                    if (part == null || !(part.mount() || part.ring().equals("arm"))) continue;
+                    for (int[] n : near) {
+                        int a = k + n[0], b = j + n[1], c = i + n[2];
+                        if (a < 0 || b < 0 || c < 0 || a >= shape.nx || b >= shape.ny || c >= shape.nz) continue;
+                        var other = shape.part(shape.letter(a, b, c));
+                        if (other != null && other.phase() == 1 && !other.moving() && !other.mount() &&
+                                !other.ring().equals("arm") && other.letter() != MegaShape.Part.HATCH)
+                            touching++;
+                    }
+                }
+        helper.assertTrue(touching > 0, name + ": the mount touches the static structure (no loose piece)");
     }
 
     /** Bounding box (k, j, i) of the cells of the mount's pieces and the controller. */

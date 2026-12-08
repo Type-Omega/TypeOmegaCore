@@ -253,5 +253,50 @@
   "Phases built: %s",
   "Fases montadas: %s",
   "已建阶段：%s"
+ ],
+ "typeomega.batch_mega.state": [
+  "Parallel %s · %s done",
+  "Paralelo %s · %s feitos",
+  "并行 %s · 已完成 %s"
+ ],
+ "typeomega.batch_mega.blocked.no_recipe": [
+  "No matching recipe in the input hatches",
+  "Nenhuma receita casa com os hatches de entrada",
+  "输入仓中没有匹配的配方"
+ ],
+ "typeomega.batch_mega.blocked.inputs": [
+  "Inputs ran short or outputs are full",
+  "Faltaram entradas ou as saídas estão cheias",
+  "输入不足或输出已满"
+ ],
+ "typeomega.batch_mega.blocked.power": [
+  "Not enough EU in the Nexus network",
+  "EU insuficiente na rede Nexus",
+  "Nexus 网络 EU 不足"
+ ],
+ "typeomega.tooltip.batch.max_parallel": [
+  "All five phases: %s at a time",
+  "Com as cinco fases: %s de uma vez",
+  "五个阶段全部建成：一次 %s"
+ ],
+ "typeomega.tooltip.batch.batches": [
+  "Each second gives 20 ticks of work; at most %s batches a second",
+  "Cada segundo dá 20 ticks de trabalho; no máximo %s lotes por segundo",
+  "每秒提供 20 tick 的工作量；每秒最多 %s 批"
+ ],
+ "typeomega.tooltip.batch.hatches": [
+  "Inputs from the input hatches, outputs to the output hatches",
+  "Entradas pelos hatches de entrada, saídas pelos hatches de saída",
+  "从输入仓取料，产物送入输出仓"
+ ],
+ "typeomega.tooltip.batch.no_energy_hatch": [
+  "No energy hatch: the recipe's EU goes through the Nexus network",
+  "Sem hatch de energia: o EU da receita passa pela rede Nexus",
+  "无需能源仓：配方的 EU 经由 Nexus 网络结算"
+ ],
+ "typeomega.tooltip.batch.stops": [
+  "Stops when inputs, output room or EU run short, and resumes on its own",
+  "Para quando faltam entradas, espaço de saída ou EU, e volta sozinha",
+  "输入、输出空间或 EU 不足时停机，满足后自动恢复"
  ]
 }

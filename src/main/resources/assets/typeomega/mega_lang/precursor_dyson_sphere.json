@@ -1,0 +1,67 @@
+{
+ "block.typeomega.precursor_dyson_sphere": [
+  "Precursor Dyson Sphere",
+  "Esfera de Dyson Precursora",
+  "先驱者戴森球"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.purpose": [
+  "A restored Precursor Dyson shell round a star",
+  "Uma casca de Dyson Precursora restaurada em volta de uma estrela",
+  "围绕恒星修复的先驱者戴森壳"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.runs": [
+  "Runs %s recipes",
+  "Roda receitas de %s",
+  "运行%s配方"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.parallel": [
+  "Parallel: %s per built phase",
+  "Paralelo: %s por fase construída",
+  "并行：每个已建阶段 %s"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.power": [
+  "EU comes from the owner's Nexus network",
+  "O EU vem da rede Nexus do dono",
+  "EU 来自所有者的 Nexus 网络"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.mount": [
+  "Controller on a service deck fixed to the phase-1 structure",
+  "Controlador num deck de serviço preso à estrutura da fase 1",
+  "控制器位于固定在第 1 阶段结构上的检修平台"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.detail": [
+  "Each launch of %s Dyson Swarm Modules adds them to its own swarm",
+  "Cada lançamento de %s Dyson Swarm Modules os soma ao enxame dela",
+  "每次发射 %s 个戴森蜂群模块，将其加入自身蜂群"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.humor": [
+  "They built it first. We just finished it",
+  "Eles construíram primeiro. Nós só terminamos",
+  "他们先建好了。我们只是把它完工"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.swarm": [
+  "Swarm: up to %s modules per built phase",
+  "Enxame: até %s módulos por fase construída",
+  "蜂群：每个已建阶段最多 %s 个模块"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.output": [
+  "Each module gives %s to the network",
+  "Cada módulo dá %s à rede",
+  "每个模块向网络输送 %s"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.launch": [
+  "A launch costs %s from the network",
+  "Um lançamento custa %s da rede",
+  "每次发射从网络消耗 %s"
+ ],
+ "typeomega.machine.precursor_dyson_sphere.tooltip.launches": [
+  "Up to %s launches a second per built phase",
+  "Até %s lançamentos por segundo por fase construída",
+  "每个已建阶段每秒最多发射 %s 次"
+ ],
+ "typeomega.precursor_dyson_sphere.swarm": [
+  "Swarm: %s of %s modules",
+  "Enxame: %s de %s módulos",
+  "蜂群：%s / %s 个模块"
+ ]
+}

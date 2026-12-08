@@ -1,0 +1,7 @@
+{
+  "parent": "gtceu:block/cube_2_layer/all",
+  "textures": {
+    "bot_all": "typeomega:block/casing/omega_matrioshka_computronium",
+    "top_all": "typeomega:block/casing/omega_matrioshka_computronium_bloom"
+  }
+}
