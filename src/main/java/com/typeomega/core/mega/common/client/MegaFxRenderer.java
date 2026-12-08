@@ -178,7 +178,8 @@ final class MegaFxRenderer {
                     return;
                 }
                 float t = temperature(m, e);
-                // EN: D-526 stars: cool stars (below ~4,500 K) are pushed towards red, so an M dwarf reads red, not yellow.
+                // EN: D-526 stars: cool stars (below ~4,500 K) are pushed towards red, so an M dwarf reads red, not
+                // yellow.
                 // PT: Estrelas D-526: as frias (abaixo de ~4.500 K) puxam para o vermelho, para uma anã M parecer
                 // vermelha e não amarela.
                 // ZH: D-526 恒星：低温恒星（约 4500 K 以下）偏向红色，使 M 型矮星呈红色而非黄色。
@@ -233,7 +234,8 @@ final class MegaFxRenderer {
                 float t = temperature(m, e), r = e.r0() * scale;
                 float[] c = vivid(MegaFx.blackbody(starStyle == 1 && t < 4500 ? t - (4500 - t) * 0.6f : t));
                 float corona = pr[0] > 0 ? pr[0] : 3.2f;
-                if (starStyle == 1 && "neutron".equals(e.shape()) && !hidden(16)) outbursts(e, p, proj, sh, c, level, r, time);
+                if (starStyle == 1 && "neutron".equals(e.shape()) && !hidden(16))
+                    outbursts(e, p, proj, sh, c, level, r, time);
                 if (e.count() > 0 && !hidden(8)) {
                     // H-alpha red: prominences glow in the hydrogen line, not in the photosphere's colour.
                     set(sh, 2, new float[] { 1f, 0.28f, 0.22f, 1 }, new float[] { 0.9f, 0.35f, 0.3f, 1 },

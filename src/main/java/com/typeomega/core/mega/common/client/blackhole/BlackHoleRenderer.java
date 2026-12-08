@@ -13,7 +13,8 @@ import java.io.IOException;
 
 /**
  * A ray-traced black hole (D-525): the light bent round the horizon, the shadow, the photon ring and, when the hole has
- * one, its accretion disk with Doppler beaming. Ported from GTLAdditions' Heart of the Universe (Dragonators, used under
+ * one, its accretion disk with Doppler beaming. Ported from GTLAdditions' Heart of the Universe (Dragonators, used
+ * under
  * LGPL-3.0 with permission); see {@code mega_black_hole.fsh} and THIRD_PARTY_LICENSES.md.
  */
 public final class BlackHoleRenderer {
