@@ -34,6 +34,12 @@ final class MegaFxRenderer {
     /** Dev aid ({@code /typeomega_fx_debug <mask>}): bits that hide effect passes, see {@link #hidden}. */
     static int debugMask;
 
+    /** Dev aid ({@code /typeomega_fx_star <0|1>}): 0 draws the stars as before D-526, for comparison. */
+    static int starStyle = 1;
+
+    /** Dev aid ({@code /typeomega_fx_star <style> <kelvin>}): above 0, every star is drawn at this temperature. */
+    static float starKelvin;
+
     /** True while drawing inside a screen's structure view: no lens there, it would bend the next world frame. */
     static boolean preview;
 
@@ -171,8 +177,14 @@ final class MegaFxRenderer {
                     return;
                 }
                 float t = temperature(m, e);
-                float[] hot = vivid(MegaFx.blackbody(t)), limb = vivid(MegaFx.blackbody(t * 0.62));
-                set(sh, 0, hot, limb, new float[] { 1.3f * Math.min(level, 1.4f), 30, e.params()[2], e.params()[3] },
+                // EN: D-526 stars: cool stars (below ~4,500 K) are pushed towards red, so an M dwarf reads red, not yellow.
+                // PT: Estrelas D-526: as frias (abaixo de ~4.500 K) puxam para o vermelho, para uma anã M parecer
+                // vermelha e não amarela.
+                // ZH: D-526 恒星：低温恒星（约 4500 K 以下）偏向红色，使 M 型矮星呈红色而非黄色。
+                float tc = starStyle == 1 && t < 4500 ? t - (4500 - t) * 0.6f : t;
+                float[] hot = vivid(MegaFx.blackbody(tc)), limb = vivid(MegaFx.blackbody(tc * 0.62));
+                set(sh, starStyle == 1 ? 21 : 0, hot, limb,
+                        new float[] { 1.3f * Math.min(level, 1.4f), 30, e.params()[2], e.params()[3] },
                         null, heave);
                 draw(MegaFxMeshes.sphere(), at(p, e, e.a(), e.axis(), e.r0() * scale, e.r0() * scale,
                         e.r0() * scale), proj, sh);
@@ -214,7 +226,7 @@ final class MegaFxRenderer {
         switch (e.type()) {
             case STAR -> {
                 float t = temperature(m, e), r = e.r0() * scale;
-                float[] c = vivid(MegaFx.blackbody(t));
+                float[] c = vivid(MegaFx.blackbody(starStyle == 1 && t < 4500 ? t - (4500 - t) * 0.6f : t));
                 float corona = pr[0] > 0 ? pr[0] : 3.2f;
                 if (e.count() > 0 && !hidden(8)) {
                     // H-alpha red: prominences glow in the hydrogen line, not in the photosphere's colour.
@@ -224,6 +236,7 @@ final class MegaFxRenderer {
                             sh);
                 }
                 // Corona with streamers, then a wide soft bloom.
+                if (starStyle == 1 && !hidden(8)) surfaceFire(e, p, proj, sh, c, level, r);
                 if (!hidden(2)) {
                     set(sh, 7, boost(c, 0.95f), new float[] { c[0], c[1] * 0.7f, c[2] * 0.5f, 1 },
                             new float[] { 0.6f * level, 1 / corona, 4.2f, 0.85f },
@@ -307,6 +320,25 @@ final class MegaFxRenderer {
     }
 
     /**
+     * EN: Surface fire and flares of a star (D-526), after a study of Stellaris' stars: many short-lived flames over
+     * the photosphere and a few large turning flares. Counts and sizes in star radii.
+     * PT: Fogo de superfície e flares da estrela (D-526), após estudar as estrelas do Stellaris: muitas chamas curtas
+     * sobre a fotosfera e poucos flares grandes girando. Quantidades e tamanhos em raios da estrela.
+     * ZH: 恒星的表面火焰与耀斑（D-526），参考对 Stellaris 恒星的研究：光球层上大量短命火焰，以及少量缓慢旋转的大耀斑。数量与尺寸以恒星半径计。
+     */
+    private static void surfaceFire(Effect e, Placement p, Matrix4f proj, ShaderInstance sh, float[] c, float level,
+                                    float r) {
+        var model = at(p, e, e.a(), new float[3], 1, 1, 1);
+        float[] deep = { c[0], c[1] * 0.55f, c[2] * 0.35f, 1 };
+        set(sh, 23, mix(c, 0.35f), deep, new float[] { 0.32f * level, 0, 4f, 2f }, null,
+                new float[] { r * 1.01f, r * 0.06f, r * 0.18f, 0 });
+        draw(MegaFxMeshes.particles(2400), model, proj, sh);
+        set(sh, 24, mix(c, 0.5f), c, new float[] { 0.35f * level, 0, 10f, 2f }, null,
+                new float[] { r * 0.95f, r * 0.6f, r * 1.5f, 0 });
+        draw(MegaFxMeshes.particles(25), model, proj, sh);
+    }
+
+    /**
      * The traced black hole, with the disk of the same centre and track when there is one (that disk is then drawn
      * by the hole, not flat). False when the shader is not loaded.
      */
@@ -368,6 +400,7 @@ final class MegaFxRenderer {
     // ------------------------------------------------------------------ helpers
 
     private static float temperature(MegaMachine m, Effect e) {
+        if (starKelvin > 0 && "star".equals(e.name())) return starKelvin;
         float t = m.fxTemperature(e.name());
         return t > 0 ? t : e.temp();
     }

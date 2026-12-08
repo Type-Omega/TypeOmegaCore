@@ -76,6 +76,45 @@ void main() {
         gl_Position = ProjMat * vec4(viewPos, 1.0);
         return;
     }
+    if (mode == 23 || mode == 24) {
+        // EN: Star surface fire (23) and flares (24), D-526: Position = (seed, corner x, corner y). Each sprite lives
+        // Params.z s (±Params.w), takes a new spot on the sphere of radius Shape.x every life, grows from Shape.y to
+        // Shape.z blocks and fades in to its peak at 40 % of its life (flares hold a while before fading).
+        // PT: Fogo de superfície (23) e flares (24) da estrela, D-526: Position = (semente, canto x, canto y). Cada
+        // sprite vive Params.z s (±Params.w), pega um ponto novo na esfera de raio Shape.x a cada vida, cresce de
+        // Shape.y a Shape.z blocos e acende até o pico em 40 % da vida (flares seguram um pouco antes de sumir).
+        // ZH: 恒星表面火焰（23）与耀斑（24），D-526：Position =（种子、角点 x、角点 y）。每个精灵存活 Params.z 秒（±Params.w），
+        // 每个生命周期在半径 Shape.x 的球面上换一个新位置，从 Shape.y 增长到 Shape.z 格，并在生命 40% 时达到亮度峰值（耀斑会保持一段时间再消失）。
+        float seed = Position.x;
+        float life = max(0.2, Params.z + (h1(seed * 4.17) - 0.5) * 2.0 * Params.w);
+        float cycle = Time / life + h1(seed * 7.31);
+        float age = fract(cycle);
+        float gen = floor(cycle);
+        float u = h1(seed * 1.37 + gen * 17.1) * 2.0 - 1.0;
+        float a = 6.2831853 * h1(seed * 9.11 + gen * 3.7);
+        vec3 dir = vec3(sqrt(1.0 - u * u) * cos(a), u, sqrt(1.0 - u * u) * sin(a));
+        vec4 c = ModelViewMat * vec4(dir * Shape.x, 1.0);
+        float size = mix(Shape.y, Shape.z, age) * (0.6 + 0.8 * h1(seed * 2.31));
+        float spin = (h1(seed * 5.5) - 0.5) * 6.2831853 + (mode == 24 ? Time * 0.15 * (h1(seed * 8.8) - 0.5) : 0.0);
+        vec2 corner = mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * Position.yz;
+        fade = mode == 24 ? (age < 0.4 ? age / 0.4 : (age < 0.7 ? mix(1.0, 0.3, (age - 0.4) / 0.3) : 0.3 * (1.0 - age) / 0.3))
+            : (age < 0.4 ? age / 0.4 : (1.0 - age) / 0.6);
+        if (mode == 23) {
+            // EN: Flames on the limb are seen edge-on against space: stronger there, fainter over the disc.
+            // PT: As chamas na borda aparecem de lado contra o espaço: mais fortes ali, mais fracas sobre o disco.
+            // ZH: 边缘的火焰侧对太空：在那里更强，在圆盘上更弱。
+            vec3 centre = (ModelViewMat * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+            float limb = 1.0 - abs(dot(normalize(mat3(ModelViewMat) * dir), normalize(-centre)));
+            fade *= 0.35 + 1.4 * limb * limb;
+        }
+        objPos = vec3(Position.yz, age);
+        objNormal = vec3(0.0, 0.0, 1.0);
+        viewNormal = objNormal;
+        uv = vec2(h1(seed * 3.9), age);
+        viewPos = c.xyz + vec3(corner * size, 0.0);
+        gl_Position = ProjMat * vec4(viewPos, 1.0);
+        return;
+    }
     if (mode == 8) {
         // Particles flowing along a tube from y = 0 to 1: Position = (seed, corner x, corner y). Shape: radius at the
         // start and at the end (blocks), flow speed (tube lengths per second), sprite size (blocks).

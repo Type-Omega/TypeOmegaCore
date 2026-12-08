@@ -28,6 +28,19 @@ public final class MegaDevCommand {
                             "mask");
                     return 1;
                 })));
+        event.getDispatcher().register(Commands.literal("typeomega_fx_star").then(Commands
+                .argument("style", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1)).executes(ctx -> {
+                    MegaFxRenderer.starStyle = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,
+                            "style");
+                    return 1;
+                }).then(Commands.argument("kelvin", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                        .executes(ctx -> {
+                            MegaFxRenderer.starStyle = com.mojang.brigadier.arguments.IntegerArgumentType
+                                    .getInteger(ctx, "style");
+                            MegaFxRenderer.starKelvin = com.mojang.brigadier.arguments.IntegerArgumentType
+                                    .getInteger(ctx, "kelvin");
+                            return 1;
+                        }))));
         // EN: Outside dev only with -Dtypeomega.dev=true (the headless bench runs a production-like pack).
         // PT: Fora do dev só com -Dtypeomega.dev=true (a bancada headless roda um pack como o de produção).
         // ZH: 非开发环境仅在 -Dtypeomega.dev=true 时启用（无头测试台运行接近正式版的整合包）。

@@ -5,6 +5,7 @@
 //   6 event horizon   7 glow billboard (corona, bloom, photon ring)   8 particle   9 beam   10 planet
 //   11 photon sphere   12 lensed halo billboard   13 spaghettification stream   14 neutron star crust
 //   15 dipole field arc   16 gravity well grid   17 orbiting particle   18 pixel planet   19 pixel ring   20 milky way band
+//   21 photosphere (D-526)   23 surface fire   24 flare
 // Additive modes write premultiplied colour with alpha 1 (blend: src alpha, one).
 uniform float Time;
 uniform float Mode;
@@ -80,6 +81,70 @@ vec3 star() {
     // The disc centre runs hot towards white, as an overexposed photosphere does.
     col = mix(col, vec3(1.0, 0.97, 0.88), pow(max(mu, 0.0), 2.0) * 0.45);
     return col * Params.x;
+}
+
+vec3 star2() {
+    // EN: Photosphere (D-526), after a study of how Stellaris layers its stars, written from scratch. Params =
+    // (brightness, granule density, spot coverage, seed). A three-octave noise field run through a slowly moving sine
+    // gives closed bands that drift: the plasma "boils"; hot light sits in the troughs and a darker crust between.
+    // The rim brightens instead of darkening, so the disc reads as glowing gas and blends into the surface fire.
+    // PT: Fotosfera (D-526), após estudar como o Stellaris monta as estrelas, escrita do zero. Params = (brilho,
+    // densidade de grânulos, cobertura de manchas, semente). Um ruído em três oitavas passado por uma senoide que anda
+    // devagar forma faixas fechadas que se deslocam: o plasma "ferve"; a luz quente fica nos vales e uma crosta mais
+    // escura entre eles. A borda clareia em vez de escurecer, então o disco parece gás brilhando e se funde com o fogo
+    // da superfície.
+    // ZH: 光球层（D-526），研究 Stellaris 恒星的分层方式后从零编写。Params =（亮度、米粒密度、黑子覆盖率、种子）。三个倍频的噪声经过缓慢移动的
+    // 正弦函数，形成漂移的闭合条带：等离子体在"沸腾"；热光位于波谷，其间是较暗的外壳。边缘变亮而非变暗，使圆盘看起来像发光的气体，并与表面火焰融为一体。
+    vec3 n = normalize(objPos);
+    float mu = facing();
+    vec3 sd = vec3(Params.w * 3.7, 0.0, 0.0);
+    float k = Params.y / 30.0 * 2.3;
+    float field = (noise(n * 1.6 * k + sd) - 0.5) + (noise(n * 6.4 * k + sd) - 0.5) * 0.7
+        + (noise(n * 12.8 * k + sd) - 0.5) * 0.45;
+    float wave = sin((field + Time * 0.05) * 13.0);
+    float hot = pow(clamp(-wave, 0.0, 1.0), 1.4);
+    float crust = 0.5 - 0.5 * wave;
+    // Fine granules on top, so the cells are not flat.
+    vec2 g = worley(n * Params.y * 1.6 + sd, Time * 0.4);
+    float gran = smoothstep(0.0, 0.4, g.y - g.x);
+    // The crust is a darker shade of the star's own colour (a little towards the limb colour), never brown.
+    vec3 crustCol = mix(ColorA.rgb, ColorB.rgb, 0.3);
+    vec3 col = crustCol * (0.3 + 0.4 * crust) * (0.8 + 0.3 * gran) + ColorA.rgb * hot * 1.25;
+    // Sunspots, as before, so a Params.z star still shows them.
+    float belt = smoothstep(0.75, 0.15, abs(abs(n.y) - 0.3));
+    float s = noise(n * 6.0 + vec3(Params.w * 13.1, Time * 0.004, 0.0)) * belt;
+    float cut = 1.0 - Params.z * 0.35;
+    col *= 1.0 - 0.35 * smoothstep(cut + 0.02, cut + 0.1, s) - 0.5 * smoothstep(cut + 0.1, cut + 0.14, s);
+    float rim = smoothstep(0.5, 1.0, 1.0 - mu);
+    col += col * rim * 2.2;
+    col = mix(col, vec3(1.0, 0.97, 0.9), pow(max(mu, 0.0), 4.0) * 0.18);
+    return col * Params.x;
+}
+
+vec4 surfaceFire() {
+    // EN: One flame of the surface fire (mode 23): a soft blob with an eroded edge; fade carries its life curve.
+    // PT: Uma chama do fogo de superfície (modo 23): mancha suave com borda corroída; fade traz a curva de vida.
+    // ZH: 表面火焰中的一团（模式 23）：边缘被侵蚀的柔和光斑；fade 携带其生命曲线。
+    float r = length(objPos.xy);
+    if (r > 1.0) discard;
+    float erode = fbm(vec3(objPos.xy * 2.2, uv.x * 17.0 + Time * 0.3));
+    float a = smoothstep(1.0, 0.15, r + (0.5 - erode) * 0.6) * fade;
+    vec3 col = mix(ColorB.rgb, ColorA.rgb, smoothstep(0.9, 0.2, r)) + vec3(1.0) * pow(max(1.0 - r, 0.0), 5.0) * 0.4;
+    return vec4(col * a * Params.x, 1.0);
+}
+
+vec4 flare() {
+    // EN: A flare (mode 24): thin rays round its centre, turning with the sprite; fade carries its life curve.
+    // PT: Um flare (modo 24): raios finos em volta do centro, girando com o sprite; fade traz a curva de vida.
+    // ZH: 耀斑（模式 24）：围绕中心的细射线，随精灵旋转；fade 携带其生命曲线。
+    float r = length(objPos.xy);
+    if (r > 1.0) discard;
+    float ang = atan(objPos.y, objPos.x);
+    float jitter = noise(vec3(ang * 3.0, uv.x * 11.0, 0.0));
+    float rays = pow(abs(cos(ang * 3.0 + jitter * 2.0)), 24.0) + 0.5 * pow(abs(cos(ang * 7.0 + 1.3)), 40.0);
+    float body = exp(-r * 5.0);
+    float a = (rays * smoothstep(1.0, 0.0, r) * 0.8 + body) * fade;
+    return vec4(mix(ColorB.rgb, ColorA.rgb, body) * a * Params.x, 1.0);
 }
 
 vec4 field() {
@@ -400,6 +465,9 @@ void main() {
     else if (mode == 18) fragColor = pixelPlanet();
     else if (mode == 19) fragColor = pixelRing();
     else if (mode == 20) fragColor = milkyWay();
+    else if (mode == 21) fragColor = vec4(star2(), 1.0);
+    else if (mode == 23) fragColor = surfaceFire();
+    else if (mode == 24) fragColor = flare();
     else fragColor = vec4(ColorA.rgb, 1.0);
     // EN: NaN or Inf from any pass would spread over the whole frame with additive blending on some drivers
     // (NVIDIA): a black screen near the megastructure. Drop such pixels and never add negative light.
