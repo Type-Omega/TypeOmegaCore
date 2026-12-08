@@ -25,8 +25,35 @@ final class MegaMountShapeRig {
     static java.util.List<String> mounted() {
         var out = new java.util.ArrayList<String>();
         for (String name : TypeOmegaMegastructures.ALL)
-            if (MegaShape.get(name) != null) out.add(name);
+            if (MegaShape.get(name) != null && !java.util.Arrays.asList(BARE).contains(name)) out.add(name);
         return out;
+    }
+
+    /**
+     * EN: megastructures whose controller sits bare on a static face, with no mount (author's choice, 2026-12-08).
+     * PT: megas cujo controlador fica direto numa face estática, sem doca (escolha do autor, 2026-12-08).
+     * ZH: 控制器直接位于静态面上、不设平台的巨构（作者决定，2026-12-08）。
+     */
+    static final String[] BARE = { TypeOmegaMegastructures.MATRIOSHKA };
+
+    /** A bare controller: the ~ cell and its 8 hatch casings, backed by a static phase-1 piece, no mount pieces. */
+    static void bareControllerOnStaticFace(GameTestHelper helper, String name) {
+        var shape = MegaShape.get(name);
+        helper.assertTrue(shape != null, name + " has its shape files");
+        helper.assertTrue(!shape.hasMount(), name + " has no mount pieces");
+        helper.assertTrue(shape.letter(shape.ck, shape.cj, shape.ci) == '~', name + ": the controller cell is ~");
+        int hatches = 0, backed = 0;
+        for (int dj = -1; dj <= 1; dj++)
+            for (int dk = -1; dk <= 1; dk++) {
+                if ((dj != 0 || dk != 0) &&
+                        shape.letter(shape.ck + dk, shape.cj + dj, shape.ci) == MegaShape.Part.HATCH)
+                    hatches++;
+                var behind = shape.part(shape.letter(shape.ck + dk, shape.cj + dj, shape.ci - 1));
+                if (behind != null && behind.phase() == 1 && !behind.moving()) backed++;
+            }
+        helper.assertTrue(hatches == 8, name + ": the controller has its 8 hatch casings (" + hatches + ")");
+        helper.assertTrue(backed == 9,
+                name + ": the controller face is backed by a static phase-1 piece (" + backed + "/9)");
     }
 
     private MegaMountShapeRig() {}

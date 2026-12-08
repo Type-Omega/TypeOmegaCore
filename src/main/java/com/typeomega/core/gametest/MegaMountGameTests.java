@@ -55,6 +55,14 @@ public final class MegaMountGameTests {
         helper.succeed();
     }
 
+    /** A bare controller (no mount, author's choice) sits with its hatch casings on a static face. */
+    @GameTest(template = TEMPLATE, batch = "mega_mount_shape", timeoutTicks = 100)
+    public static void bareControllerSitsOnAStaticFace(GameTestHelper helper) {
+        if (skipWithoutShapes(helper)) return;
+        for (String name : MegaMountShapeRig.BARE) MegaMountShapeRig.bareControllerOnStaticFace(helper, name);
+        helper.succeed();
+    }
+
     /** Each pilot shape is built of its own casings, registered, with the controller in the first of them. */
     @GameTest(template = TEMPLATE, batch = "mega_mount_shape", timeoutTicks = 100)
     public static void pilotShapesUseTheirOwnCasings(GameTestHelper helper) {
