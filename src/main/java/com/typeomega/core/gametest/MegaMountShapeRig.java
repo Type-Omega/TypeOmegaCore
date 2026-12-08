@@ -34,7 +34,7 @@ final class MegaMountShapeRig {
      * PT: megas cujo controlador fica direto numa face estática, sem doca (escolha do autor, 2026-12-08).
      * ZH: 控制器直接位于静态面上、不设平台的巨构（作者决定，2026-12-08）。
      */
-    static final String[] BARE = { TypeOmegaMegastructures.MATRIOSHKA };
+    static final String[] BARE = { TypeOmegaMegastructures.MATRIOSHKA, TypeOmegaMegastructures.STAR_LIFTER };
 
     /** A bare controller: the ~ cell and its 8 hatch casings, backed by a static phase-1 piece, no mount pieces. */
     static void bareControllerOnStaticFace(GameTestHelper helper, String name) {
@@ -65,11 +65,12 @@ final class MegaMountShapeRig {
             TypeOmegaMegastructures.NIDAVELLIR, new String[] { "forge_cobalt_plate", "terrace_rim_light",
                     "giga_service_deck", "giga_truss", "giga_lamp" },
             TypeOmegaMegastructures.STAR_LIFTER, new String[] { "lifter_girdle_hull", "heated_hex_plate",
-                    "giga_service_deck", "giga_truss", "giga_lamp" });
+                    "giga_truss", "giga_lamp" });
 
     /** The shape uses its own casings, every one of them is a registered block, and the controller wears the first. */
     static void usesItsOwnCasings(GameTestHelper helper, String name) {
-        var shape = shape(helper, name);
+        var shape = MegaShape.get(name);
+        helper.assertTrue(shape != null, name + " has its shape files");
         var used = new java.util.HashSet<String>();
         for (var part : shape.parts.values()) used.add(part.block());
         var casings = CASINGS.get(name);

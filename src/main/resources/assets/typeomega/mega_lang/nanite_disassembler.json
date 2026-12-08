@@ -38,5 +38,30 @@
   "Some assembly required. In reverse",
   "Requer montagem. Ao contrário",
   "需要组装。反着来"
+ ],
+ "typeomega.nanite_disassembler.ui.manual_title": [
+  "Field manual",
+  "Manual de campo",
+  "现场手册"
+ ],
+ "typeomega.nanite_disassembler.ui.manual.0": [
+  "# Nanite Disassembler",
+  "# Desmontador de Nanitas",
+  "# 纳米拆解机"
+ ],
+ "typeomega.nanite_disassembler.ui.manual.1": [
+  "Runs GTNA disassembly: an item gives back the sure inputs of the recipe that made it.",
+  "Roda a desmontagem do GTNA: o item devolve as entradas garantidas da receita que o fez.",
+  "运行 GTNA 拆解：物品返还制作它的配方中的必得输入。"
+ ],
+ "typeomega.nanite_disassembler.ui.manual.2": [
+  "Only items made by one Assembler or Assembly Line recipe can be taken apart.",
+  "Só itens feitos por uma única receita de Assembler ou Assembly Line podem ser desmontados.",
+  "只有由唯一一个组装机或装配线配方制作的物品才能拆解。"
+ ],
+ "typeomega.nanite_disassembler.ui.manual.3": [
+  "Each built phase adds 32 parallel batches; EU comes from the owner's Nexus network.",
+  "Cada fase construída soma 32 lotes em paralelo; o EU vem da rede Nexus do dono.",
+  "每个已建阶段增加 32 个并行批次；EU 来自所有者的 Nexus 网络。"
  ]
 }

@@ -38,5 +38,30 @@
   "Scans Assembly Line research in bulk, up to %s data sticks or orbs at once",
   "Escaneia em massa a pesquisa da Assembly Line, até %s data sticks ou orbes de uma vez",
   "批量扫描装配线研究，一次最多 %s 个数据棒或数据球"
+ ],
+ "typeomega.precursor_science_nexus.ui.manual_title": [
+  "Field manual",
+  "Manual de campo",
+  "现场手册"
+ ],
+ "typeomega.precursor_science_nexus.ui.manual.0": [
+  "# Precursor Science Nexus",
+  "# Nexus Científico Precursor",
+  "# 先驱科学枢纽"
+ ],
+ "typeomega.precursor_science_nexus.ui.manual.1": [
+  "Runs Scanner recipes in batches: Assembly Line research in bulk.",
+  "Roda receitas do Scanner em lotes: pesquisa da Assembly Line em massa.",
+  "以批次运行扫描仪配方：批量进行装配线研究。"
+ ],
+ "typeomega.precursor_science_nexus.ui.manual.2": [
+  "Each built phase adds 16 parallel scans; five phases run 80 at once.",
+  "Cada fase construída soma 16 varreduras em paralelo; cinco fases rodam 80 de uma vez.",
+  "每个已建阶段增加 16 个并行扫描；五个阶段同时运行 80 个。"
+ ],
+ "typeomega.precursor_science_nexus.ui.manual.3": [
+  "EU comes from the owner's Nexus network; feed data sticks or orbs through its hatches.",
+  "O EU vem da rede Nexus do dono; alimente data sticks ou orbs pelas escotilhas.",
+  "EU 来自所有者的 Nexus 网络；通过仓口放入数据棒或数据球。"
  ]
 }

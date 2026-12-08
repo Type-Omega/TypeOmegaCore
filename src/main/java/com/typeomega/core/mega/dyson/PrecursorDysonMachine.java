@@ -77,6 +77,30 @@ public class PrecursorDysonMachine extends MegaMachine {
         return modules;
     }
 
+    public String blocked() {
+        return blocked;
+    }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(net.minecraft.world.entity.player.Player player) {
+        var spec = com.typeomega.core.mega.common.ui.MegaWorkScreen.spec(SHAPE);
+        var theme = spec.era().theme();
+        java.util.List<com.typeomega.core.mega.common.ui.MegaWorkScreen.Kpi> kpis = java.util.List.of(
+                new com.typeomega.core.mega.common.ui.MegaWorkScreen.Kpi("phases",
+                        () -> phases() + " / " + com.typeomega.core.mega.common.MegaShape.PHASES, theme::accent),
+                new com.typeomega.core.mega.common.ui.MegaWorkScreen.Kpi("modules",
+                        () -> modules() + " / " + capacity(), theme::accentBright),
+                new com.typeomega.core.mega.common.ui.MegaWorkScreen.Kpi("output",
+                        () -> com.gregtechceu.gtceu.utils.FormattingUtil
+                                .formatNumbers((double) modules() * EUT_PER_MODULE) + " EU/t",
+                        () -> 0xFF9BE8FF));
+        return com.typeomega.core.mega.common.ui.MegaWorkScreen.create(this, player, spec,
+                () -> isFormed() && modules() > 0,
+                () -> com.typeomega.core.mega.common.ui.MegaWorkScreen.ticker(this, modules() > 0 && isWorkingEnabled(),
+                        blocked),
+                kpis);
+    }
+
     public int capacity() {
         return MODULES_PER_PHASE * Math.max(1, phases);
     }

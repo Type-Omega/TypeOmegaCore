@@ -38,5 +38,30 @@
   "Mines Bedrockium for the Godforge and ore from the void, up to %s batches at once",
   "Minera Bedrockium para a Godforge e minério do vazio, até %s lotes de uma vez",
   "为神之锻炉开采基岩素并从虚空采矿，一次最多 %s 批"
+ ],
+ "typeomega.automated_stripmine.ui.manual_title": [
+  "Field manual",
+  "Manual de campo",
+  "现场手册"
+ ],
+ "typeomega.automated_stripmine.ui.manual.0": [
+  "# Automated Stripmine",
+  "# Mineradora Automática",
+  "# 自动化剥采场"
+ ],
+ "typeomega.automated_stripmine.ui.manual.1": [
+  "Runs the Bedrock Drilling Rig and Electric Void Mining recipes in batches.",
+  "Roda as receitas da Bedrock Drilling Rig e da Electric Void Mining em lotes.",
+  "以批次运行基岩钻探平台与电力虚空采矿配方。"
+ ],
+ "typeomega.automated_stripmine.ui.manual.2": [
+  "Each built phase adds 64 parallel batches; five phases run 320 at once.",
+  "Cada fase construída soma 64 lotes em paralelo; cinco fases rodam 320 de uma vez.",
+  "每个已建阶段增加 64 个并行批次；五个阶段同时运行 320 个。"
+ ],
+ "typeomega.automated_stripmine.ui.manual.3": [
+  "EU comes from the owner's Nexus network; inputs and outputs use its hatches.",
+  "O EU vem da rede Nexus do dono; entradas e saídas usam as escotilhas dela.",
+  "EU 来自所有者的 Nexus 网络；输入输出使用其仓口。"
  ]
 }

@@ -298,5 +298,35 @@
   "Stops when inputs, output room or EU run short, and resumes on its own",
   "Para quando faltam entradas, espaço de saída ou EU, e volta sozinha",
   "输入、输出空间或 EU 不足时停机，满足后自动恢复"
+ ],
+ "typeomega.mega.ui.kpi.phases": [
+  "Phases",
+  "Fases",
+  "阶段"
+ ],
+ "typeomega.mega.ui.kpi.parallel": [
+  "Parallel",
+  "Paralelo",
+  "并行"
+ ],
+ "typeomega.mega.ui.kpi.crafted": [
+  "Batches done",
+  "Lotes feitos",
+  "已完成批次"
+ ],
+ "typeomega.mega.ui.kpi.recipe": [
+  "Recipe",
+  "Receita",
+  "配方"
+ ],
+ "typeomega.mega.ui.kpi.modules": [
+  "Swarm modules",
+  "Módulos do enxame",
+  "蜂群模块"
+ ],
+ "typeomega.mega.ui.kpi.output": [
+  "Output",
+  "Saída",
+  "输出"
  ]
 }

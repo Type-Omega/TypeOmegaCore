@@ -58,6 +58,20 @@ public abstract class BatchMegaMachine extends MegaMachine {
         return blocked;
     }
 
+    public int parallel() {
+        return parallel;
+    }
+
+    /** The recipe it last ran, empty while it waits. */
+    public String recipe() {
+        return recipe;
+    }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(net.minecraft.world.entity.player.Player player) {
+        return com.typeomega.core.mega.common.ui.MegaWorkScreen.batch(this, player);
+    }
+
     @Override
     protected boolean megaSecond(ServerLevel level) {
         parallel = parallelPerPhase() * Math.max(1, phases);

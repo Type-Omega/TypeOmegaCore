@@ -38,5 +38,30 @@
   "Mind the gap. All of them",
   "Cuidado com o vão. Com todos",
   "小心缝隙。所有的缝隙"
+ ],
+ "typeomega.dimensional_tearer.ui.manual_title": [
+  "Field manual",
+  "Manual de campo",
+  "现场手册"
+ ],
+ "typeomega.dimensional_tearer.ui.manual.0": [
+  "# Dimensional Tearer",
+  "# Rasgador Dimensional",
+  "# 维度撕裂者"
+ ],
+ "typeomega.dimensional_tearer.ui.manual.1": [
+  "Runs the dimensionally transcendent shock recipes: the Plasma Forge catalysts.",
+  "Roda as receitas de choque dimensionalmente transcendente: os catalisadores da Plasma Forge.",
+  "运行超维度冲击配方：等离子锻炉的催化剂。"
+ ],
+ "typeomega.dimensional_tearer.ui.manual.2": [
+  "A batch takes a quarter of the Mixer's time for the same catalyst.",
+  "Um lote leva um quarto do tempo do Mixer para o mesmo catalisador.",
+  "同一催化剂每批只需搅拌机四分之一的时间。"
+ ],
+ "typeomega.dimensional_tearer.ui.manual.3": [
+  "Each built phase adds 16 parallel batches; EU comes from the owner's Nexus network.",
+  "Cada fase construída soma 16 lotes em paralelo; o EU vem da rede Nexus do dono.",
+  "每个已建阶段增加 16 个并行批次；EU 来自所有者的 Nexus 网络。"
  ]
 }

@@ -32,8 +32,10 @@ final class MegaMountTestRig {
         MegaMachine m = MegaTestRig.build(helper, name, definition, 1, slot);
         helper.assertTrue(m.checkPatternWithLock(), name + " forms before the cut: " + MegaTestRig.error(m));
         var shape = m.shape();
-        for (String ring : new String[] { "mount_deck", "mount_wall" }) {
-            int[] c = MegaTestRig.firstCell(shape, MegaTestRig.part(shape, ring, "body"));
+        // A bare controller (no mount) needs its hatch casings instead of the deck and the wall.
+        String[] rings = shape.hasMount() ? new String[] { "mount_deck", "mount_wall" } : new String[] { "controller" };
+        for (String ring : rings) {
+            int[] c = MegaTestRig.firstCell(shape, MegaTestRig.part(shape, ring, shape.hasMount() ? "body" : "hatch"));
             var pos = shape.world(m.getPos(), MegaTestRig.FRONT, c[0], c[1], c[2]);
             var old = helper.getLevel().getBlockState(pos);
             helper.getLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);

@@ -63,5 +63,30 @@
   "Swarm: %s of %s modules",
   "Enxame: %s de %s módulos",
   "蜂群：%s / %s 个模块"
+ ],
+ "typeomega.precursor_dyson_sphere.ui.manual_title": [
+  "Field manual",
+  "Manual de campo",
+  "现场手册"
+ ],
+ "typeomega.precursor_dyson_sphere.ui.manual.0": [
+  "# Precursor Dyson Sphere",
+  "# Esfera de Dyson Precursora",
+  "# 先驱戴森球"
+ ],
+ "typeomega.precursor_dyson_sphere.ui.manual.1": [
+  "Launches Dyson Swarm Modules, 64 a launch, into its own swarm; each launch costs EU from the network.",
+  "Lança Módulos do Enxame de Dyson, 64 por lançamento, no próprio enxame; cada lançamento custa EU da rede.",
+  "向自身蜂群发射戴森蜂群模块，每次 64 个；每次发射消耗网络 EU。"
+ ],
+ "typeomega.precursor_dyson_sphere.ui.manual.2": [
+  "The swarm holds up to 2 000 modules per built phase, 10 000 with five.",
+  "O enxame guarda até 2 000 módulos por fase construída, 10 000 com cinco.",
+  "每个已建阶段蜂群最多容纳 2 000 个模块，五个阶段为 10 000 个。"
+ ],
+ "typeomega.precursor_dyson_sphere.ui.manual.3": [
+  "Every module sends V[MAX] EU per tick to the owner's Nexus network.",
+  "Cada módulo manda V[MAX] EU por tick para a rede Nexus do dono.",
+  "每个模块每 tick 向所有者的 Nexus 网络输送 V[MAX] EU。"
  ]
 }

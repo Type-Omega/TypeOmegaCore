@@ -45,6 +45,11 @@ public final class MegaScreenServerGameTests {
                 var machine = ((IMachineBlockEntity) h.getBlockEntity(pos)).getMetaMachine();
                 if (machine instanceof com.lowdragmc.lowdraglib.gui.modular.IUIHolder holder) {
                     if (holder.createUI(player) == null) wrong.add(name + ": no screen");
+                    // Every mega has its own terminal, not GTNA's default original-multiblock window.
+                    var declared = machine.getClass()
+                            .getMethod("createUI", net.minecraft.world.entity.player.Player.class)
+                            .getDeclaringClass();
+                    if (!declared.getName().startsWith("com.typeomega.")) wrong.add(name + ": default screen");
                     checked++;
                 }
             } catch (Throwable t) {
