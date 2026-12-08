@@ -76,6 +76,32 @@ void main() {
         gl_Position = ProjMat * vec4(viewPos, 1.0);
         return;
     }
+    if (mode == 25) {
+        // EN: Polar outbursts of a neutron star (D-526): puffs leave both poles along +-Y from Shape.x, travel Shape.y
+        // blocks in a life of Params.z s, spread a little and grow from Shape.z to Shape.w blocks while fading.
+        // PT: Jatos polares de uma estrela de nêutrons (D-526): nuvens saem dos dois polos em +-Y a partir de Shape.x,
+        // percorrem Shape.y blocos numa vida de Params.z s, abrem um pouco e crescem de Shape.z a Shape.w blocos
+        // enquanto somem.
+        // ZH: 中子星的极区喷发（D-526）：烟团从两极沿 ±Y 自 Shape.x 处出发，在 Params.z 秒的寿命内行进 Shape.y 格，略微扩散，
+        // 并在消散时从 Shape.z 增长到 Shape.w 格。
+        float seed = Position.x;
+        float life = max(0.05, Params.z * (0.7 + 0.6 * h1(seed * 4.17)));
+        float age = fract(Time / life + h1(seed * 7.31));
+        float side = h1(seed * 2.71) < 0.5 ? -1.0 : 1.0;
+        float a = 6.2831853 * h1(seed * 9.11 + floor(Time / life + h1(seed * 7.31)));
+        float rad = age * Shape.y * 0.12 * h1(seed * 3.3);
+        vec3 p = vec3(cos(a) * rad, side * (Shape.x + age * Shape.y), sin(a) * rad);
+        vec4 c = ModelViewMat * vec4(p, 1.0);
+        float size = mix(Shape.z, Shape.w, age);
+        fade = smoothstep(0.0, 0.08, age) * pow(1.0 - age, 1.5);
+        objPos = vec3(Position.yz, age);
+        objNormal = vec3(0.0, 0.0, 1.0);
+        viewNormal = objNormal;
+        uv = vec2(h1(seed * 3.9), age);
+        viewPos = c.xyz + vec3(Position.yz * size, 0.0);
+        gl_Position = ProjMat * vec4(viewPos, 1.0);
+        return;
+    }
     if (mode == 23 || mode == 24) {
         // EN: Star surface fire (23) and flares (24), D-526: Position = (seed, corner x, corner y). Each sprite lives
         // Params.z s (±Params.w), takes a new spot on the sphere of radius Shape.x every life, grows from Shape.y to

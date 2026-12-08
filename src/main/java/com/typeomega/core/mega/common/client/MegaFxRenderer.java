@@ -228,6 +228,7 @@ final class MegaFxRenderer {
                 float t = temperature(m, e), r = e.r0() * scale;
                 float[] c = vivid(MegaFx.blackbody(starStyle == 1 && t < 4500 ? t - (4500 - t) * 0.6f : t));
                 float corona = pr[0] > 0 ? pr[0] : 3.2f;
+                if (starStyle == 1 && "neutron".equals(e.shape()) && !hidden(16)) outbursts(e, p, proj, sh, c, level, r, time);
                 if (e.count() > 0 && !hidden(8)) {
                     // H-alpha red: prominences glow in the hydrogen line, not in the photosphere's colour.
                     set(sh, 2, new float[] { 1f, 0.28f, 0.22f, 1 }, new float[] { 0.9f, 0.35f, 0.3f, 1 },
@@ -330,13 +331,45 @@ final class MegaFxRenderer {
                                     float r) {
         var model = at(p, e, e.a(), new float[3], 1, 1, 1);
         float[] deep = { c[0], c[1] * 0.55f, c[2] * 0.35f, 1 };
-        set(sh, 23, mix(c, 0.35f), deep, new float[] { 0.32f * level, 0, 4f, 2f }, null,
+        float strength = "neutron".equals(e.shape()) ? 0.6f : 0.32f;
+        set(sh, 23, mix(c, 0.35f), deep, new float[] { strength * level, 0, 4f, 2f }, null,
                 new float[] { r * 1.01f, r * 0.06f, r * 0.18f, 0 });
         draw(MegaFxMeshes.particles(2400), model, proj, sh);
         set(sh, 24, mix(c, 0.5f), c, new float[] { 0.35f * level, 0, 10f, 2f }, null,
                 new float[] { r * 0.95f, r * 0.6f, r * 1.5f, 0 });
         draw(MegaFxMeshes.particles(25), model, proj, sh);
     }
+
+    /**
+     * EN: Polar outbursts of a neutron star (D-526): a fast stream of puffs out of both poles along its axis.
+     * PT: Jatos polares de uma estrela de nêutrons (D-526): um fluxo rápido de nuvens saindo dos dois polos pelo eixo.
+     * ZH: 中子星的极区喷发（D-526）：沿其轴线从两极快速喷出的烟团流。
+     */
+    private static void outbursts(Effect e, Placement p, Matrix4f proj, ShaderInstance sh, float[] c, float level,
+                                  float r, float time) {
+        Matrix4f model;
+        if (e.track() != null) {
+            // EN: A pulsar spins about the vertical and its beams leave along the magnetic axis, tilted 25° from it,
+            // sweeping a cone round the vertical once per PULSAR_PERIOD. The star's own track turns about a tilted
+            // axis, which would swing the beams round a slanted cone instead.
+            // PT: Um pulsar gira em torno da vertical e os feixes saem pelo eixo magnético, inclinado 25° dela,
+            // varrendo um cone em volta da vertical a cada PULSAR_PERIOD. A trilha da própria estrela gira em torno de
+            // um eixo inclinado, o que faria os feixes varrerem um cone torto.
+            // ZH: 脉冲星绕竖直轴自转，射束沿与其成 25° 的磁轴射出，每个 PULSAR_PERIOD 绕竖直方向扫过一个圆锥。恒星自身的轨迹绕倾斜轴旋转，
+            // 会使射束扫出倾斜的圆锥。
+            var pv = p.pivot();
+            model = new Matrix4f(p.track(null)).mul(p.axes())
+                    .translate(e.a()[0] - pv.x, e.a()[1] - pv.y, e.a()[2] - pv.z)
+                    .rotateY((float) (2 * Math.PI * (time % PULSAR_PERIOD) / PULSAR_PERIOD))
+                    .rotateX((float) Math.toRadians(25));
+        } else model = at(p, e, e.a(), e.axis(), 1, 1, 1);
+        set(sh, 25, mix(c, 0.7f), c, new float[] { 0.45f * level, 0, 0.5f, 0 }, null,
+                new float[] { r * 0.9f, r * 7f, r * 0.35f, r * 1.6f });
+        draw(MegaFxMeshes.particles(320), model, proj, sh);
+    }
+
+    /** Seconds per turn of a pulsar's beams, as the Nidavellir's "pulsar" track turns. */
+    private static final float PULSAR_PERIOD = 4f;
 
     /**
      * The traced black hole, with the disk of the same centre and track when there is one (that disk is then drawn

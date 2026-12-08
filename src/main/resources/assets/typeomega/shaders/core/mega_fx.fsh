@@ -5,7 +5,7 @@
 //   6 event horizon   7 glow billboard (corona, bloom, photon ring)   8 particle   9 beam   10 planet
 //   11 photon sphere   12 lensed halo billboard   13 spaghettification stream   14 neutron star crust
 //   15 dipole field arc   16 gravity well grid   17 orbiting particle   18 pixel planet   19 pixel ring   20 milky way band
-//   21 photosphere (D-526)   23 surface fire   24 flare
+//   21 photosphere (D-526)   23 surface fire   24 flare   25 neutron star polar outburst
 // Additive modes write premultiplied colour with alpha 1 (blend: src alpha, one).
 uniform float Time;
 uniform float Mode;
@@ -466,7 +466,7 @@ void main() {
     else if (mode == 19) fragColor = pixelRing();
     else if (mode == 20) fragColor = milkyWay();
     else if (mode == 21) fragColor = vec4(star2(), 1.0);
-    else if (mode == 23) fragColor = surfaceFire();
+    else if (mode == 23 || mode == 25) fragColor = surfaceFire();
     else if (mode == 24) fragColor = flare();
     else fragColor = vec4(ColorA.rgb, 1.0);
     // EN: NaN or Inf from any pass would spread over the whole frame with additive blending on some drivers
