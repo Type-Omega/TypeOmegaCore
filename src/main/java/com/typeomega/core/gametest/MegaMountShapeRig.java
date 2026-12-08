@@ -21,19 +21,11 @@ final class MegaMountShapeRig {
     static final String[] PILOT = { TypeOmegaMegastructures.YGGDRASIL, TypeOmegaMegastructures.NIDAVELLIR,
             TypeOmegaMegastructures.STAR_LIFTER };
 
-    // EN: System Creator keeps its station: its only static phase-1 piece sits inside rings whose sweep covers the
-    // EN: whole axis, so any arm would cross them. Waiting for the author's choice (see design/core/QA.md).
-    // PT: O System Creator mantém a estação: a única peça estática da fase 1 fica dentro de anéis cuja varredura
-    // PT: cobre o eixo inteiro, então qualquer braço os cruzaria. Aguarda a escolha do autor (ver design/core/QA.md).
-    // ZH: 系统创造者暂保留控制站：其唯一的第 1 阶段静态部件位于旋转环内部，环的扫掠覆盖整条轴线，
-    // ZH: 任何支臂都会与环相交。等待作者决定（见 design/core/QA.md）。
-    static final java.util.Set<String> STATION_PENDING = java.util.Set.of(TypeOmegaMegastructures.SYSTEM_CREATOR);
-
     /** Every megastructure with shape files whose controller must sit on a mount (D-445, extended 2026-12-08). */
     static java.util.List<String> mounted() {
         var out = new java.util.ArrayList<String>();
         for (String name : TypeOmegaMegastructures.ALL)
-            if (!STATION_PENDING.contains(name) && MegaShape.get(name) != null) out.add(name);
+            if (MegaShape.get(name) != null) out.add(name);
         return out;
     }
 
