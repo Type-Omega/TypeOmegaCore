@@ -78,7 +78,7 @@ public final class CoreRecipeScreens {
         var b = PanelLayout.builder(160, 80).art(art("industrial_apiary"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 4, 1, 3);
         b.fluid(PanelLayout.Role.INPUT, 4, 60)
-                .mark("flow_right", 24, 36, 94, 8);
+                .mark("flow_right", 22, 8, 98, 64);
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 120, 13, 2, 3);
         return b.build();
     }
@@ -115,7 +115,7 @@ public final class CoreRecipeScreens {
         var b = PanelLayout.builder(160, 80).art(art("orbital_bio_synthesis"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 13, 1, 3);
         grid(b, PanelLayout.Kind.FLUID, PanelLayout.Role.INPUT, 22, 22, 1, 2);
-        b.mark("flow_right", 42, 36, 58, 8);
+        b.mark("flow_right", 40, 20, 62, 40);
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 102, 22, 2, 2);
         return b.fluid(PanelLayout.Role.OUTPUT, 138, 31).build();
     }
@@ -124,7 +124,7 @@ public final class CoreRecipeScreens {
         var b = PanelLayout.builder(180, 80).art(art("stellar_nucleosynthesis"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 22, 1, 2);
         grid(b, PanelLayout.Kind.FLUID, PanelLayout.Role.INPUT, 22, 13, 1, 3);
-        b.mark("flow_right", 42, 36, 74, 8);
+        b.mark("flow_right", 40, 14, 80, 52);
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 120, 22, 1, 2);
         grid(b, PanelLayout.Kind.FLUID, PanelLayout.Role.OUTPUT, 138, 22, 1, 2);
         return b.build();
@@ -134,7 +134,7 @@ public final class CoreRecipeScreens {
         var b = PanelLayout.builder(160, 80).art(art("quantum_computation"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 22, 2, 2);
         grid(b, PanelLayout.Kind.FLUID, PanelLayout.Role.INPUT, 42, 22, 1, 2);
-        return b.mark("flow_right", 62, 36, 73, 8)
+        return b.mark("flow_right", 60, 14, 78, 52)
                 .item(PanelLayout.Role.OUTPUT, 138, 31)
                 .build();
     }
@@ -143,7 +143,7 @@ public final class CoreRecipeScreens {
         var b = PanelLayout.builder(180, 80).art(art("causal_inversion"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 22, 2, 2);
         grid(b, PanelLayout.Kind.FLUID, PanelLayout.Role.INPUT, 42, 22, 1, 2);
-        b.mark("flow_right", 62, 36, 76, 8);
+        b.mark("flow_right", 60, 20, 80, 40);
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 140, 22, 1, 2);
         return b.fluid(PanelLayout.Role.OUTPUT, 158, 31).build();
     }
@@ -153,7 +153,7 @@ public final class CoreRecipeScreens {
                 .item(PanelLayout.Role.INPUT, 4, 13)
                 .fluid(PanelLayout.Role.INPUT, 4, 31)
                 .fluid(PanelLayout.Role.INPUT, 4, 49)
-                .mark("flow_right", 24, 36, 111, 8)
+                .mark("flow_right", 22, 14, 116, 52)
                 .item(PanelLayout.Role.OUTPUT, 138, 31)
                 .build();
     }
@@ -165,7 +165,7 @@ public final class CoreRecipeScreens {
                 .item(PanelLayout.Role.INPUT, 4, 49)
                 .item(PanelLayout.Role.INPUT, 22, 22)
                 .item(PanelLayout.Role.INPUT, 22, 40)
-                .mark("flow_right", 42, 36, 93, 8)
+                .mark("flow_right", 40, 20, 98, 40)
                 .item(PanelLayout.Role.OUTPUT, 138, 31)
                 .build();
     }
@@ -173,7 +173,7 @@ public final class CoreRecipeScreens {
     private static PanelLayout entangledMinerLayout() {
         var b = PanelLayout.builder(160, 80).art(art("entangled_miner"))
                 .item(PanelLayout.Role.INPUT, 4, 31)
-                .mark("flow_right", 24, 36, 94, 8);
+                .mark("flow_right", 22, 22, 98, 36);
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 120, 22, 2, 2);
         return b.build();
     }
@@ -181,7 +181,7 @@ public final class CoreRecipeScreens {
     private static PanelLayout fragmentCollectorLayout() {
         var b = PanelLayout.builder(160, 80).art(art("fragment_collector"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 22, 1, 2);
-        b.mark("flow_right", 24, 36, 58, 8);
+        b.mark("flow_right", 22, 8, 62, 64);
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 84, 4, 4, 4);
         return b.build();
     }
@@ -190,7 +190,7 @@ public final class CoreRecipeScreens {
         var b = PanelLayout.builder(160, 80).art(art("ore_processing_plant"))
                 .item(PanelLayout.Role.INPUT, 4, 21)
                 .fluid(PanelLayout.Role.INPUT, 4, 41)
-                .mark("flow_right", 24, 36, 111, 8);
+                .mark("flow_right", 22, 14, 116, 52);
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 138, 13, 1, 3);
         return b.build();
     }
@@ -199,7 +199,7 @@ public final class CoreRecipeScreens {
         var b = PanelLayout.builder(160, 80).art(art("rocket_assembly"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 13, 3, 3);
         return b.fluid(PanelLayout.Role.INPUT, 60, 31)
-                .mark("flow_right", 80, 36, 55, 8)
+                .mark("flow_right", 78, 20, 60, 40)
                 .item(PanelLayout.Role.OUTPUT, 138, 31)
                 .build();
     }
@@ -207,7 +207,7 @@ public final class CoreRecipeScreens {
     private static PanelLayout gridDispatchLayout() {
         var b = PanelLayout.builder(160, 80).art(art("grid_dispatch"));
         grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 22, 2, 2);
-        return b.mark("flow_right", 42, 36, 93, 8)
+        return b.mark("flow_right", 40, 18, 98, 44)
                 .item(PanelLayout.Role.OUTPUT, 138, 31)
                 .build();
     }
@@ -217,7 +217,7 @@ public final class CoreRecipeScreens {
                 .item(PanelLayout.Role.INPUT, 4, 13)
                 .item(PanelLayout.Role.INPUT, 4, 31)
                 .fluid(PanelLayout.Role.INPUT, 4, 51)
-                .mark("flow_right", 24, 36, 111, 8)
+                .mark("flow_right", 22, 12, 116, 56)
                 .item(PanelLayout.Role.OUTPUT, 138, 31)
                 .build();
     }
