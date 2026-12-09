@@ -59,7 +59,7 @@ public final class MegaMountGameTests {
     @GameTest(template = TEMPLATE, batch = "mega_mount_shape", timeoutTicks = 100)
     public static void bareControllerSitsOnAStaticFace(GameTestHelper helper) {
         if (skipWithoutShapes(helper)) return;
-        for (String name : MegaMountShapeRig.BARE) MegaMountShapeRig.bareControllerOnStaticFace(helper, name);
+        for (String name : MegaMountShapeRig.bare()) MegaMountShapeRig.bareControllerOnStaticFace(helper, name);
         helper.succeed();
     }
 

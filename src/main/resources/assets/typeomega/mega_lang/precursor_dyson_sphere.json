@@ -25,9 +25,9 @@
   "EU 来自所有者的 Nexus 网络"
  ],
  "typeomega.machine.precursor_dyson_sphere.tooltip.mount": [
-  "Controller on a service deck fixed to the phase-1 structure",
-  "Controlador num deck de serviço preso à estrutura da fase 1",
-  "控制器位于固定在第 1 阶段结构上的检修平台"
+  "Controller set right into the structure, with its 8 hatch casings around it",
+  "Controlador encaixado direto na estrutura, com as 8 carcaças de escotilha em volta",
+  "控制器直接嵌在结构上，四周为 8 个仓口外壳"
  ],
  "typeomega.machine.precursor_dyson_sphere.tooltip.detail": [
   "Each launch of %s Dyson Swarm Modules adds them to its own swarm",

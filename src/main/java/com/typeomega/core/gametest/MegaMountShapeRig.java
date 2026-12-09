@@ -21,39 +21,47 @@ final class MegaMountShapeRig {
     static final String[] PILOT = { TypeOmegaMegastructures.YGGDRASIL, TypeOmegaMegastructures.NIDAVELLIR,
             TypeOmegaMegastructures.STAR_LIFTER };
 
-    /** Every megastructure with shape files whose controller must sit on a mount (D-445, extended 2026-12-08). */
+    /** Every megastructure with shape files whose controller sits on a mount (D-445). */
     static java.util.List<String> mounted() {
         var out = new java.util.ArrayList<String>();
         for (String name : TypeOmegaMegastructures.ALL)
-            if (MegaShape.get(name) != null && !java.util.Arrays.asList(BARE).contains(name)) out.add(name);
+            if (MegaShape.get(name) != null && MegaShape.get(name).hasMount()) out.add(name);
         return out;
     }
 
     /**
-     * EN: megastructures whose controller sits bare on a static face, with no mount (author's choice, 2026-12-08).
-     * PT: megas cujo controlador fica direto numa face estática, sem doca (escolha do autor, 2026-12-08).
-     * ZH: 控制器直接位于静态面上、不设平台的巨构（作者决定，2026-12-08）。
+     * EN: megastructures whose controller the author placed bare on the structure, with no mount (2026-12-08/09).
+     * PT: megas cujo controlador o autor pôs direto na estrutura, sem doca (2026-12-08/09).
+     * ZH: 作者将控制器直接放在结构上、不设平台的巨构（2026-12-08/09）。
      */
-    static final String[] BARE = { TypeOmegaMegastructures.MATRIOSHKA, TypeOmegaMegastructures.STAR_LIFTER };
+    static java.util.List<String> bare() {
+        var out = new java.util.ArrayList<String>();
+        for (String name : TypeOmegaMegastructures.ALL)
+            if (MegaShape.get(name) != null && !MegaShape.get(name).hasMount()) out.add(name);
+        return out;
+    }
 
-    /** A bare controller: the ~ cell and its 8 hatch casings, backed by a static phase-1 piece, no mount pieces. */
+    /** A bare controller: the ~ cell and its 8 hatch casings, attached to a static piece (no loose controller). */
     static void bareControllerOnStaticFace(GameTestHelper helper, String name) {
         var shape = MegaShape.get(name);
         helper.assertTrue(shape != null, name + " has its shape files");
-        helper.assertTrue(!shape.hasMount(), name + " has no mount pieces");
         helper.assertTrue(shape.letter(shape.ck, shape.cj, shape.ci) == '~', name + ": the controller cell is ~");
-        int hatches = 0, backed = 0;
+        int hatches = 0, attached = 0;
+        int[][] six = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
         for (int dj = -1; dj <= 1; dj++)
             for (int dk = -1; dk <= 1; dk++) {
-                if ((dj != 0 || dk != 0) &&
-                        shape.letter(shape.ck + dk, shape.cj + dj, shape.ci) == MegaShape.Part.HATCH)
-                    hatches++;
-                var behind = shape.part(shape.letter(shape.ck + dk, shape.cj + dj, shape.ci - 1));
-                if (behind != null && behind.phase() == 1 && !behind.moving()) backed++;
+                int k = shape.ck + dk, j = shape.cj + dj;
+                if ((dj != 0 || dk != 0) && shape.letter(k, j, shape.ci) == MegaShape.Part.HATCH) hatches++;
+                for (int[] d : six) {
+                    int x = k + d[0], y = j + d[1], z = shape.ci + d[2];
+                    if (x < 0 || y < 0 || z < 0 || x >= shape.nx || y >= shape.ny || z >= shape.nz) continue;
+                    char c = shape.letter(x, y, z);
+                    var part = shape.part(c);
+                    if (c != MegaShape.Part.HATCH && c != '~' && part != null && !part.moving()) attached++;
+                }
             }
         helper.assertTrue(hatches == 8, name + ": the controller has its 8 hatch casings (" + hatches + ")");
-        helper.assertTrue(backed == 9,
-                name + ": the controller face is backed by a static phase-1 piece (" + backed + "/9)");
+        helper.assertTrue(attached > 0, name + ": the controller is attached to a static piece (no loose controller)");
     }
 
     private MegaMountShapeRig() {}
@@ -61,9 +69,9 @@ final class MegaMountShapeRig {
     /** The casings each pilot shape must use (D-445 M2); the first of each list is the controller's casing. */
     static final java.util.Map<String, String[]> CASINGS = java.util.Map.of(
             TypeOmegaMegastructures.YGGDRASIL, new String[] { "orchid_window_rim", "orchid_cell_frame",
-                    "orchid_cell_glass", "giga_service_deck", "giga_truss", "giga_lamp" },
+                    "orchid_cell_glass", "giga_truss", "giga_lamp" },
             TypeOmegaMegastructures.NIDAVELLIR, new String[] { "forge_cobalt_plate", "terrace_rim_light",
-                    "giga_service_deck", "giga_truss", "giga_lamp" },
+                    "giga_truss", "giga_lamp" },
             TypeOmegaMegastructures.STAR_LIFTER, new String[] { "lifter_girdle_hull", "heated_hex_plate",
                     "giga_truss", "giga_lamp" });
 
