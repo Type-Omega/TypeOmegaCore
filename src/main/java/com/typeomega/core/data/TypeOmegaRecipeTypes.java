@@ -96,6 +96,7 @@ public final class TypeOmegaRecipeTypes {
         // PT: Tela ilustrada (D-435): o toroide com o combustível posicionado no desenho.
         // ZH: 图解界面（D-435）：环形装置，燃料槽位画在插图中。
         TOKAMAK_FUSION.setRecipeUI(com.typeomega.core.mega.typezero.TokamakScreen.recipeUI(TOKAMAK_FUSION));
+        com.typeomega.core.data.recipeui.CoreRecipeScreens.init();
     }
 
     private TypeOmegaRecipeTypes() {}

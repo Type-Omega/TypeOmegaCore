@@ -974,7 +974,7 @@
   "typeomega.machine.ore_processing_plant.tooltip.no_hatches": "%s并行仓与维护仓",
   "typeomega.machine.ore_processing_plant.tooltip.no": "不支持",
   "typeomega.tooltip.plus.parallels": "%2$s 时 %1$s，每级翻倍，%4$s 起固定 %3$s",
-  "typeomega.machine.processing_plus.tooltip.purpose": "弯曲、压制、切割、挤压、车削、拉丝、雕刻与固化",
+  "typeomega.machine.processing_plus.tooltip.purpose": "卷板、压缩、锻造锤、切割、挤压、车床、拉丝、冲压、极化、激光雕刻与流体凝固",
   "typeomega.machine.assembling_plus.tooltip.purpose": "组装机与电路组装机配方",
   "typeomega.machine.separating_plus.tooltip.purpose": "离心机、热力离心机、电解机、筛选机、研磨机与提取机配方",
   "typeomega.machine.mixing_plus.tooltip.purpose": "化学反应釜、搅拌机、化学浸洗机与洗矿机配方",

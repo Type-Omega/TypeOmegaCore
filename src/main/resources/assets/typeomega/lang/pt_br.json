@@ -974,7 +974,7 @@
   "typeomega.machine.ore_processing_plant.tooltip.no_hatches": "%s Parallel Hatch nem Maintenance Hatch",
   "typeomega.machine.ore_processing_plant.tooltip.no": "Sem",
   "typeomega.tooltip.plus.parallels": "%s no %s, dobrando por tier, %s fixo do %s em diante",
-  "typeomega.machine.processing_plus.tooltip.purpose": "Dobrar, prensar, cortar, extrudar, tornear, trefilar, gravar e solidificar",
+  "typeomega.machine.processing_plus.tooltip.purpose": "Dobra, compressão, martelo de forja, corte, extrusão, torneamento, trefilaria, prensa, polarização, gravação a laser e solidificação de fluidos",
   "typeomega.machine.assembling_plus.tooltip.purpose": "Receitas de montadora e montadora de circuitos",
   "typeomega.machine.separating_plus.tooltip.purpose": "Receitas de centrífuga, centrífuga térmica, eletrolisador, peneira, macerador e extrator",
   "typeomega.machine.mixing_plus.tooltip.purpose": "Receitas de reator químico, misturador, banho químico e lavadora de minério",

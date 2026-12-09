@@ -107,6 +107,9 @@ public final class MechanicTooltipGameTests {
         expect(h, "matrioshka_brain", Fmt.pow2(MatrioshkaShells.shellCwut(5, MatrioshkaShells.T_REF, 100)));
         expect(h, "large_furnace", TierParallel.largeFurnace(com.gregtechceu.gtceu.api.GTValues.LV) + " parallels");
         expect(h, "disintegrator", "Platinum");
+        expect(h, "basement_gateway", Fmt.pow2(com.typeomega.core.mega.gateway.BasementGatewayPhysics.EUT_PER_PHASE));
+        expect(h, "automated_stripmine", "Bedrock Drilling Rig");
+        expect(h, "automated_stripmine", "Precise Void Mining");
         h.succeed();
     }
 

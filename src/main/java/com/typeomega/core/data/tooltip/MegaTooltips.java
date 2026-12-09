@@ -136,7 +136,7 @@ public final class MegaTooltips {
                 .line(own(id, "compression"), value(max), parallels(NidavellirPhysics.parallel(0)))
                 .line(own(id, "range"), parallels(num(NidavellirPhysics.parallel(max))),
                         value(NidavellirPhysics.neutronium(max, false)))
-                .line(own(id, "magnetosphere"), eu(times(NidavellirPhysics.SPEED_NEUTRON_STAR)))
+                .line(own(id, "magnetosphere"), speed(times(NidavellirPhysics.SPEED_NEUTRON_STAR)))
                 .line(own(id, "pulsar"))
                 .line(own(id, "energy"))
                 .warning(own(id, "waits"));
@@ -324,7 +324,7 @@ public final class MegaTooltips {
                 .line(own(id, "fluids"), fluid(num(BasementGatewayPhysics.HYDROGEN_MB_PER_PHASE)),
                         fluid(num(BasementGatewayPhysics.HELIUM_MB_PER_PHASE)))
                 .line(own(id, "dusts"), value(BasementGatewayPhysics.DUST_PER_PHASE))
-                .line(own(id, "power"), value(pow2(34)))
+                .line(own(id, "power"), eu(pow2(BasementGatewayPhysics.EUT_PER_PHASE)))
                 .line(own(id, "nexus"))
                 .line(own(id, "mount"));
         return finish(b, id);
@@ -374,11 +374,16 @@ public final class MegaTooltips {
         return finish(b, id);
     }
 
-    /** The D-500 ports: one recipe family in parallel per phase. */
+    /** The D-500 ports: one or more recipe families in parallel per phase. */
     private static List<Component> batch(String id, String type,
                                          List<com.gregtechceu.gtceu.api.recipe.GTRecipeType> runs, int parallel) {
+        MutableComponent runNames = Component.empty().withStyle(ChatFormatting.YELLOW);
+        for (int i = 0; i < runs.size(); i++) {
+            if (i > 0) runNames.append(" / ");
+            runNames.append(Component.translatable(runs.get(i).registryName.toLanguageKey()));
+        }
         var b = begin(id, type, "megastructure")
-                .line(own(id, "runs"), highlight(Component.translatable(runs.get(0).registryName.toLanguageKey())))
+                .line(own(id, "runs"), runNames)
                 .line(own(id, "parallel"), parallels(parallel))
                 .line(shared("batch.max_parallel"), parallels(parallel * 5))
                 .line(shared("batch.batches"), value(com.typeomega.core.mega.common.MegaRecipeEngine.MAX_BATCHES))

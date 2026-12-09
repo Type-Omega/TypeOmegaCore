@@ -155,9 +155,9 @@
   "%2$s 时 %1$s，每级翻倍，%4$s 起固定 %3$s"
  ],
  "typeomega.machine.processing_plus.tooltip.purpose": [
-  "Bending, pressing, cutting, extruding, turning, wire, engraving and solidifying",
-  "Dobrar, prensar, cortar, extrudar, tornear, trefilar, gravar e solidificar",
-  "弯曲、压制、切割、挤压、车削、拉丝、雕刻与固化"
+  "Bending, compressing, forge hammering, cutting, extruding, turning, wiremill, forming press, polarizing, laser engraving and fluid solidifying",
+  "Dobra, compressão, martelo de forja, corte, extrusão, torneamento, trefilaria, prensa, polarização, gravação a laser e solidificação de fluidos",
+  "卷板、压缩、锻造锤、切割、挤压、车床、拉丝、冲压、极化、激光雕刻与流体凝固"
  ],
  "typeomega.machine.assembling_plus.tooltip.purpose": [
   "Assembler and circuit assembler recipes",
