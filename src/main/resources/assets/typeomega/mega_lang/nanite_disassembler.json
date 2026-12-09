@@ -15,9 +15,9 @@
   "运行%s配方"
  ],
  "typeomega.machine.nanite_disassembler.tooltip.parallel": [
-  "Parallel: %s per built phase",
-  "Paralelo: %s por fase construída",
-  "并行：每个已建阶段 %s"
+  "Parallel starts at %s in phase 1 and doubles each phase",
+  "O paralelo começa em %s na fase 1 e dobra a cada fase",
+  "并行数从第 1 阶段的 %s 开始每阶段翻倍"
  ],
  "typeomega.machine.nanite_disassembler.tooltip.power": [
   "EU comes from the owner's Nexus network",
@@ -30,9 +30,9 @@
   "控制器直接嵌在结构上，四周为 8 个仓口外壳"
  ],
  "typeomega.machine.nanite_disassembler.tooltip.detail": [
-  "Gives back the sure inputs of the one Assembler or Assembly Line recipe that made it, up to %s at once",
-  "Devolve as entradas garantidas da única receita de Assembler ou Assembly Line que fez o item, até %s de uma vez",
-  "返还制作该物品的唯一组装机或装配线配方的确定输入，一次最多 %s 个"
+  "Disassembles components cleanly; phase 4 cuts EU by 50%% and phase 5 runs 4x faster, up to %s parallel",
+  "Desmonta componentes; a fase 4 corta o EU em 50%% e a fase 5 acelera 4x, até %s de paralelo",
+  "精密拆解组件；第 4 阶段耗电减半，第 5 阶段四倍速，最高 %s 并行"
  ],
  "typeomega.machine.nanite_disassembler.tooltip.humor": [
   "Some assembly required. In reverse",

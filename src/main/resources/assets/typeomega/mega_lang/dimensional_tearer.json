@@ -15,9 +15,9 @@
   "运行%s配方"
  ],
  "typeomega.machine.dimensional_tearer.tooltip.parallel": [
-  "Parallel: %s per built phase",
-  "Paralelo: %s por fase construída",
-  "并行：每个已建阶段 %s"
+  "Parallel starts at %s in phase 1 and doubles each phase",
+  "O paralelo começa em %s na fase 1 e dobra a cada fase",
+  "并行数从第 1 阶段的 %s 开始每阶段翻倍"
  ],
  "typeomega.machine.dimensional_tearer.tooltip.power": [
   "EU comes from the owner's Nexus network",
@@ -30,9 +30,9 @@
   "控制器位于固定在第 1 阶段结构上的检修平台"
  ],
  "typeomega.machine.dimensional_tearer.tooltip.detail": [
-  "Makes the Plasma Forge catalysts in a quarter of the Mixer's time, up to %s at once",
-  "Faz os catalisadores da Plasma Forge em um quarto do tempo do Mixer, até %s de uma vez",
-  "以混合机四分之一的时间制造等离子锻炉催化剂，一次最多 %s 份"
+  "Synthesizes Plasma Forge catalysts; phase 3 cuts EU by 50%% and phase 4 doubles speed, up to %s parallel",
+  "Sintetiza catalisadores da Plasma Forge; a fase 3 corta EU em 50%% e a fase 4 dobra a velocidade, até %s de paralelo",
+  "合成等离子锻炉催化剂；第 3 阶段耗电减半，第 4 阶段双倍速，最高 %s 并行"
  ],
  "typeomega.machine.dimensional_tearer.tooltip.humor": [
   "Mind the gap. All of them",

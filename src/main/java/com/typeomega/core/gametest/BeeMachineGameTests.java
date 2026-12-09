@@ -1,16 +1,18 @@
 package com.typeomega.core.gametest;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.data.TypeOmegaBeeMachines;
 import com.typeomega.core.data.TypeOmegaRecipeTypes;
-import com.typeomega.core.machine.logic.SeedAnalyzerLogic;
 
 /** Industrial Apiary exists from HV to UV and never earlier (D-259). */
 @PrefixGameTestTemplate(false)
@@ -55,21 +57,14 @@ public final class BeeMachineGameTests {
     }
 
     @GameTest(template = "qa_empty_5x5", batch = "bees", timeoutTicks = 20)
-    public static void seedAnalyzerRevealsStats(GameTestHelper helper) {
-        for (int tier = GTValues.LV; tier <= GTValues.HV; tier++)
-            helper.assertTrue(TypeOmegaBeeMachines.SEED_ANALYZER[tier] != null, "missing Seed Analyzer " + tier);
-        helper.assertTrue(TypeOmegaBeeMachines.SEED_ANALYZER[GTValues.ULV] == null, "no Seed Analyzer before LV");
-        var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(SeedAnalyzerLogic.SEEDS);
-        if (item == null || item == net.minecraft.world.item.Items.AIR) {
-            helper.succeed();
-            return;
+    public static void seedAnalyzerRetired(GameTestHelper helper) {
+        helper.assertTrue(BuiltInRegistries.RECIPE_TYPE.getOptional(TypeOmegaMod.id("seed_analyzer")).isEmpty(),
+                "typeomega:seed_analyzer recipe type was retired (D-535)");
+        for (int tier = GTValues.LV; tier <= GTValues.HV; tier++) {
+            String id = GTValues.VN[tier].toLowerCase(java.util.Locale.ROOT) + "_seed_analyzer";
+            helper.assertTrue(GTRegistries.MACHINES.get(TypeOmegaMod.id(id)) == null,
+                    id + " machine was retired (D-535)");
         }
-        var seed = new net.minecraft.world.item.ItemStack(item);
-        seed.getOrCreateTag().putString("species", "hemp");
-        helper.assertTrue(SeedAnalyzerLogic.isUnanalyzedSeed(seed), "a fresh seed is unanalyzed");
-        var out = SeedAnalyzerLogic.analyzed(seed);
-        helper.assertTrue(!SeedAnalyzerLogic.isUnanalyzedSeed(out), "the analyzed copy is marked");
-        helper.assertTrue("hemp".equals(out.getTag().getString("species")), "the species survives analysis");
         helper.succeed();
     }
 }

@@ -54,13 +54,17 @@ final class QsoTestRig {
             helper.assertTrue(m.shots() > 0 && era.get(EraStore.NEGENTROPY, owner) > 0,
                     "it fires and harvests " + "negentropy: " + m.shots());
             MegaTestRig.lit(helper, m, "shot", "quasar_jet_n", "quasar_jet_s");
-            // The world's stock spent: the next shot is the last.
+            // The world's stock spent without arming the final shot: firing leaves the campaign unended.
             era.set(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD, QsoPhysics.WORLD_STOCK);
             long before = m.shots();
+            for (int i = 0; i < 200 && m.shots() == before; i++) m.testSecond(owner);
+            helper.assertTrue(m.shots() > before && !m.ended(), "unarmed shot keeps playing without ending");
+            // Arming the celebratory final shot triggers completion while leaving the gun and world playable.
+            m.setFinalArmed(true);
             for (int i = 0; i < 200 && !m.ended(); i++) m.testSecond(owner);
-            helper.assertTrue(m.ended() && m.shots() == before + 1 && era.get(EraStore.FINAL_DONE, EraStore.WORLD) == 1,
-                    "the last shot ends the game");
-            helper.assertTrue(!m.isWorkingEnabled(), "and the gun falls silent");
+            helper.assertTrue(m.ended() && era.get(EraStore.FINAL_DONE, EraStore.WORLD) == 1,
+                    "armed final shot marks completion");
+            helper.assertTrue(m.isWorkingEnabled(), "and the gun stays operational");
             helper.succeed();
         } finally {
             MegaMachine.anyDimensionForTests = false;

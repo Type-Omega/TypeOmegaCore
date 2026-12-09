@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
 import com.raishxn.gtna.common.data.GTNARecipeType;
+import com.typeomega.core.data.TypeOmegaRecipeTypes;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaRecipeEngine;
 import com.typeomega.core.mega.system.StarPhysics;
@@ -39,12 +40,15 @@ public class SeederMachine extends MegaMachine {
     private record ActiveState(long gameTime, int phases) {}
 
     private static final Map<ResourceLocation, ActiveState> ACTIVE_BY_DIM = new ConcurrentHashMap<>();
+    private static final int[] THREADS = { 1, 2, 3, 4, 6 };
 
     @Persisted
     @DescSynced
     private int fluxPct = 60;
     @Persisted
     private double progressTicks;
+    @Persisted
+    private net.minecraft.nbt.CompoundTag threadData = new net.minecraft.nbt.CompoundTag();
     @Persisted
     @DescSynced
     private long crafted;
@@ -61,7 +65,8 @@ public class SeederMachine extends MegaMachine {
      */
     @DescSynced
     private double[] view = new double[7];
-    private final MegaRecipeEngine.Progress progress = new MegaRecipeEngine.Progress();
+    private final MegaRecipeEngine.MultiProgress progress = new MegaRecipeEngine.MultiProgress();
+    private boolean loadedThreads;
 
     public SeederMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
@@ -126,7 +131,7 @@ public class SeederMachine extends MegaMachine {
     }
 
     static List<GTRecipeType> types() {
-        return List.of(GTNARecipeType.GREENHOUSE_RECIPES);
+        return List.of(GTNARecipeType.GREENHOUSE_RECIPES, TypeOmegaRecipeTypes.ORBITAL_BIO_SYNTHESIS);
     }
 
     @Override
@@ -143,12 +148,20 @@ public class SeederMachine extends MegaMachine {
         double light = star == null ? 0 : StarPhysics.luminosity(star.kind, star.mass);
         int parallel = SeederPhysics.parallel(phases);
         double speed = SeederPhysics.speed(fluxPct, light, phases);
+        if (!loadedThreads) {
+            progress.load(threadData);
+            if (progress.slots().isEmpty() && progressTicks > 0) progress.slot(0).ticks = progressTicks;
+            loadedThreads = true;
+        }
+        int threads = THREADS[Math.max(1, Math.min(5, phases)) - 1];
         MegaRecipeEngine.Result result = new MegaRecipeEngine.Result(0, 0, "", "");
         if (isWorkingEnabled()) {
-            progress.ticks = progressTicks;
             result = MegaRecipeEngine.second(this, level, types(),
-                    new MegaRecipeEngine.Limits(parallel, speed, 1, r -> true), progress);
-            progressTicks = progress.ticks;
+                    new MegaRecipeEngine.Limits(parallel, speed, 1, r -> true, MegaRecipeEngine.MAX_BATCHES, r -> 1,
+                            threads),
+                    progress);
+            threadData = progress.save();
+            progressTicks = progress.slot(0).ticks;
             crafted += result.crafts();
             if (result.crafts() > 0) {
                 int mb = (int) Math.min(Integer.MAX_VALUE, result.crafts() * SeederPhysics.BIOMASS_PER_CRAFT);

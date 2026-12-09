@@ -55,13 +55,18 @@ public final class TypeOmegaLang {
                 "Your implants can take %s more minute(s) of heat.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.nether_gate.heat", "Heat %s %s");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.industrial_apiary", "Industrial Apiary");
-        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.seed_analyzer", "Seed Analyzer");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.rocket_assembly", "Rocket Assembly");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.mutation_chamber", "Mutation Chamber");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.orbital_bio_synthesis", "Orbital Bio-Synthesis");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.stellar_nucleosynthesis", "Stellar Nucleosynthesis");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.quantum_computation", "Quantum Computation");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.causal_inversion", "Causal Inversion");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.negentropy_harvest", "Negentropy Harvest");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.recipe.psi_cost", "Thought cycle load: %s CWU");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.recipe.causal_debt", "Causal debt booked: %s EU");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.recipe.negentropy_yield", "Negentropy harvest: %s");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.machine.mutation_chamber.tooltip",
                 "Two caged parent bees (kept) turn a caged wild bee into a new species. No luck involved.");
-        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.machine.seed_analyzer.tooltip",
-                "Reveals the Growth, Gain and Resistance of Agronomica seeds.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.machine.industrial_apiary.tooltip.purpose",
                 "Keeps a caged bee as an item and produces its combs.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.machine.industrial_apiary.tooltip.bees",

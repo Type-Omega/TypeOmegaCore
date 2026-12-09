@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
 import com.raishxn.gtna.common.data.GTNARecipeType;
+import com.typeomega.core.data.TypeOmegaRecipeTypes;
 import com.typeomega.core.mega.common.MegaCapture;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaRecipeEngine;
@@ -40,6 +41,8 @@ public class StellarHoopMachine extends MegaMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(StellarHoopMachine.class,
             MegaMachine.MANAGED_FIELD_HOLDER);
 
+    private static final int[] THREADS = { 1, 2, 4, 6, 10 };
+
     @Persisted
     @DescSynced
     private int heightPct = 10;
@@ -48,6 +51,8 @@ public class StellarHoopMachine extends MegaMachine {
     private int integrity = HoopPhysics.INTEGRITY;
     @Persisted
     private double progressTicks;
+    @Persisted
+    private net.minecraft.nbt.CompoundTag threadData = new net.minecraft.nbt.CompoundTag();
     @Persisted
     @DescSynced
     private long crafted;
@@ -61,7 +66,8 @@ public class StellarHoopMachine extends MegaMachine {
      */
     @DescSynced
     private double[] view = new double[10];
-    private final MegaRecipeEngine.Progress progress = new MegaRecipeEngine.Progress();
+    private final MegaRecipeEngine.MultiProgress progress = new MegaRecipeEngine.MultiProgress();
+    private boolean loadedThreads;
     /** Dev aid ({@code /typeomega_dev_click <pos> dev_show}): seconds left showing the forge lit for screenshots. */
     private int devShow;
 
@@ -110,7 +116,8 @@ public class StellarHoopMachine extends MegaMachine {
     }
 
     static List<GTRecipeType> types() {
-        return List.of(GTRecipeTypes.FUSION_RECIPES, GTRecipeTypes.BLAST_RECIPES, GTNARecipeType.PLASMA_FORGE_RECIPES);
+        return List.of(GTRecipeTypes.FUSION_RECIPES, GTRecipeTypes.BLAST_RECIPES, GTNARecipeType.PLASMA_FORGE_RECIPES,
+                TypeOmegaRecipeTypes.STELLAR_NUCLEOSYNTHESIS);
     }
 
     @Override
@@ -167,14 +174,20 @@ public class StellarHoopMachine extends MegaMachine {
             }
         }
         integrity = Math.max(0, integrity - HoopPhysics.wear(1 - cooled));
+        if (!loadedThreads) {
+            progress.load(threadData);
+            if (progress.slots().isEmpty() && progressTicks > 0) progress.slot(0).ticks = progressTicks;
+            loadedThreads = true;
+        }
+        int threads = THREADS[Math.max(1, Math.min(5, phases)) - 1];
         MegaRecipeEngine.Result result = new MegaRecipeEngine.Result(0, 0, "", "shields");
         if (integrity > 0 && isWorkingEnabled()) {
-            progress.ticks = progressTicks;
             result = MegaRecipeEngine.second(this, level, types(),
                     new MegaRecipeEngine.Limits(parallel, HoopPhysics.SPEED, HoopPhysics.EU_FACTOR,
-                            r -> heatOk(r, kelvin)),
+                            r -> heatOk(r, kelvin), MegaRecipeEngine.MAX_BATCHES, r -> 1, threads),
                     progress);
-            progressTicks = progress.ticks;
+            threadData = progress.save();
+            progressTicks = progress.slot(0).ticks;
             crafted += result.crafts();
         }
         if (result.crafts() == 0) repair();

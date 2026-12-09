@@ -24,7 +24,7 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 /**
- * Illustrated recipe screens for all 9 non-Tokamak {@link TypeOmegaRecipeTypes} (D-435):
+ * Illustrated recipe screens for all 13 non-Tokamak {@link TypeOmegaRecipeTypes} (D-435, D-535):
  * valid slot geometry, 1:1 PNG dimensions, and every registered recipe fits its layout IO.
  */
 @PrefixGameTestTemplate(false)
@@ -38,7 +38,7 @@ public final class CoreRecipeScreensGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 40)
     public static void coreRecipeScreensMountAndFitEveryRecipe(GameTestHelper h) {
         var layouts = CoreRecipeScreens.layouts();
-        h.assertTrue(layouts.size() == 9, "expected 9 core recipe screens, got " + layouts.size());
+        h.assertTrue(layouts.size() == 13, "expected 13 core recipe screens, got " + layouts.size());
         h.assertTrue(TypeOmegaRecipeTypes.TOKAMAK_FUSION.getRecipeUI() instanceof IllustratedRecipeUI,
                 "tokamak_fusion also uses IllustratedRecipeUI");
         var recipes = h.getLevel().getServer().getRecipeManager().getRecipes();

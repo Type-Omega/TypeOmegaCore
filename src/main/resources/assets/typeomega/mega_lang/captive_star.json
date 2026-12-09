@@ -15,9 +15,9 @@
   "运行%s配方"
  ],
  "typeomega.machine.captive_star.tooltip.parallel": [
-  "Parallel: %s per built phase",
-  "Paralelo: %s por fase construída",
-  "并行：每个已建阶段 %s"
+  "Parallel starts at %s in phase 1 and doubles each phase",
+  "O paralelo começa em %s na fase 1 e dobra a cada fase",
+  "并行数从第 1 阶段的 %s 开始每阶段翻倍"
  ],
  "typeomega.machine.captive_star.tooltip.power": [
   "The EU goes to the owner's Nexus network",
@@ -35,9 +35,9 @@
   "它可没同意过"
  ],
  "typeomega.machine.captive_star.tooltip.detail": [
-  "Each batch delivers the fuel's full EU to the network, %s times the single generator",
-  "Cada lote entrega à rede o EU inteiro do combustível, %s vezes o gerador avulso",
-  "每批向网络输送燃料的全部 EU，相当于单台发电机的 %s 倍"
+  "Delivers +15%% EU at phase 2, +30%% at phase 4, and 2x throughput at phase 5, up to %s parallel",
+  "Entrega +15%% de EU na fase 2, +30%% na fase 4 e 2x vazão na fase 5, até %s de paralelo",
+  "第 2 阶段输出 +15%% EU，第 4 阶段 +30%%，第 5 阶段双倍速率，最高 %s 并行"
  ],
  "typeomega.captive_star.ui.manual_title": [
   "Field manual",

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
+import com.typeomega.core.data.TypeOmegaRecipeTypes;
 import com.typeomega.core.data.tooltip.Fmt;
 import com.typeomega.core.mega.EraStore;
 import com.typeomega.core.mega.common.MegaMachine;
@@ -41,6 +42,8 @@ public class BirchWorldMachine extends MegaMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(BirchWorldMachine.class,
             MegaMachine.MANAGED_FIELD_HOLDER);
 
+    private static final int[] THREADS = { 4, 8, 12, 16, 24 };
+
     @Persisted
     @DescSynced
     private double debt;
@@ -57,6 +60,8 @@ public class BirchWorldMachine extends MegaMachine {
     private int frozen;
     @Persisted
     private double progressTicks;
+    @Persisted
+    private net.minecraft.nbt.CompoundTag threadData = new net.minecraft.nbt.CompoundTag();
     @Persisted
     @DescSynced
     private long crafted;
@@ -78,7 +83,8 @@ public class BirchWorldMachine extends MegaMachine {
     private double borrowed;
     /** Dev aid: seconds of shown work, for screenshots. */
     private int devShow;
-    private final MegaRecipeEngine.Progress progress = new MegaRecipeEngine.Progress();
+    private final MegaRecipeEngine.MultiProgress progress = new MegaRecipeEngine.MultiProgress();
+    private boolean loadedThreads;
 
     public BirchWorldMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
@@ -182,12 +188,20 @@ public class BirchWorldMachine extends MegaMachine {
                 }
                 repaying = false;
             }
-            var types = MegaModules.types(hosted);
-            if (isWorkingEnabled() && used > 0 && !types.isEmpty()) {
-                progress.ticks = progressTicks;
+            var types = new java.util.ArrayList<>(MegaModules.types(hosted));
+            types.add(TypeOmegaRecipeTypes.CAUSAL_INVERSION);
+            if (!loadedThreads) {
+                progress.load(threadData);
+                if (progress.slots().isEmpty() && progressTicks > 0) progress.slot(0).ticks = progressTicks;
+                loadedThreads = true;
+            }
+            int threads = THREADS[Math.max(1, Math.min(5, phases)) - 1];
+            if (isWorkingEnabled() && used > 0) {
                 result = MegaRecipeEngine.second(this, level, types, new MegaRecipeEngine.Limits(
-                        BirchPhysics.parallel(used), BirchPhysics.SPEED, 1, r -> true), progress);
-                progressTicks = progress.ticks;
+                        BirchPhysics.parallel(used), BirchPhysics.SPEED, 1, r -> true, MegaRecipeEngine.MAX_BATCHES,
+                        r -> 1, threads), progress);
+                threadData = progress.save();
+                progressTicks = progress.slot(0).ticks;
                 crafted += result.crafts();
             }
             if (debt > credit) paradox();

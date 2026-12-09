@@ -142,6 +142,7 @@ typeomega.batch_mega.blocked.inputs
 typeomega.batch_mega.blocked.no_recipe
 typeomega.batch_mega.blocked.power
 typeomega.batch_mega.state
+typeomega.batch_mega.threads
 typeomega.birch_world.habitat
 typeomega.birch_world.state
 typeomega.birch_world.ui.crafts
@@ -739,6 +740,7 @@ typeomega.mega.ui.kpi.output
 typeomega.mega.ui.kpi.parallel
 typeomega.mega.ui.kpi.phases
 typeomega.mega.ui.kpi.recipe
+typeomega.mega.ui.kpi.threads
 typeomega.mega.ui.power_off
 typeomega.mega.ui.power_on
 typeomega.mega.ui.tab.manual
@@ -863,6 +865,8 @@ typeomega.precursor_science_nexus.ui.manual.3
 typeomega.precursor_science_nexus.ui.manual_title
 typeomega.qso.final_broadcast
 typeomega.qso.state
+typeomega.qso.ui.arm_final
+typeomega.qso.ui.armed
 typeomega.qso.ui.draw
 typeomega.qso.ui.ended
 typeomega.qso.ui.hole
@@ -1134,6 +1138,7 @@ typeomega.tooltip.batch.hatches
 typeomega.tooltip.batch.max_parallel
 typeomega.tooltip.batch.no_energy_hatch
 typeomega.tooltip.batch.stops
+typeomega.tooltip.batch.threads
 typeomega.tooltip.eut
 typeomega.tooltip.mega.phase
 typeomega.tooltip.mega.phases

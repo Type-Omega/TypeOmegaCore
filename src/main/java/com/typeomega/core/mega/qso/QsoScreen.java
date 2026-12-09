@@ -85,11 +85,13 @@ public final class QsoScreen {
                 () -> sci(v(m, 4)), () -> THEME.accent()));
         page.addWidget(right);
 
-        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 128, 20, Component.literal("Shots"),
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 0, 156, 86, 20, Component.literal("Shots"),
                 () -> String.valueOf(m.shots()), () -> THEME.text()));
-        page.addWidget(MegaToolScreen.kpiCard(THEME, 132, 156, 128, 20, Component.literal("EU / t"),
+        page.addWidget(MegaToolScreen.kpiCard(THEME, 90, 156, 98, 20, Component.literal("EU / t"),
                 () -> sci(v(m, 3)), () -> THEME.accent()));
-        page.addWidget(MegaToolScreen.powerButton(THEME, 264, 156, 110, 20, m));
+        page.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 192, 156, 92, 20,
+                armLabel(m), c -> MegaScreen.act(m, "arm_final", c)));
+        page.addWidget(MegaToolScreen.powerButton(THEME, 288, 156, 86, 20, m));
 
         page.addWidget(MegaToolScreen.statusStrip(THEME, 0, 180, pw, () -> ticker(m),
                 () -> v(m, 5) <= 0 ? 0xFFFCA5A5 : THEME.accentBright(),
@@ -110,6 +112,11 @@ public final class QsoScreen {
                 () -> sci(v(m, 0)) + " / " + sci(v(m, 1)), () -> 0xFF4ADE80));
         page.addWidget(pane);
         return page;
+    }
+
+    private static Component armLabel(QsoMachine m) {
+        if (m.ended()) return Component.translatable(P + ".ui.ended");
+        return Component.translatable(m.finalArmed() ? P + ".ui.armed" : P + ".ui.arm_final");
     }
 
     private static double v(QsoMachine m, int i) {

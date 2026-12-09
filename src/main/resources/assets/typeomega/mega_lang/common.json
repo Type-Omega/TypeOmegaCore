@@ -259,6 +259,11 @@
   "Paralelo %s · %s feitos",
   "并行 %s · 已完成 %s"
  ],
+ "typeomega.batch_mega.threads": [
+  "Active threads: %s / %s",
+  "Threads ativas: %s / %s",
+  "运行线程：%s / %s"
+ ],
  "typeomega.batch_mega.blocked.no_recipe": [
   "No matching recipe in the input hatches",
   "Nenhuma receita casa com os hatches de entrada",
@@ -278,6 +283,11 @@
   "All five phases: %s at a time",
   "Com as cinco fases: %s de uma vez",
   "五个阶段全部建成：一次 %s"
+ ],
+ "typeomega.tooltip.batch.threads": [
+  "Concurrent recipe threads: %s (phase 1) to %s (phase 5)",
+  "Threads de receitas simultâneas: %s (fase 1) a %s (fase 5)",
+  "并行配方线程：%s（第1阶段）至 %s（第5阶段）"
  ],
  "typeomega.tooltip.batch.batches": [
   "Each second gives 20 ticks of work; at most %s batches a second",
@@ -308,6 +318,11 @@
   "Parallel",
   "Paralelo",
   "并行"
+ ],
+ "typeomega.mega.ui.kpi.threads": [
+  "Threads",
+  "Threads",
+  "线程"
  ],
  "typeomega.mega.ui.kpi.crafted": [
   "Batches done",

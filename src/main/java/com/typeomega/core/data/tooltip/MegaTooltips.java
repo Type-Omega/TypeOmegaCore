@@ -80,17 +80,29 @@ public final class MegaTooltips {
         TypeOmegaTooltips.register("qso", MegaTooltips::qso);
         TypeOmegaTooltips.register("stellar_chamber", MegaTooltips::stellarChamber);
         TypeOmegaTooltips.register("automated_stripmine", () -> batch("automated_stripmine", "miner",
-                AutomatedStripmineMachine.runs(), AutomatedStripmineMachine.PARALLEL_PER_PHASE));
+                AutomatedStripmineMachine.runs(), AutomatedStripmineMachine.parallelForPhase(1),
+                AutomatedStripmineMachine.parallelForPhase(5), AutomatedStripmineMachine.threadsForPhase(1),
+                AutomatedStripmineMachine.threadsForPhase(5)));
         TypeOmegaTooltips.register("captive_star", () -> batch("captive_star", "generator",
-                CaptiveStarMachine.runs(), CaptiveStarMachine.PARALLEL_PER_PHASE));
+                CaptiveStarMachine.runs(), CaptiveStarMachine.parallelForPhase(1),
+                CaptiveStarMachine.parallelForPhase(5), CaptiveStarMachine.threadsForPhase(1),
+                CaptiveStarMachine.threadsForPhase(5)));
         TypeOmegaTooltips.register("precursor_science_nexus", () -> batch("precursor_science_nexus", "research",
-                PrecursorScienceNexusMachine.runs(), PrecursorScienceNexusMachine.PARALLEL_PER_PHASE));
+                PrecursorScienceNexusMachine.runs(), PrecursorScienceNexusMachine.parallelForPhase(1),
+                PrecursorScienceNexusMachine.parallelForPhase(5), PrecursorScienceNexusMachine.threadsForPhase(1),
+                PrecursorScienceNexusMachine.threadsForPhase(5)));
         TypeOmegaTooltips.register("nanite_disassembler", () -> batch("nanite_disassembler", "demolition",
                 com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.runs(),
-                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.PARALLEL_PER_PHASE));
+                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.parallelForPhase(1),
+                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.parallelForPhase(5),
+                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.threadsForPhase(1),
+                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.threadsForPhase(5)));
         TypeOmegaTooltips.register("dimensional_tearer", () -> batch("dimensional_tearer", "mixing_plus",
                 com.typeomega.core.mega.tearer.DimensionalTearerMachine.runs(),
-                com.typeomega.core.mega.tearer.DimensionalTearerMachine.PARALLEL_PER_PHASE));
+                com.typeomega.core.mega.tearer.DimensionalTearerMachine.parallelForPhase(1),
+                com.typeomega.core.mega.tearer.DimensionalTearerMachine.parallelForPhase(5),
+                com.typeomega.core.mega.tearer.DimensionalTearerMachine.threadsForPhase(1),
+                com.typeomega.core.mega.tearer.DimensionalTearerMachine.threadsForPhase(5)));
         TypeOmegaTooltips.register("precursor_dyson_sphere", MegaTooltips::precursorDyson);
     }
 
@@ -374,9 +386,10 @@ public final class MegaTooltips {
         return finish(b, id);
     }
 
-    /** The D-500 ports: one or more recipe families in parallel per phase. */
+    /** The D-500/D-528/D-534 ports: distinct concurrent recipe threads with era-scaled batch parallels. */
     private static List<Component> batch(String id, String type,
-                                         List<com.gregtechceu.gtceu.api.recipe.GTRecipeType> runs, int parallel) {
+                                         List<com.gregtechceu.gtceu.api.recipe.GTRecipeType> runs,
+                                         long parallelF1, long parallelF5, int threadsF1, int threadsF5) {
         MutableComponent runNames = Component.empty().withStyle(ChatFormatting.YELLOW);
         for (int i = 0; i < runs.size(); i++) {
             if (i > 0) runNames.append(" / ");
@@ -384,13 +397,14 @@ public final class MegaTooltips {
         }
         var b = begin(id, type, "megastructure")
                 .line(own(id, "runs"), runNames)
-                .line(own(id, "parallel"), parallels(parallel))
-                .line(shared("batch.max_parallel"), parallels(parallel * 5))
+                .line(own(id, "parallel"), parallels(num(parallelF1)))
+                .line(shared("batch.max_parallel"), parallels(num(parallelF5)))
+                .line(shared("batch.threads"), value(threadsF1), value(threadsF5))
                 .line(shared("batch.batches"), value(com.typeomega.core.mega.common.MegaRecipeEngine.MAX_BATCHES))
                 .line(shared("batch.hatches"))
                 .line(shared("batch.no_energy_hatch"))
                 .line(own(id, "power"))
-                .line(own(id, "detail"), parallels(parallel * 5))
+                .line(own(id, "detail"), parallels(num(parallelF5)))
                 .warning(shared("batch.stops"))
                 .line(own(id, "mount"));
         return finish(b, id);

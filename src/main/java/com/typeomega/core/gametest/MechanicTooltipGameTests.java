@@ -110,6 +110,8 @@ public final class MechanicTooltipGameTests {
         expect(h, "basement_gateway", Fmt.pow2(com.typeomega.core.mega.gateway.BasementGatewayPhysics.EUT_PER_PHASE));
         expect(h, "automated_stripmine", "Bedrock Drilling Rig");
         expect(h, "automated_stripmine", "Precise Void Mining");
+        expect(h, "precursor_science_nexus", "Quantum Computation");
+        expect(h, "nanite_disassembler", "512");
         h.succeed();
     }
 

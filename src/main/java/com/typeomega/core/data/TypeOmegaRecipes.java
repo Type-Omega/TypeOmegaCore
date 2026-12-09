@@ -37,13 +37,11 @@ public final class TypeOmegaRecipes {
                 .outputItems(TagPrefix.ingot, TypeOmegaAlloys.CONDUCTIVE_ALLOY, 2)
                 .duration(300).EUt(7).save(provider);
 
-        // EN: Farm machines (D-259, D-271, D-273) in GT's tiered pattern: the Apiary watches the bees (sensor) and
-        // pumps water, the Mutation Chamber drives mutations with emitters, the Seed Analyzer is a small scanner.
-        // PT: Máquinas de fazenda (D-259, D-271, D-273) no padrão por tier do GT: o Apiário observa as abelhas
-        // (sensor) e bombeia água, a Câmara de mutação força a mutação com emissores, o Analisador é um scanner
-        // pequeno.
-        // ZH: 农场机器（D-259、D-271、D-273）采用 GT 分级配方：工业蜂箱用传感器观察蜜蜂并泵水，突变室用发射器驱动突变，
-        // 种子分析仪是小型扫描仪。
+        // EN: Farm machines (D-259, D-271) in GT's tiered pattern: the Apiary watches the bees (sensor) and
+        // pumps water, the Mutation Chamber forces the mutation with emitters. Seed Analyzers left in D-535.
+        // PT: Máquinas de fazenda (D-259, D-271) no padrão por tier do GT: o Apiário observa as abelhas
+        // (sensor) e bombeia água, a Câmara de mutação força a mutação com emissores. Analisadores saíram na D-535.
+        // ZH: 农场机器（D-259、D-271）采用 GT 分级配方：工业蜂箱用传感器观察蜜蜂并泵水，突变室用发射器驱动突变。种子分析仪于 D-535 移除。
         for (int tier : GTValues.tiersBetween(TypeOmegaBeeMachines.FIRST_TIER, GTValues.UV)) {
             VanillaRecipeHelper.addShapedRecipe(provider, true,
                     TypeOmegaMod.id(TypeOmegaBeeMachines.INDUSTRIAL_APIARY[tier].getName()),
@@ -63,17 +61,6 @@ public final class TypeOmegaRecipes {
                     'M', GTCraftingComponents.HULL.get(tier),
                     'W', GTCraftingComponents.CABLE.get(tier),
                     'P', GTCraftingComponents.PUMP.get(tier));
-        }
-        for (int tier : GTValues.tiersBetween(GTValues.LV, GTValues.HV)) {
-            VanillaRecipeHelper.addShapedRecipe(provider, true,
-                    TypeOmegaMod.id(TypeOmegaBeeMachines.SEED_ANALYZER[tier].getName()),
-                    TypeOmegaBeeMachines.SEED_ANALYZER[tier].asStack(), "SCS", "EMG", "WCW",
-                    'S', GTCraftingComponents.SENSOR.get(tier),
-                    'C', GTCraftingComponents.CIRCUIT.get(tier),
-                    'E', GTCraftingComponents.EMITTER.get(tier),
-                    'M', GTCraftingComponents.HULL.get(tier),
-                    'G', GTCraftingComponents.GLASS.get(tier),
-                    'W', GTCraftingComponents.CABLE.get(tier));
         }
     }
 }

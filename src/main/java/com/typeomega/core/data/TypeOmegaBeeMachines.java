@@ -14,7 +14,7 @@ import com.typeomega.core.TypeOmegaMod;
 
 import java.util.Locale;
 
-/** Farm machines: bees from HV (D-259) and the Agronomica Seed Analyzer from LV (D-271). */
+/** Farm machines: bees from HV (D-259); Seed Analyzer was retired in D-535 after Agronomica was archived. */
 public final class TypeOmegaBeeMachines {
 
     // EN: HV is the first tier (D-259); bees must not exist before the chemistry their combs need.
@@ -23,7 +23,6 @@ public final class TypeOmegaBeeMachines {
     public static final int FIRST_TIER = GTValues.HV;
 
     public static final MachineDefinition[] INDUSTRIAL_APIARY = registerApiaries();
-    public static final MachineDefinition[] SEED_ANALYZER = registerSeedAnalyzers();
     public static final MachineDefinition[] MUTATION_CHAMBER = registerMutationChambers();
 
     private static MachineDefinition[] registerMutationChambers() {
@@ -45,31 +44,6 @@ public final class TypeOmegaBeeMachines {
                     .tooltips(GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64L,
                             TypeOmegaRecipeTypes.MUTATION_CHAMBER,
                             GTMachineUtils.defaultTankSizeFunction.applyAsInt(tier),
-                            true))
-                    .register();
-        }
-        return machines;
-    }
-
-    private static MachineDefinition[] registerSeedAnalyzers() {
-        TypeOmegaRecipeTypes.SEED_ANALYZER
-                .addCustomRecipeLogic(com.typeomega.core.machine.logic.SeedAnalyzerLogic.INSTANCE);
-        MachineDefinition[] machines = new MachineDefinition[GTValues.TIER_COUNT];
-        for (int tier : GTValues.tiersBetween(GTValues.LV, GTValues.HV)) {
-            String id = GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_seed_analyzer";
-            machines[tier] = TypeOmegaMod.REGISTRATE
-                    .machine(id, holder -> new SimpleTieredMachine(holder, tier,
-                            GTMachineUtils.defaultTankSizeFunction))
-                    .tier(tier)
-                    .langValue("%s Seed Analyzer %s".formatted(GTValues.VLVH[tier], GTValues.VLVT[tier]))
-                    .editableUI(SimpleTieredMachine.EDITABLE_UI_CREATOR.apply(TypeOmegaMod.id("seed_analyzer"),
-                            TypeOmegaRecipeTypes.SEED_ANALYZER))
-                    .rotationState(RotationState.NON_Y_AXIS)
-                    .recipeType(TypeOmegaRecipeTypes.SEED_ANALYZER)
-                    .workableTieredHullModel(GTCEu.id("block/machines/scanner"))
-                    .tooltips(Component.translatable("typeomega.machine.seed_analyzer.tooltip"))
-                    .tooltips(GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64L,
-                            TypeOmegaRecipeTypes.SEED_ANALYZER, GTMachineUtils.defaultTankSizeFunction.applyAsInt(tier),
                             true))
                     .register();
         }

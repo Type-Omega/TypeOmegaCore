@@ -54,6 +54,8 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.processing.OrePlantRecipes.add(provider);
         com.typeomega.core.processing.ProcessingRecipes.add(provider);
         com.typeomega.core.mega.MegaRecipes.addRecipes(provider);
+        com.typeomega.core.data.EndgameTypeRecipes.addRecipes(provider);
+        com.typeomega.core.data.PackGtnaRecipes.addRecipes(provider);
         com.typeomega.core.mega.typezero.TypeZeroRecipes.addRecipes(provider);
         com.typeomega.core.mega.typezero.WirelessHatchGate.addRecipes(provider);
     }

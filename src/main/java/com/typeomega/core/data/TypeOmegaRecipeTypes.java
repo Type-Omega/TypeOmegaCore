@@ -26,12 +26,66 @@ public final class TypeOmegaRecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.CHEMICAL);
 
-    /** Seed Analyzer: reveals an Agronomica seed's stats; the recipe is built per seed (custom logic). */
-    public static final GTRecipeType SEED_ANALYZER = register("seed_analyzer")
-            .setMaxIOSize(1, 1, 0, 0)
+    /**
+     * // EN: Orbital Bio-Synthesis (D-535): orbital polymers, resins and mutagens from Biomass and gases;
+     * // EN: replaces the retired Seed Analyzer (Agronomica archived, D-392).
+     * // PT: Biossíntese Orbital (D-535): polímeros, resinas e mutagênicos orbitais a partir de Biomassa e gases;
+     * // PT: substitui o Seed Analyzer aposentado (Agronomica arquivada, D-392).
+     * // ZH: 轨道生物合成（D-535）：由生物质与气体合成轨道聚合物、树脂与诱变剂；替代退役的种子分析仪（D-392）。
+     */
+    public static final GTRecipeType ORBITAL_BIO_SYNTHESIS = register("orbital_bio_synthesis",
+            GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(3, 4, 2, 1)
+            .setEUIO(IO.IN)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.CHEMICAL);
+
+    /**
+     * // EN: Stellar Nucleosynthesis (D-535): corona-heat synthesis in the Stellar Hoop above 10^5 K.
+     * // PT: Nucleossíntese Estelar (D-535): síntese pelo calor da coroa no Stellar Hoop acima de 10^5 K.
+     * // ZH: 恒星核合成（D-535）：在日冕环 10^5 K 以上日冕热能中进行的核合成。
+     */
+    public static final GTRecipeType STELLAR_NUCLEOSYNTHESIS = register("stellar_nucleosynthesis",
+            GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(2, 2, 3, 2)
+            .setEUIO(IO.IN)
+            .addDataInfo(data -> com.lowdragmc.lowdraglib.utils.LocalizationUtils.format("gtceu.recipe.temperature",
+                    com.gregtechceu.gtceu.utils.FormattingUtil.formatTemperature(data.getInt("ebf_temp"))))
+            .setProgressBar(GuiTextures.PROGRESS_BAR_FUSION, LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.ARC);
+
+    /**
+     * // EN: Quantum Computation (D-535): thought-cycle matrices materialised by Precursor Science Nexus (phase 3+).
+     * // PT: Computação Quântica (D-535): matrizes de ciclos de pensamento materializadas no Nexus Científico (fase 3+).
+     * // ZH: 量子计算（D-535）：先驱科学枢纽（第3阶段+）将思维周期矩阵实体化。
+     */
+    public static final GTRecipeType QUANTUM_COMPUTATION = register("quantum_computation", GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(4, 1, 2, 0)
             .setEUIO(IO.IN)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.SCIENCE);
+
+    /**
+     * // EN: Causal Inversion (D-535): Birch World negative-duration syntheses booked as causal debt.
+     * // PT: Inversão Causal (D-535): sínteses de duração negativa do Birch World lançadas em dívida causal.
+     * // ZH: 因果反转（D-535）：桦木世界的负工时合成，EU 计入因果债务。
+     */
+    public static final GTRecipeType CAUSAL_INVERSION = register("causal_inversion", GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(4, 2, 2, 1)
+            .setEUIO(IO.IN)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.SCIENCE);
+
+    /**
+     * // EN: Negentropy Harvest (D-535): quasar lensing recipes displaying QSO's conversion into ordered matter.
+     * // PT: Colheita de Negentropia (D-535): receitas do feixe de quasar que mostram a conversão no QSO.
+     * // ZH: 负熵采集（D-535）：类星体湮灭炮光束将秩序物质凝结为结晶的配方。
+     */
+    public static final GTRecipeType NEGENTROPY_HARVEST = register("negentropy_harvest", GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(1, 1, 2, 0)
+            .setEUIO(IO.IN)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.ARC);
 
     /** Mutation Chamber (D-271): two caged parents (kept) turn a caged vanilla bee into a new species. */
     public static final GTRecipeType MUTATION_CHAMBER = register("mutation_chamber")

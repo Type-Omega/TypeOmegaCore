@@ -40,11 +40,15 @@ public class NidavellirMachine extends MegaMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(NidavellirMachine.class,
             MegaMachine.MANAGED_FIELD_HOLDER);
 
+    private static final int[] THREADS = { 2, 3, 4, 6, 8 };
+
     @Persisted
     @DescSynced
     private int compression = 1;
     @Persisted
     private double progressTicks;
+    @Persisted
+    private net.minecraft.nbt.CompoundTag threadData = new net.minecraft.nbt.CompoundTag();
     @Persisted
     @DescSynced
     private long crafted;
@@ -63,7 +67,8 @@ public class NidavellirMachine extends MegaMachine {
     private double[] view = new double[9];
     /** Dev aid: seconds of shown work round a neutron star, for screenshots. */
     private int devShow;
-    private final MegaRecipeEngine.Progress progress = new MegaRecipeEngine.Progress();
+    private final MegaRecipeEngine.MultiProgress progress = new MegaRecipeEngine.MultiProgress();
+    private boolean loadedThreads;
 
     public NidavellirMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
@@ -152,12 +157,18 @@ public class NidavellirMachine extends MegaMachine {
         long have = count(s -> s.is(dust.getItem()));
         int parallel = NidavellirPhysics.parallel(c);
         double speed = NidavellirPhysics.SPEED_NEUTRON_STAR;
+        if (!loadedThreads) {
+            progress.load(threadData);
+            if (progress.slots().isEmpty() && progressTicks > 0) progress.slot(0).ticks = progressTicks;
+            loadedThreads = true;
+        }
+        int threads = THREADS[Math.max(1, Math.min(5, phases)) - 1];
         MegaRecipeEngine.Result result = new MegaRecipeEngine.Result(0, 0, "", "neutronium");
         if (isWorkingEnabled() && have >= perBatch) {
-            progress.ticks = progressTicks;
             result = MegaRecipeEngine.second(this, level, types(), new MegaRecipeEngine.Limits(parallel, speed,
-                    NidavellirPhysics.EU_FACTOR, r -> true, (int) (have / perBatch)), progress);
-            progressTicks = progress.ticks;
+                    NidavellirPhysics.EU_FACTOR, r -> true, (int) (have / perBatch), r -> 1, threads), progress);
+            threadData = progress.save();
+            progressTicks = progress.slot(0).ticks;
             long used = (long) result.batches() * perBatch;
             take(s -> s.is(dust.getItem()), used);
             neutroniumUsed += used;

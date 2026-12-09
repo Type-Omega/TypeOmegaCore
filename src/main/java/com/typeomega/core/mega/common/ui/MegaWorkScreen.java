@@ -52,13 +52,14 @@ public final class MegaWorkScreen {
         };
     }
 
-    /** The screen of a batch megastructure: recipe, parallel, phases and crafted batches. */
+    /** The screen of a batch megastructure: recipe, parallel, threads, phases and crafted batches. */
     public static ModularUI batch(BatchMegaMachine m, Player player) {
         var spec = spec(m.shapeName());
         ToolTheme theme = spec.era().theme();
         List<Kpi> kpis = List.of(
                 new Kpi("phases", () -> m.phases() + " / " + MegaShape.PHASES, theme::accent),
                 new Kpi("parallel", () -> String.valueOf(m.parallel()), theme::accentBright),
+                new Kpi("threads", () -> m.activeThreads() + " / " + m.maxThreads(), theme::accent),
                 new Kpi("crafted", () -> String.valueOf(m.crafted()), () -> 0xFF9BE8FF),
                 new Kpi("recipe", () -> m.recipe().isEmpty() ? "-" : m.recipe(), theme::text));
         return create(m, player, spec, () -> m.isFormed() && !m.recipe().isEmpty(),
@@ -90,11 +91,13 @@ public final class MegaWorkScreen {
                 Component.translatable("typeomega.mega.ui.tab.operation"),
                 () -> MegaToolScreen.statusBadge(m, active.getAsBoolean()), theme::accentBright);
         int y = ToolControls.PANE_TOP + 2;
+        int step = kpis.size() > 4 ? 24 : 26;
+        int h = kpis.size() > 4 ? 20 : 22;
         for (var kpi : kpis) {
-            right.addWidget(MegaToolScreen.kpiCard(theme, 6, y, 179, 22,
+            right.addWidget(MegaToolScreen.kpiCard(theme, 6, y, 179, h,
                     Component.translatable("typeomega.mega.ui.kpi." + kpi.label()),
                     () -> MegaToolScreen.clip(kpi.value().get(), 110), kpi.color()));
-            y += 26;
+            y += step;
         }
         page.addWidget(right);
         page.addWidget(MegaToolScreen.powerButton(theme, 264, 156, 110, 20, m));

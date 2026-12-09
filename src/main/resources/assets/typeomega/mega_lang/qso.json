@@ -10,9 +10,9 @@
   "电容 %s，世界储量 %s"
  ],
  "typeomega.qso.final_broadcast": [
-  "The Quasi-Stellar Obliterator fires its last shot. The universe has no order left to give. The game is over.",
-  "O Obliterador Quase-Estelar dispara o último tiro. O universo não tem mais ordem para dar. O jogo acabou.",
-  "类星体湮灭炮发射了最后一发。宇宙已无秩序可供索取。游戏结束。"
+  "The Quasi-Stellar Obliterator fires its celebratory final shot! Campaign complete — the universe remains yours to command.",
+  "O Obliterador Quase-Estelar dispara o tiro celebratório final! Campanha concluída — o universo continua livre para você jogar.",
+  "类星体湮灭炮发射了终极庆典一击！战役达成——宇宙依然任你主宰。"
  ],
  "typeomega.qso.ui.manual": [
   "Manual",
@@ -70,9 +70,19 @@
   "世界负熵已耗尽"
  ],
  "typeomega.qso.ui.ended": [
-  "The last shot was fired",
-  "O último tiro foi disparado",
-  "最后一发已发射"
+  "Victory fired",
+  "Vitória disparada",
+  "已发射通关"
+ ],
+ "typeomega.qso.ui.arm_final": [
+  "Arm Final",
+  "Armar Final",
+  "武装终击"
+ ],
+ "typeomega.qso.ui.armed": [
+  "Final Armed",
+  "Final Armado",
+  "终击就绪"
  ],
  "typeomega.qso.ui.manual_title": [
   "Field manual - Quasi-Stellar Obliterator",

@@ -20,9 +20,9 @@ import com.typeomega.core.mega.system.StarPhysics.Kind;
 import java.util.List;
 
 /**
- * Controller of the Quasi-Stellar Obliterator (D-332): charges a capacitor from its system's quasar and the
- * Nexus network, fires it, and harvests negentropy from the world's finite stock. With the stock spent, the last
- * shot ends the game.
+ * Controller of the Quasi-Stellar Obliterator (D-332, D-534): charges a capacitor from its system's quasar and the
+ * Nexus network, fires it, and harvests negentropy from the world's finite stock. Once the stock is spent, the
+ * player may arm the celebratory final shot; the world and machine remain playable afterwards.
  */
 public class QsoMachine extends MegaMachine {
 
@@ -43,6 +43,9 @@ public class QsoMachine extends MegaMachine {
     @Persisted
     @DescSynced
     private long shots;
+    @Persisted
+    @DescSynced
+    private boolean finalArmed;
     @Persisted
     @DescSynced
     private boolean ended;
@@ -95,6 +98,10 @@ public class QsoMachine extends MegaMachine {
         return shots;
     }
 
+    public boolean finalArmed() {
+        return finalArmed;
+    }
+
     public boolean ended() {
         return ended;
     }
@@ -123,7 +130,7 @@ public class QsoMachine extends MegaMachine {
         double input = 0;
         boolean working = false;
         if (sinceShot < 99) sinceShot++;
-        if (!ended && isWorkingEnabled()) {
+        if (isWorkingEnabled()) {
             double fromNet = QsoPhysics.DRAW_STEP * draw;
             boolean drew = fromNet <= 0 || pay(level, fromNet);
             input = QsoPhysics.input(mass, drew ? draw : 0);
@@ -138,7 +145,7 @@ public class QsoMachine extends MegaMachine {
                     if (networkOwner != null) era.add(EraStore.NEGENTROPY, networkOwner, got);
                     era.add(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD, got);
                     left -= got;
-                } else {
+                } else if (!ended && finalArmed) {
                     end(level, era);
                 }
             }
@@ -149,14 +156,21 @@ public class QsoMachine extends MegaMachine {
         return working || isWorkingEnabled();
     }
 
-    /** The last shot: the world's order is spent; the game is over. */
+    /**
+     * // EN: Celebratory campaign completion (D-534): marks FINAL_DONE and broadcasts, keeping the world playable.
+     * // PT: Fechamento celebratório da campanha (D-534): marca FINAL_DONE e anuncia, mantendo o mundo jogável.
+     * // ZH: 庆典式通关结算（D-534）：记录 FINAL_DONE 并全服公告，世界与设备仍可继续游玩。
+     */
     private void end(ServerLevel level, EraStore era) {
         ended = true;
         era.set(EraStore.FINAL_DONE, EraStore.WORLD, 1);
         if (networkOwner != null) era.set(EraStore.FINAL_DONE, networkOwner, 1);
         level.getServer().getPlayerList().broadcastSystemMessage(
                 Component.translatable("typeomega.qso.final_broadcast").withStyle(ChatFormatting.LIGHT_PURPLE), false);
-        setWorkingEnabled(false);
+    }
+
+    public void setFinalArmed(boolean armed) {
+        finalArmed = armed;
     }
 
     public void setDraw(int level) {
@@ -180,6 +194,7 @@ public class QsoMachine extends MegaMachine {
             case "draw_down" -> setDraw(draw - 1);
             case "size_up" -> setSize(size + 1);
             case "size_down" -> setSize(size - 1);
+            case "arm_final" -> setFinalArmed(!finalArmed);
             default -> {
                 if (data.equals("dev_show") && !net.minecraftforge.fml.loading.FMLEnvironment.production) {
                     sinceShot = 0;

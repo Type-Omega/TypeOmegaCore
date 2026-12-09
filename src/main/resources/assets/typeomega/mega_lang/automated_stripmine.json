@@ -15,9 +15,9 @@
   "运行%s配方"
  ],
  "typeomega.machine.automated_stripmine.tooltip.parallel": [
-  "Parallel: %s per built phase",
-  "Paralelo: %s por fase construída",
-  "并行：每个已建阶段 %s"
+  "Parallel starts at %s in phase 1 and doubles each phase",
+  "O paralelo começa em %s na fase 1 e dobra a cada fase",
+  "并行数从第 1 阶段的 %s 开始每阶段翻倍"
  ],
  "typeomega.machine.automated_stripmine.tooltip.power": [
   "EU comes from the owner's Nexus network",
@@ -35,9 +35,9 @@
   "地壳用完了"
  ],
  "typeomega.machine.automated_stripmine.tooltip.detail": [
-  "Mines Bedrockium for the Godforge and ore from the void, up to %s batches at once",
-  "Minera Bedrockium para a Godforge e minério do vazio, até %s lotes de uma vez",
-  "为神之锻炉开采基岩素并从虚空采矿，一次最多 %s 批"
+  "Runs Void Mining from phase 1; phase 3 unlocks Bedrock Drilling and -20%% EU, phase 4 doubles speed, up to %s parallel",
+  "Roda Void Mining desde a fase 1; a fase 3 libera Bedrock Drilling e -20%% EU, a fase 4 dobra a velocidade, até %s de paralelo",
+  "第 1 阶段运行虚空采矿；第 3 阶段解锁基岩钻井与 -20%% 耗电，第 4 阶段双倍速度，最高 %s 并行"
  ],
  "typeomega.automated_stripmine.ui.manual_title": [
   "Field manual",

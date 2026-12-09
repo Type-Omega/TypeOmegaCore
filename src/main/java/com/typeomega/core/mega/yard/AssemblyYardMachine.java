@@ -32,6 +32,8 @@ public class AssemblyYardMachine extends MegaMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(AssemblyYardMachine.class,
             MegaMachine.MANAGED_FIELD_HOLDER);
 
+    private static final int[] THREADS = { 4, 6, 8, 10, 12 };
+
     @Persisted
     @DescSynced
     private int active = YardPhysics.SLIPWAYS_PER_PHASE;
@@ -40,6 +42,8 @@ public class AssemblyYardMachine extends MegaMachine {
     private boolean rush;
     @Persisted
     private double progressTicks;
+    @Persisted
+    private net.minecraft.nbt.CompoundTag threadData = new net.minecraft.nbt.CompoundTag();
     @Persisted
     @DescSynced
     private long crafted;
@@ -55,7 +59,8 @@ public class AssemblyYardMachine extends MegaMachine {
     private double[] view = new double[10];
     /** Dev aid: seconds of shown work, for screenshots. */
     private int devShow;
-    private final MegaRecipeEngine.Progress progress = new MegaRecipeEngine.Progress();
+    private final MegaRecipeEngine.MultiProgress progress = new MegaRecipeEngine.MultiProgress();
+    private boolean loadedThreads;
 
     public AssemblyYardMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
@@ -145,13 +150,19 @@ public class AssemblyYardMachine extends MegaMachine {
         int open = Math.min(active, built);
         int parallel = YardPhysics.parallel(open);
         double speed = YardPhysics.speed(light, rush);
+        if (!loadedThreads) {
+            progress.load(threadData);
+            if (progress.slots().isEmpty() && progressTicks > 0) progress.slot(0).ticks = progressTicks;
+            loadedThreads = true;
+        }
+        int threads = THREADS[Math.max(1, Math.min(5, phases)) - 1];
         MegaRecipeEngine.Result result = new MegaRecipeEngine.Result(0, 0, "", open == 0 ? "slipways" : "");
         if (isWorkingEnabled() && open > 0) {
-            progress.ticks = progressTicks;
             result = MegaRecipeEngine.second(this, level, types(), new MegaRecipeEngine.Limits(parallel, speed,
-                    YardPhysics.euFactor(rush), r -> true, MegaRecipeEngine.MAX_BATCHES, AssemblyYardMachine::discount),
-                    progress);
-            progressTicks = progress.ticks;
+                    YardPhysics.euFactor(rush), r -> true, MegaRecipeEngine.MAX_BATCHES, AssemblyYardMachine::discount,
+                    threads), progress);
+            threadData = progress.save();
+            progressTicks = progress.slot(0).ticks;
             crafted += result.crafts();
         }
         recipe = result.recipe();

@@ -15,9 +15,9 @@
   "运行%s配方"
  ],
  "typeomega.machine.precursor_science_nexus.tooltip.parallel": [
-  "Parallel: %s per built phase",
-  "Paralelo: %s por fase construída",
-  "并行：每个已建阶段 %s"
+  "Parallel starts at %s in phase 1 and doubles each phase",
+  "O paralelo começa em %s na fase 1 e dobra a cada fase",
+  "并行数从第 1 阶段的 %s 开始每阶段翻倍"
  ],
  "typeomega.machine.precursor_science_nexus.tooltip.power": [
   "EU comes from the owner's Nexus network",
@@ -35,9 +35,9 @@
   "他们留下了笔记。大多是警告"
  ],
  "typeomega.machine.precursor_science_nexus.tooltip.detail": [
-  "Scans Assembly Line research in bulk, up to %s data sticks or orbs at once",
-  "Escaneia em massa a pesquisa da Assembly Line, até %s data sticks ou orbes de uma vez",
-  "批量扫描装配线研究，一次最多 %s 个数据棒或数据球"
+  "Scans research from phase 1; phase 3 unlocks Quantum Computation, phase 4 runs 4x faster, up to %s parallel",
+  "Escaneia pesquisas desde a fase 1; a fase 3 libera Computação Quântica e a fase 4 acelera 4x, até %s de paralelo",
+  "第 1 阶段扫描研究；第 3 阶段解锁量子计算，第 4 阶段四倍速，最高 %s 并行"
  ],
  "typeomega.precursor_science_nexus.ui.manual_title": [
   "Field manual",

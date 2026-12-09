@@ -35,6 +35,8 @@ public class EquatorialShipyardMachine extends MegaMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(
             EquatorialShipyardMachine.class, MegaMachine.MANAGED_FIELD_HOLDER);
 
+    private static final int[] THREADS = { 2, 2, 4, 6, 8 };
+
     @Persisted
     @DescSynced
     private int active = EquatorialShipyardPhysics.SLIPWAYS_PHASE_2;
@@ -43,6 +45,8 @@ public class EquatorialShipyardMachine extends MegaMachine {
     private boolean rush;
     @Persisted
     private double progressTicks;
+    @Persisted
+    private net.minecraft.nbt.CompoundTag threadData = new net.minecraft.nbt.CompoundTag();
     @Persisted
     @DescSynced
     private long crafted;
@@ -56,7 +60,8 @@ public class EquatorialShipyardMachine extends MegaMachine {
      */
     @DescSynced
     private double[] view = new double[10];
-    private final MegaRecipeEngine.Progress progress = new MegaRecipeEngine.Progress();
+    private final MegaRecipeEngine.MultiProgress progress = new MegaRecipeEngine.MultiProgress();
+    private boolean loadedThreads;
 
     public EquatorialShipyardMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
@@ -146,14 +151,20 @@ public class EquatorialShipyardMachine extends MegaMachine {
         int parallel = EquatorialShipyardPhysics.parallel(open);
         double speed = EquatorialShipyardPhysics.speed(light, rush);
         String idleReason = built == 0 ? "inner_ring" : (open == 0 ? "slipways" : "");
+        if (!loadedThreads) {
+            progress.load(threadData);
+            if (progress.slots().isEmpty() && progressTicks > 0) progress.slot(0).ticks = progressTicks;
+            loadedThreads = true;
+        }
+        int threads = THREADS[Math.max(1, Math.min(5, phases)) - 1];
         MegaRecipeEngine.Result result = new MegaRecipeEngine.Result(0, 0, "", idleReason);
         if (isWorkingEnabled() && open > 0) {
-            progress.ticks = progressTicks;
             result = MegaRecipeEngine.second(this, level, types(),
                     new MegaRecipeEngine.Limits(parallel, speed, EquatorialShipyardPhysics.euFactor(phases, rush),
-                            r -> true, MegaRecipeEngine.MAX_BATCHES, EquatorialShipyardMachine::discount),
+                            r -> true, MegaRecipeEngine.MAX_BATCHES, EquatorialShipyardMachine::discount, threads),
                     progress);
-            progressTicks = progress.ticks;
+            threadData = progress.save();
+            progressTicks = progress.slot(0).ticks;
             crafted += result.crafts();
         }
         recipe = result.recipe();
