@@ -17,6 +17,7 @@ import com.typeomega.core.mega.EraStore;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 
+import java.util.UUID;
 import java.util.List;
 
 /**
@@ -123,8 +124,12 @@ public class QsoMachine extends MegaMachine {
         var star = star();
         double mass = star == null ? 0 : star.mass;
         var era = EraStore.get(level.getServer());
-        double stock = QsoPhysics.WORLD_STOCK;
-        double left = Math.max(0, stock - era.get(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD));
+        // EN: Per-team stock (D-539): one team spending it cannot take the ending from the others.
+        // PT: Estoque por time (D-539): um time que o gaste não tira o final dos outros.
+        // ZH: 按团队计算储量（D-539）：一个团队耗尽储量不会夺走其他团队的结局。
+        UUID team = networkOwner == null ? EraStore.WORLD : networkOwner;
+        double stock = QsoPhysics.TEAM_STOCK;
+        double left = Math.max(0, stock - era.get(EraStore.NEGENTROPY_TAKEN, team));
         int k = Math.min(size, QsoPhysics.maxSize(phases));
         double shot = QsoPhysics.shot(k);
         double input = 0;
@@ -143,7 +148,7 @@ public class QsoMachine extends MegaMachine {
                 if (left > 0) {
                     double got = Math.min(left, QsoPhysics.yield(k));
                     if (networkOwner != null) era.add(EraStore.NEGENTROPY, networkOwner, got);
-                    era.add(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD, got);
+                    era.add(EraStore.NEGENTROPY_TAKEN, team, got);
                     left -= got;
                 } else if (!ended && finalArmed) {
                     end(level, era);

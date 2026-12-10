@@ -32,6 +32,10 @@ public final class MegaRecipeEngine {
 
     /** At most this many batches per second across all threads, so a fast recipe cannot hold the server. */
     public static final int MAX_BATCHES = 64;
+    // EN: Parallel ceiling for every era (D-539): past it, scale comes from exclusive recipes, not bigger numbers.
+    // PT: Teto de paralelos em qualquer era (D-539): dali em diante a escala vem de receita exclusiva, não de número.
+    // ZH: 所有纪元的并行上限（D-539）：超过之后，规模来自专属配方，而不是更大的数字。
+    public static final long MAX_PARALLEL = 65_536;
 
     private MegaRecipeEngine() {}
 
@@ -91,6 +95,10 @@ public final class MegaRecipeEngine {
 
     public record Limits(long parallel, double speed, double euFactor, Predicate<GTRecipe> allowed, int maxBatches,
                          java.util.function.ToDoubleFunction<GTRecipe> recipeEu, int threads) {
+
+        public Limits {
+            parallel = Math.min(parallel, MAX_PARALLEL);
+        }
 
         public Limits(long parallel, double speed, double euFactor, Predicate<GTRecipe> allowed, int maxBatches,
                       java.util.function.ToDoubleFunction<GTRecipe> recipeEu) {

@@ -37,7 +37,7 @@ final class QsoTestRig {
         var kind = star.kind;
         double mass = star.mass;
         var era = EraStore.get(server);
-        double taken = era.get(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD);
+        
         double done = era.get(EraStore.FINAL_DONE, EraStore.WORLD);
         try {
             MegaMachine.anyDimensionForTests = true;
@@ -48,14 +48,15 @@ final class QsoTestRig {
             m.onStructureFormed();
             UUID owner = UUID.randomUUID();
             StellarEngineTestRig.power(helper, owner);
-            era.set(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD, 0);
+            era.set(EraStore.NEGENTROPY_TAKEN, owner, 0);
             m.setSize(0);
             for (int i = 0; i < 200 && m.shots() == 0; i++) m.testSecond(owner);
             helper.assertTrue(m.shots() > 0 && era.get(EraStore.NEGENTROPY, owner) > 0,
                     "it fires and harvests " + "negentropy: " + m.shots());
             MegaTestRig.lit(helper, m, "shot", "quasar_jet_n", "quasar_jet_s");
-            // The world's stock spent without arming the final shot: firing leaves the campaign unended.
-            era.set(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD, QsoPhysics.WORLD_STOCK);
+            helper.assertTrue(era.get(EraStore.NEGENTROPY_TAKEN, owner) > 0, "the harvest is counted on the team (D-539)");
+            // The team's stock spent without arming the final shot: firing leaves the campaign unended.
+            era.set(EraStore.NEGENTROPY_TAKEN, owner, QsoPhysics.TEAM_STOCK);
             long before = m.shots();
             for (int i = 0; i < 200 && m.shots() == before; i++) m.testSecond(owner);
             helper.assertTrue(m.shots() > before && !m.ended(), "unarmed shot keeps playing without ending");
@@ -70,7 +71,6 @@ final class QsoTestRig {
             MegaMachine.anyDimensionForTests = false;
             star.kind = kind;
             star.mass = mass;
-            era.set(EraStore.NEGENTROPY_TAKEN, EraStore.WORLD, taken);
             era.set(EraStore.FINAL_DONE, EraStore.WORLD, done);
         }
     }

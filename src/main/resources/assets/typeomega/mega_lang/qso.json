@@ -5,9 +5,9 @@
   "类星体湮灭炮"
  ],
  "typeomega.qso.state": [
-  "Capacitor %s, world stock %s",
-  "Capacitor %s, estoque do mundo %s",
-  "电容 %s，世界储量 %s"
+  "Capacitor %s, team stock %s",
+  "Capacitor %s, estoque do time %s",
+  "电容 %s，团队储量 %s"
  ],
  "typeomega.qso.final_broadcast": [
   "The Quasi-Stellar Obliterator fires its celebratory final shot! Campaign complete — the universe remains yours to command.",
@@ -50,9 +50,9 @@
   "负熵"
  ],
  "typeomega.qso.ui.stock": [
-  "World stock",
-  "Estoque do mundo",
-  "世界储量"
+  "Team stock",
+  "Estoque do time",
+  "团队储量"
  ],
  "typeomega.qso.ui.hole": [
   "%s M☉",

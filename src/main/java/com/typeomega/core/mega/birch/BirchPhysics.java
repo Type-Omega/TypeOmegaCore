@@ -1,5 +1,7 @@
 package com.typeomega.core.mega.birch;
 
+import com.typeomega.core.mega.common.MegaRecipeEngine;
+
 /**
  * Physics of the Birch World (D-331, D-446 A5), the Causal era (D-312): a concentric shell habitat round a black hole
  * whose layers house inhabitants and district slots for modules, while the hole's rotating interior allows closed
@@ -45,7 +47,7 @@ public final class BirchPhysics {
     }
 
     public static int parallel(int modules) {
-        return PARALLEL_PER_MODULE * Math.max(0, modules);
+        return (int) Math.min(MegaRecipeEngine.MAX_PARALLEL, (long) PARALLEL_PER_MODULE * Math.max(0, modules));
     }
 
     /** The debt the shells can hold: more layers and a heavier hole hold more. */

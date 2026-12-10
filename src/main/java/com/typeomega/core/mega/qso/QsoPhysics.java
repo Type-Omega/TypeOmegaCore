@@ -9,7 +9,7 @@ package com.typeomega.core.mega.qso;
  * The capacitor leaks 1 % of its charge a second, so it saturates at (input / 0.01): bigger shots need a heavier
  * hole.</li>
  * <li>Each shot pays a fixed aiming cost; what is left is ordered energy fired against the 2.7 K sky, harvested as
- * negentropy. The world holds a finite stock of it ({@link #WORLD_STOCK}), shared by all players.</li>
+ * negentropy. Each team (Nexus network owner) has its own finite stock ({@link #TEAM_STOCK}, D-539).</li>
  * </ul>
  */
 public final class QsoPhysics {
@@ -20,7 +20,7 @@ public final class QsoPhysics {
     // EN: Negentropy units the whole world can harvest; the last shot after that ends the game (D-312/D-332).
     // PT: Unidades de negentropia que o mundo inteiro pode colher; o tiro seguinte encerra o jogo (D-312/D-332).
     // ZH: 整个世界可收集的负熵单位；耗尽后的下一发终结游戏（D-312/D-332）。
-    public static final double WORLD_STOCK = 100_000;
+    public static final double TEAM_STOCK = 100_000;
 
     private QsoPhysics() {}
 
