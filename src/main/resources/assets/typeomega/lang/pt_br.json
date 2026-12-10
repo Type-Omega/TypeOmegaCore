@@ -1786,5 +1786,17 @@
   "typeomega.tooltip.batch.threads": "Threads de receitas simultâneas: %s (fase 1) a %s (fase 5)",
   "typeomega.mega.ui.kpi.threads": "Threads",
   "typeomega.qso.ui.arm_final": "Armar Final",
-  "typeomega.qso.ui.armed": "Final Armado"
+  "typeomega.qso.ui.armed": "Final Armado",
+  "material.typeomega.sodium_tungstate": "Tungstato de Sódio",
+  "material.typeomega.ammonium_paratungstate": "Paratungstato de Amônio",
+  "material.typeomega.tungsten_trioxide": "Trióxido de Tungstênio",
+  "material.typeomega.lithium_sulfate": "Sulfato de Lítio",
+  "material.typeomega.lithium_carbonate": "Carbonato de Lítio",
+  "material.typeomega.oxalic_acid": "Ácido Oxálico",
+  "material.typeomega.rare_earth_leach": "Lixívia de Terras Raras",
+  "material.typeomega.rare_earth_sulfate": "Sulfato de Terras Raras",
+  "material.typeomega.rare_earth_oxalate": "Oxalato de Terras Raras",
+  "material.typeomega.rare_earth_oxide": "Óxido de Terras Raras",
+  "material.typeomega.blister_copper": "Cobre Blister",
+  "material.typeomega.anode_slime": "Lama Anódica"
 }

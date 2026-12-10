@@ -1786,5 +1786,17 @@
   "typeomega.tooltip.batch.threads": "并行配方线程：%s（第1阶段）至 %s（第5阶段）",
   "typeomega.mega.ui.kpi.threads": "线程",
   "typeomega.qso.ui.arm_final": "武装终击",
-  "typeomega.qso.ui.armed": "终击就绪"
+  "typeomega.qso.ui.armed": "终击就绪",
+  "material.typeomega.sodium_tungstate": "钨酸钠",
+  "material.typeomega.ammonium_paratungstate": "仲钨酸铵",
+  "material.typeomega.tungsten_trioxide": "三氧化钨",
+  "material.typeomega.lithium_sulfate": "硫酸锂",
+  "material.typeomega.lithium_carbonate": "碳酸锂",
+  "material.typeomega.oxalic_acid": "草酸",
+  "material.typeomega.rare_earth_leach": "稀土浸出液",
+  "material.typeomega.rare_earth_sulfate": "稀土硫酸盐",
+  "material.typeomega.rare_earth_oxalate": "稀土草酸盐",
+  "material.typeomega.rare_earth_oxide": "稀土氧化物",
+  "material.typeomega.blister_copper": "粗铜",
+  "material.typeomega.anode_slime": "阳极泥"
 }

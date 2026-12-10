@@ -72,7 +72,10 @@ public final class ChemRouteRemovals {
             // PT: Madeira: a receita de retorta no Coke Oven substitui a do GTCEu; o Pyrolyse Oven do MV mantém as
             // receitas de tora como a rota eficiente da madeira (D-345).
             // ZH: 木材：焦炉干馏配方取代 GTCEu 的配方；MV 热解炉保留原木配方，作为高效木材路线（D-345）。
-            "gtceu:coke_oven/log_to_charcoal");
+            "gtceu:coke_oven/log_to_charcoal",
+            // Borosilicate: boric acid from the Zip-D line replaces raw boron dust (D-538)
+            "gtceu:mixer/borosilicate_dust",
+            "gtceu:alloy_blast_smelter/borosilicate_glass");
 
     private ChemRouteRemovals() {}
 
