@@ -1,5 +1,4 @@
 {
-  "typeomega:phase_matrix_deposit": "相位基质矿脉",
   "item.typeomega.asbestos_diaphragm": "石棉隔膜",
   "item.typeomega.carbon_anode": "碳阳极",
   "material.typeomega.alumina": "氧化铝",
@@ -7,7 +6,6 @@
   "material.typeomega.cell_liquor": "电解液",
   "material.typeomega.conductive_alloy": "导电合金",
   "material.typeomega.cryolite": "冰晶石",
-  "material.typeomega.phase_matrix": "相位基质",
   "material.typeomega.pulsating_alloy": "脉冲合金",
   "material.typeomega.sodium_aluminate": "铝酸钠",
   "material.typeomega.vanadium_pentoxide": "五氧化二钒",

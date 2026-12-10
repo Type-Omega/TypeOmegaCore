@@ -113,6 +113,10 @@ public final class ProgressionGates {
                 .inputItems(CustomTags.HV_CIRCUITS, 2)
                 .inputItems(TagPrefix.plate, GTMaterials.EnderEye, 2)
                 .inputItems(TagPrefix.frameGt, GTMaterials.StainlessSteel)
+                // EN: Conductive Alloy carries the wireless link (D-537).
+                // PT: A Conductive Alloy leva o link sem fio (D-537).
+                // ZH: 导电合金承载无线链路（D-537）。
+                .inputItems(TagPrefix.wireGtQuadruple, com.typeomega.core.data.TypeOmegaAlloys.CONDUCTIVE_ALLOY, 4)
                 .outputItems(new ItemStack(
                         ForgeRegistries.ITEMS.getValue(new ResourceLocation("gtna", "nexus_flux_matrix"))))
                 .duration(400).EUt(GTValues.VA[GTValues.HV]).save(provider);

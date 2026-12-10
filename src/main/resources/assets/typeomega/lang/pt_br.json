@@ -1,5 +1,4 @@
 {
-  "typeomega:phase_matrix_deposit": "Depósito de Matriz de Fase",
   "item.typeomega.asbestos_diaphragm": "Diafragma de Amianto",
   "item.typeomega.carbon_anode": "Anodo de Carbono",
   "material.typeomega.alumina": "Alumina",
@@ -7,7 +6,6 @@
   "material.typeomega.cell_liquor": "Licor de Célula",
   "material.typeomega.conductive_alloy": "Liga Condutiva",
   "material.typeomega.cryolite": "Criolita",
-  "material.typeomega.phase_matrix": "Matriz de Fase",
   "material.typeomega.pulsating_alloy": "Liga Pulsante",
   "material.typeomega.sodium_aluminate": "Aluminato de Sódio",
   "material.typeomega.vanadium_pentoxide": "Pentóxido de Vanádio",

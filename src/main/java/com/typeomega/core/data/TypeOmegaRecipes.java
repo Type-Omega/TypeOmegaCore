@@ -25,11 +25,14 @@ public final class TypeOmegaRecipes {
                 .outputItems(TagPrefix.ingot, TypeOmegaAlloys.PULSATING_ALLOY)
                 .duration(300).EUt(7).save(provider);
 
-        GTRecipeTypes.ALLOY_SMELTER_RECIPES.recipeBuilder(TypeOmegaMod.id("pulsating_alloy_from_phase_dust"))
+        // EN: Mob-free route (pillar 2) now that the phase matrix ore is gone (D-537); slower than the pearl.
+        // PT: Rota sem mob (pilar 2) agora que o minério de matriz de fase saiu (D-537); mais lenta que a pérola.
+        // ZH: 相位基质矿移除后（D-537）的无怪物路线（支柱 2）；比末影珍珠路线慢。
+        GTRecipeTypes.ALLOY_SMELTER_RECIPES.recipeBuilder(TypeOmegaMod.id("pulsating_alloy_from_redstone"))
                 .inputItems(TagPrefix.ingot, GTMaterials.Iron)
-                .inputItems(TagPrefix.dustImpure, TypeOmegaAlloys.PHASE_MATRIX)
+                .inputItems(TagPrefix.dust, GTMaterials.Redstone, 4)
                 .outputItems(TagPrefix.ingot, TypeOmegaAlloys.PULSATING_ALLOY)
-                .duration(300).EUt(7).save(provider);
+                .duration(600).EUt(7).save(provider);
 
         GTRecipeTypes.ALLOY_SMELTER_RECIPES.recipeBuilder(TypeOmegaMod.id("conductive_alloy_from_pulsating_alloy"))
                 .inputItems(TagPrefix.ingot, GTMaterials.RedAlloy)

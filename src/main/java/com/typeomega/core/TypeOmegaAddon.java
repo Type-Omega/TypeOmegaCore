@@ -11,7 +11,6 @@ import com.typeomega.core.data.TypeOmegaAgroRecipes;
 import com.typeomega.core.data.TypeOmegaBeeRecipes;
 import com.typeomega.core.data.TypeOmegaExtraFormRecipes;
 import com.typeomega.core.data.TypeOmegaExtraForms;
-import com.typeomega.core.data.TypeOmegaPhaseOres;
 import com.typeomega.core.data.TypeOmegaRecipes;
 
 import java.util.function.Consumer;
@@ -46,6 +45,7 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.chem.ChemRecipes.addRecipes(provider);
         com.typeomega.core.route.RouteRecipes.addRecipes(provider);
         com.typeomega.core.route.ProgressionGates.addRecipes(provider);
+        com.typeomega.core.route.Type0ComponentGates.addRecipes(provider);
         com.typeomega.core.route.SteamManufacturerGates.addRecipes(provider);
         com.typeomega.core.route.FamilyHulls.addRecipes(provider);
         com.typeomega.core.route.AE2Gates.addRecipes(provider);
@@ -66,6 +66,7 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.chem.ChemRouteRemovals.removeRecipes(consumer);
         com.typeomega.core.route.RouteRemovals.removeRecipes(consumer);
         com.typeomega.core.route.ProgressionGates.removeRecipes(consumer);
+        com.typeomega.core.route.Type0ComponentGates.removeRecipes(consumer);
         com.typeomega.core.route.SteamManufacturerGates.removeRecipes(consumer);
         com.typeomega.core.route.FamilyHulls.removeRecipes(consumer);
         com.typeomega.core.route.NanoCircuits.removeRecipes(consumer);
@@ -74,7 +75,6 @@ public final class TypeOmegaAddon implements IGTAddon {
 
     @Override
     public void registerOreVeins() {
-        TypeOmegaPhaseOres.register();
         com.typeomega.core.data.TypeOmegaEndVeins.register();
         com.typeomega.core.data.TypeOmegaOverworldVeins.register();
     }

@@ -245,7 +245,6 @@
   "material.typeomega.lithium_carbonate": "Lithium Carbonate",
   "material.typeomega.lithium_sulfate": "Lithium Sulfate",
   "material.typeomega.oxalic_acid": "Oxalic Acid",
-  "material.typeomega.phase_matrix": "Phase Matrix",
   "material.typeomega.pig_iron": "Pig Iron",
   "material.typeomega.polysilicon": "Polysilicon",
   "material.typeomega.pulsating_alloy": "Pulsating Alloy",
@@ -1797,6 +1796,5 @@
   "typeomega.yggdrasil.ui.manual_title": "Field manual - Yggdrasil Orchid",
   "typeomega.yggdrasil.ui.speed": "x%s · growth %s",
   "typeomega:certus_quartz_vein_ow": "Certus Quartz Vein",
-  "typeomega:phase_matrix_deposit": "Phase Matrix Deposit",
   "typeomega:sphalerite_stibnite_vein_ow": "Sphalerite and Stibnite Vein"
 }

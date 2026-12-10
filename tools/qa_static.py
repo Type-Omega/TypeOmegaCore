@@ -15,8 +15,6 @@ MACHINE_TEXTURES = ASSETS / "textures/block/machines"
 REQUIRED_MATERIALS = {
     "material.typeomega.pulsating_alloy",
     "material.typeomega.conductive_alloy",
-    "material.typeomega.phase_matrix",
-    "typeomega:phase_matrix_deposit",
 }
 
 

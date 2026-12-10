@@ -11,12 +11,12 @@ import com.typeomega.core.TypeOmegaMod;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.DISABLE_DECOMPOSITION;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.GENERATE_FRAME;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.GENERATE_PLATE;
+import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.GENERATE_ROD;
 
 public final class TypeOmegaAlloys {
 
     public static Material PULSATING_ALLOY;
     public static Material CONDUCTIVE_ALLOY;
-    public static Material PHASE_MATRIX;
     /** What leaves a diaphragm cell: dilute caustic soda still carrying salt. */
     public static Material CELL_LIQUOR;
     // Chemistry slice 02 (MV): Bayer and Hall-Heroult, the Contact process
@@ -29,20 +29,12 @@ public final class TypeOmegaAlloys {
     private TypeOmegaAlloys() {}
 
     public static void register() {
-        PHASE_MATRIX = new Material.Builder(TypeOmegaMod.id("phase_matrix"))
-                .dust()
-                .ore()
-                .color(0x53BFC0)
-                .iconSet(TypeOmegaMaterialIconSets.PHASE_CRYSTAL)
-                .flags(DISABLE_DECOMPOSITION)
-                .buildAndRegister();
-
         PULSATING_ALLOY = new Material.Builder(TypeOmegaMod.id("pulsating_alloy"))
                 .ingot()
                 .liquid(new FluidBuilder().customStill().disableColor())
                 .color(0x6AE26E)
                 .iconSet(MaterialIconSet.METALLIC)
-                .flags(DISABLE_DECOMPOSITION, GENERATE_PLATE, GENERATE_FRAME)
+                .flags(DISABLE_DECOMPOSITION, GENERATE_PLATE, GENERATE_FRAME, GENERATE_ROD)
                 .buildAndRegister();
 
         CONDUCTIVE_ALLOY = new Material.Builder(TypeOmegaMod.id("conductive_alloy"))

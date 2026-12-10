@@ -7,6 +7,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import com.typeomega.core.TypeOmegaMod;
+import com.typeomega.core.route.Type0ComponentGates;
 
 import java.util.List;
 
@@ -45,6 +46,22 @@ public final class Type0LineGameTests {
         var manager = h.getLevel().getServer().getRecipeManager();
         var missing = LINES.stream().map(ResourceLocation::new).filter(id -> manager.byKey(id).isEmpty()).toList();
         h.assertTrue(missing.isEmpty(), "Type 0 closing lines missing: " + missing);
+        h.succeed();
+    }
+
+    @GameTest(template = "qa_empty_5x5", batch = "type0_lines", timeoutTicks = 20)
+    public static void pulsatingComponentsReplaceGtceuOnes(GameTestHelper h) {
+        var manager = h.getLevel().getServer().getRecipeManager();
+        var present = Type0ComponentGates.ids().stream().filter(id -> manager.byKey(id).isPresent()).toList();
+        var ours = List.of("emitter_lv", "sensor_lv", "emitter_mv", "sensor_mv", "field_generator_mv");
+        var missing = ours.stream().filter(n -> manager.byKey(TypeOmegaMod.id("shaped/" + n)).isEmpty()
+                || manager.byKey(TypeOmegaMod.id("assembler/" + n)).isEmpty()).toList();
+        var phase = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKeys().stream()
+                .filter(k -> k.getNamespace().equals(TypeOmegaMod.MOD_ID) && k.getPath().contains("phase_matrix"))
+                .toList();
+        h.assertTrue(present.isEmpty(), "GTCEu component recipes still loaded: " + present);
+        h.assertTrue(missing.isEmpty(), "Pulsating component recipes missing: " + missing);
+        h.assertTrue(phase.isEmpty(), "phase matrix items still registered: " + phase);
         h.succeed();
     }
 }
