@@ -13,7 +13,7 @@ import com.typeomega.core.mega.common.BatchMegaMachine;
 import java.util.List;
 
 /**
- * Precursor Science Nexus (D-500, D-534, D-535): runs Scanner research in bulk (F1-F2), unlocks
+ * Precursor Science Nexus (D-500, D-536, D-535): runs Scanner research in bulk (F1-F2), unlocks
  * {@link TypeOmegaRecipeTypes#QUANTUM_COMPUTATION} at phase 3, 4x speed at phase 4, and up to 8 threads at phase 5.
  */
 public class PrecursorScienceNexusMachine extends BatchMegaMachine {
@@ -79,9 +79,9 @@ public class PrecursorScienceNexusMachine extends BatchMegaMachine {
 
     @Override
     protected boolean recipeAllowed(GTRecipe recipe, int builtPhases) {
-        // EN: Quantum Computation unlocks once phase 3 is built (D-534/D-535).
-        // PT: Computação Quântica desbloqueia a partir da fase 3 construída (D-534/D-535).
-        // ZH: 量子计算在第 3 阶段建成后解锁（D-534/D-535）。
+        // EN: Quantum Computation unlocks once phase 3 is built (D-536/D-535).
+        // PT: Computação Quântica desbloqueia a partir da fase 3 construída (D-536/D-535).
+        // ZH: 量子计算在第 3 阶段建成后解锁（D-536/D-535）。
         return builtPhases >= 3 || recipe.getType() != TypeOmegaRecipeTypes.QUANTUM_COMPUTATION;
     }
 }

@@ -20,13 +20,13 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * // EN: MegaRecipeEngine v2 (D-534): runs one or more distinct GTCEu recipes concurrently in threads.
+ * // EN: MegaRecipeEngine v2 (D-536): runs one or more distinct GTCEu recipes concurrently in threads.
  * // EN: Each thread gets 20 * speed ticks per second, runs batches of up to `parallel` items/fluids,
  * // EN: and settles EU directly with the owner's Nexus network.
- * // PT: MegaRecipeEngine v2 (D-534): roda uma ou mais receitas distintas em paralelo (threads).
+ * // PT: MegaRecipeEngine v2 (D-536): roda uma ou mais receitas distintas em paralelo (threads).
  * // PT: Cada thread recebe 20 * speed ticks por segundo, executa lotes de até `parallel`,
  * // PT: e quita o EU direto na rede Nexus do dono.
- * // ZH: MegaRecipeEngine v2（D-534）：在多线程中同时运行一个或多个不同配方，每个线程按 20*speed 推进并直接在 Nexus 网络结算 EU。
+ * // ZH: MegaRecipeEngine v2（D-536）：在多线程中同时运行一个或多个不同配方，每个线程按 20*speed 推进并直接在 Nexus 网络结算 EU。
  */
 public final class MegaRecipeEngine {
 
@@ -44,7 +44,7 @@ public final class MegaRecipeEngine {
         public String last = "";
     }
 
-    /** Independent progress slots for multi-thread megastructures (D-534). */
+    /** Independent progress slots for multi-thread megastructures (D-536). */
     public static final class MultiProgress {
 
         private final List<Progress> slots = new ArrayList<>();

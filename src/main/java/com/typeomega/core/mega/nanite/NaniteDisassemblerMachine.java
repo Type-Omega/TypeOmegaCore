@@ -10,7 +10,7 @@ import com.typeomega.core.mega.common.BatchMegaMachine;
 import java.util.List;
 
 /**
- * Nanite Disassembler (D-528, D-534): reverse-assembles complex components across up to 8 threads / 8,192
+ * Nanite Disassembler (D-528, D-536): reverse-assembles complex components across up to 8 threads / 8,192
  * parallels, with 50% EU cut at phase 4 and 4x speed at phase 5.
  */
 public class NaniteDisassemblerMachine extends BatchMegaMachine {

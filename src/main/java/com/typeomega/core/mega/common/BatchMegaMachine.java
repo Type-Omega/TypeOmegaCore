@@ -16,11 +16,11 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.List;
 
 /**
- * // EN: Base for D-500/D-528/D-534 batch megastructures: runs {@link MegaRecipeEngine} v2 with
+ * // EN: Base for D-500/D-528/D-536 batch megastructures: runs {@link MegaRecipeEngine} v2 with
  * // EN: era-scaled parallels, per-phase threads, and qualitative phase unlocks (speed, EU, recipes).
- * // PT: Base das megaestruturas em lote (D-500/D-528/D-534): roda {@link MegaRecipeEngine} v2 com
+ * // PT: Base das megaestruturas em lote (D-500/D-528/D-536): roda {@link MegaRecipeEngine} v2 com
  * // PT: paralelos escalados por era, threads por fase e desbloqueios qualitativos por fase.
- * // ZH: 批量巨构基类（D-500/D-528/D-534）：运行支持时代并行、分阶段多线程与阶段质变解锁的 MegaRecipeEngine v2。
+ * // ZH: 批量巨构基类（D-500/D-528/D-536）：运行支持时代并行、分阶段多线程与阶段质变解锁的 MegaRecipeEngine v2。
  */
 public abstract class BatchMegaMachine extends MegaMachine {
 

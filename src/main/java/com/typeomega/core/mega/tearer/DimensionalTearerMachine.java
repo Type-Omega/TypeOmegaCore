@@ -10,7 +10,7 @@ import com.typeomega.core.mega.common.BatchMegaMachine;
 import java.util.List;
 
 /**
- * Dimensional Tearer (D-528, D-534): synthesizes Plasma Forge catalysts across up to 8 threads / 4,096
+ * Dimensional Tearer (D-528, D-536): synthesizes Plasma Forge catalysts across up to 8 threads / 4,096
  * parallels, with 50% EU cut at phase 3 and 2x speed at phase 4.
  */
 public class DimensionalTearerMachine extends BatchMegaMachine {

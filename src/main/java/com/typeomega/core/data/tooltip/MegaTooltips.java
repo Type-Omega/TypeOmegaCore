@@ -386,7 +386,7 @@ public final class MegaTooltips {
         return finish(b, id);
     }
 
-    /** The D-500/D-528/D-534 ports: distinct concurrent recipe threads with era-scaled batch parallels. */
+    /** The D-500/D-528/D-536 ports: distinct concurrent recipe threads with era-scaled batch parallels. */
     private static List<Component> batch(String id, String type,
                                          List<com.gregtechceu.gtceu.api.recipe.GTRecipeType> runs,
                                          long parallelF1, long parallelF5, int threadsF1, int threadsF5) {

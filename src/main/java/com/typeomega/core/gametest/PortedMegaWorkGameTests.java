@@ -134,7 +134,7 @@ public final class PortedMegaWorkGameTests {
                 });
     }
 
-    /** The Automated Stripmine locks Bedrock Drilling until phase 3 (D-534). */
+    /** The Automated Stripmine locks Bedrock Drilling until phase 3 (D-536). */
     @GameTest(template = TEMPLATE, batch = "ported_megas_work", timeoutTicks = 1200)
     public static void automatedStripmineLocksBedrockUntilPhase3(GameTestHelper helper) {
         works(helper, TypeOmegaMegastructures.AUTOMATED_STRIPMINE, TypeOmegaMegastructures.AUTOMATED_STRIPMINE_DEF, 48,
@@ -154,7 +154,7 @@ public final class PortedMegaWorkGameTests {
                 });
     }
 
-    /** At phase 3+, the Automated Stripmine unlocks Bedrock Drilling Rig and 2 threads (D-534). */
+    /** At phase 3+, the Automated Stripmine unlocks Bedrock Drilling Rig and 2 threads (D-536). */
     @GameTest(template = TEMPLATE, batch = "ported_megas_work", timeoutTicks = 1200)
     public static void automatedStripmineDrillsBedrockium(GameTestHelper helper) {
         works(helper, TypeOmegaMegastructures.AUTOMATED_STRIPMINE, TypeOmegaMegastructures.AUTOMATED_STRIPMINE_DEF, 51,
@@ -174,7 +174,7 @@ public final class PortedMegaWorkGameTests {
                 3);
     }
 
-    /** Multi-thread execution: Nanite Disassembler at phase 2 runs two distinct recipes concurrently (D-534). */
+    /** Multi-thread execution: Nanite Disassembler at phase 2 runs two distinct recipes concurrently (D-536). */
     @GameTest(template = TEMPLATE, batch = "ported_megas_work", timeoutTicks = 1200)
     public static void naniteDisassemblerRunsMultipleThreads(GameTestHelper helper) {
         works(helper, TypeOmegaMegastructures.NANITE_DISASSEMBLER, TypeOmegaMegastructures.NANITE_DISASSEMBLER_DEF, 52,

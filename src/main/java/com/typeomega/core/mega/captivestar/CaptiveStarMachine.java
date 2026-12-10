@@ -13,7 +13,7 @@ import com.typeomega.core.mega.common.BatchMegaMachine;
 import java.util.List;
 
 /**
- * Captive Star (D-500, D-534): burns up to 4 plasma fuels concurrently with phase bonuses (+15% EU at F2,
+ * Captive Star (D-500, D-536): burns up to 4 plasma fuels concurrently with phase bonuses (+15% EU at F2,
  * +30% EU at F4, 2x throughput at F5).
  */
 public class CaptiveStarMachine extends BatchMegaMachine {

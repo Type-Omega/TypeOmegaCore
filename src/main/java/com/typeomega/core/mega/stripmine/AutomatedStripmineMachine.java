@@ -13,7 +13,7 @@ import com.typeomega.core.mega.common.BatchMegaMachine;
 import java.util.List;
 
 /**
- * Automated Stripmine (D-500, D-534): opens Type I with Electric Void Mining (F1-F2),
+ * Automated Stripmine (D-500, D-536): opens Type I with Electric Void Mining (F1-F2),
  * unlocking Bedrock Drilling Rig and a 20% EU cut at phase 3, double speed at phase 4,
  * and up to 4 concurrent threads / 2,048 parallels at phase 5.
  */
@@ -86,9 +86,9 @@ public class AutomatedStripmineMachine extends BatchMegaMachine {
 
     @Override
     protected boolean recipeAllowed(GTRecipe recipe, int builtPhases) {
-        // EN: Phase 1-2 run Electric Void Mining only; Phase 3 unlocks Bedrock Drilling Rig (D-534).
-        // PT: Fases 1-2 rodam apenas Mineração do Vazio Elétrica; a Fase 3 libera Bedrock Drilling Rig (D-534).
-        // ZH: 第 1-2 阶段仅运行电力虚空采矿；第 3 阶段解锁基岩钻井平台（D-534）。
+        // EN: Phase 1-2 run Electric Void Mining only; Phase 3 unlocks Bedrock Drilling Rig (D-536).
+        // PT: Fases 1-2 rodam apenas Mineração do Vazio Elétrica; a Fase 3 libera Bedrock Drilling Rig (D-536).
+        // ZH: 第 1-2 阶段仅运行电力虚空采矿；第 3 阶段解锁基岩钻井平台（D-536）。
         return builtPhases >= 3 || recipe.getType() != GTNAGtoMegaRecipeTypes.BEDROCK_DRILLING_RIG_RECIPES;
     }
 }

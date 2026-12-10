@@ -20,7 +20,7 @@ import com.typeomega.core.mega.system.StarPhysics.Kind;
 import java.util.List;
 
 /**
- * Controller of the Quasi-Stellar Obliterator (D-332, D-534): charges a capacitor from its system's quasar and the
+ * Controller of the Quasi-Stellar Obliterator (D-332, D-536): charges a capacitor from its system's quasar and the
  * Nexus network, fires it, and harvests negentropy from the world's finite stock. Once the stock is spent, the
  * player may arm the celebratory final shot; the world and machine remain playable afterwards.
  */
@@ -157,9 +157,9 @@ public class QsoMachine extends MegaMachine {
     }
 
     /**
-     * // EN: Celebratory campaign completion (D-534): marks FINAL_DONE and broadcasts, keeping the world playable.
-     * // PT: Fechamento celebratório da campanha (D-534): marca FINAL_DONE e anuncia, mantendo o mundo jogável.
-     * // ZH: 庆典式通关结算（D-534）：记录 FINAL_DONE 并全服公告，世界与设备仍可继续游玩。
+     * // EN: Celebratory campaign completion (D-536): marks FINAL_DONE and broadcasts, keeping the world playable.
+     * // PT: Fechamento celebratório da campanha (D-536): marca FINAL_DONE e anuncia, mantendo o mundo jogável.
+     * // ZH: 庆典式通关结算（D-536）：记录 FINAL_DONE 并全服公告，世界与设备仍可继续游玩。
      */
     private void end(ServerLevel level, EraStore era) {
         ended = true;
