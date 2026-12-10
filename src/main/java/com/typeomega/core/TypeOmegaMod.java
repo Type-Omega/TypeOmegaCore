@@ -105,6 +105,8 @@ public final class TypeOmegaMod {
             net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                     net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
                     com.typeomega.core.mega.common.client.MegaRenderConfig.SPEC, "typeomega-mega-client.toml");
+            MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.title.TitleScene::onDrag);
+            MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.title.TitleScene::onScroll);
             if (com.typeomega.core.mega.TypeOmegaMegastructures.available()) {
                 // The dynamic render type has to exist before the machine models load.
                 var ignored = com.typeomega.core.mega.common.client.MegaRenderer.Render.TYPE;

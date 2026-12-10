@@ -1796,5 +1796,8 @@
   "material.typeomega.rare_earth_oxalate": "稀土草酸盐",
   "material.typeomega.rare_earth_oxide": "稀土氧化物",
   "material.typeomega.blister_copper": "粗铜",
-  "material.typeomega.anode_slime": "阳极泥"
+  "material.typeomega.anode_slime": "阳极泥",
+  "typeomega.config.title_scene": "实时 3D 标题界面",
+  "typeomega.config.title_mega": "标题界面巨构",
+  "typeomega.config.title_lite": "轻量标题界面"
 }

@@ -130,6 +130,49 @@ public final class MegaPreview {
         }
     }
 
+    /**
+     * Draws a megastructure with no machine behind it (the title screen): the structure and its real effects, grid
+     * axes as stored, pivot at the origin of {@code modelView}.
+     */
+    public static void renderStandalone(com.typeomega.core.mega.common.MegaFxSource src, Matrix4f modelView,
+                                        Matrix4f projection, double seconds) {
+        MegaShape shape = MegaShape.get(src.shapeName());
+        if (shape == null) return;
+        var axes = new Matrix3f();
+        var still = new Matrix4f(modelView);
+        var axes4 = new Matrix4f();
+        var pivot = new Vector3f(shape.pivotX, shape.pivotY, shape.pivotZ);
+        var place = new MegaFxRenderer.Placement() {
+
+            @Override
+            public Matrix4f track(String track) {
+                return still;
+            }
+
+            @Override
+            public Vector3f pivot() {
+                return pivot;
+            }
+
+            @Override
+            public Matrix4f axes() {
+                return axes4;
+            }
+        };
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        net.minecraft.client.renderer.FogRenderer.setupNoFog();
+        MegaRenderer.drawStructure(src, still, axes, projection, seconds);
+        var fx = MegaFx.get(src.shapeName());
+        com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, false);
+        MegaFxRenderer.preview = true;
+        try {
+            if (fx != null) MegaFxRenderer.draw(src, fx, place, projection, seconds);
+        } finally {
+            MegaFxRenderer.preview = false;
+            com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, true);
+        }
+    }
+
     /** True when the screen view draws the structure from its own meshes (a shape with a grid to mesh). */
     public static boolean drawsStructure(MegaMachine m) {
         return m.shape() != null;

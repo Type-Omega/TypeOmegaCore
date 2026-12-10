@@ -14,6 +14,9 @@ public final class MegaRenderConfig {
     private static final ForgeConfigSpec.DoubleValue MEGA_LOOP_VOLUME;
     private static final ForgeConfigSpec.BooleanValue SKY_EVENTS_ENABLED;
     private static final ForgeConfigSpec.DoubleValue SKY_EVENT_INTENSITY;
+    private static final ForgeConfigSpec.BooleanValue TITLE_SCENE;
+    private static final ForgeConfigSpec.ConfigValue<String> TITLE_MEGA;
+    private static final ForgeConfigSpec.BooleanValue TITLE_LITE;
 
     static {
         var builder = new ForgeConfigSpec.Builder();
@@ -39,6 +42,18 @@ public final class MegaRenderConfig {
                 .comment("Intensity multiplier for dynamic star-system sky events.")
                 .translation("typeomega.config.sky_event_intensity")
                 .defineInRange("skyEventIntensity", 1.0, 0.0, 1.5);
+        TITLE_SCENE = builder
+                .comment("Draw a live 3D megastructure scene behind the title screen menu.")
+                .translation("typeomega.config.title_scene")
+                .define("titleScene", true);
+        TITLE_MEGA = builder
+                .comment("Megastructure shown on the title screen (a folder under typeomega_mega/).")
+                .translation("typeomega.config.title_mega")
+                .define("titleMega", "matrioshka_brain");
+        TITLE_LITE = builder
+                .comment("Light title scene for low-end devices: no Dyson swarm and no planets.")
+                .translation("typeomega.config.title_lite")
+                .define("titleLite", false);
         SPEC = builder.build();
     }
 
@@ -86,6 +101,30 @@ public final class MegaRenderConfig {
             return SKY_EVENT_INTENSITY.get().floatValue();
         } catch (IllegalStateException notLoaded) {
             return 1.0f;
+        }
+    }
+
+    public static boolean titleScene() {
+        try {
+            return TITLE_SCENE.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
+
+    public static String titleMega() {
+        try {
+            return TITLE_MEGA.get();
+        } catch (IllegalStateException notLoaded) {
+            return "matrioshka_brain";
+        }
+    }
+
+    public static boolean titleLite() {
+        try {
+            return TITLE_LITE.get();
+        } catch (IllegalStateException notLoaded) {
+            return false;
         }
     }
 }

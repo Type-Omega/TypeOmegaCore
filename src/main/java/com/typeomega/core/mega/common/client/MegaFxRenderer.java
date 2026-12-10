@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.typeomega.core.mega.common.MegaMachine;
+import com.typeomega.core.mega.common.MegaFxSource;
 import com.typeomega.core.mega.common.client.MegaFx.Effect;
 import com.typeomega.core.mega.common.client.blackhole.BlackHoleRenderer;
 import org.joml.Matrix4f;
@@ -54,7 +54,7 @@ final class MegaFxRenderer {
         return (debugMask & bit) != 0;
     }
 
-    static void draw(MegaMachine m, MegaFx fx, Placement place, Matrix4f projection, double seconds) {
+    static void draw(MegaFxSource m, MegaFx fx, Placement place, Matrix4f projection, double seconds) {
         var opaque = MegaFxShaders.fx;
         var glow = MegaFxShaders.fxAdd;
         if (opaque == null || glow == null) return;
@@ -110,7 +110,7 @@ final class MegaFxRenderer {
     private static long lastTrace;
 
     /** Debug bit 32768: logs, once a second, each shown effect's size, the camera distance to it and GL errors. */
-    private static void trace(MegaMachine m, MegaFx fx, Placement p) {
+    private static void trace(MegaFxSource m, MegaFx fx, Placement p) {
         long now = System.currentTimeMillis();
         if (now - lastTrace < 1000) return;
         lastTrace = now;
@@ -128,7 +128,7 @@ final class MegaFxRenderer {
         }
     }
 
-    private static boolean shown(MegaMachine m, Effect e) {
+    private static boolean shown(MegaFxSource m, Effect e) {
         if (e.phase() > Math.max(1, m.phases()) || e.active() && !m.isRunning()) return false;
         return m.fxLevel(e.name()) > 0;
     }
@@ -162,7 +162,7 @@ final class MegaFxRenderer {
 
     // ------------------------------------------------------------------ passes
 
-    private static void bodies(MegaMachine m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh,
+    private static void bodies(MegaFxSource m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh,
                                MegaFx fx) {
         float level = m.fxLevel(e.name()), scale = m.fxScale(e.name());
         switch (e.type()) {
@@ -225,7 +225,7 @@ final class MegaFxRenderer {
         }
     }
 
-    private static void light(MegaMachine m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh, MegaFx fx,
+    private static void light(MegaFxSource m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh, MegaFx fx,
                               float time) {
         float level = m.fxLevel(e.name()), scale = m.fxScale(e.name());
         float[] pr = e.params();
@@ -391,7 +391,7 @@ final class MegaFxRenderer {
      * The traced black hole, with the disk of the same centre and track when there is one (that disk is then drawn
      * by the hole, not flat). False when the shader is not loaded.
      */
-    private static boolean hole(MegaMachine m, Effect e, Placement p, Matrix4f proj, float level, float r, MegaFx fx,
+    private static boolean hole(MegaFxSource m, Effect e, Placement p, Matrix4f proj, float level, float r, MegaFx fx,
                                 float time) {
         var disk = diskOf(fx, e);
         float diskScale = disk == null ? 0 : m.fxScale(disk.name());
@@ -448,7 +448,7 @@ final class MegaFxRenderer {
 
     // ------------------------------------------------------------------ helpers
 
-    private static float temperature(MegaMachine m, Effect e) {
+    private static float temperature(MegaFxSource m, Effect e) {
         if (starKelvin > 0 && "star".equals(e.name())) return starKelvin;
         float t = m.fxTemperature(e.name());
         return t > 0 ? t : e.temp();

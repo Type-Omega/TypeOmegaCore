@@ -1796,5 +1796,8 @@
   "material.typeomega.rare_earth_oxalate": "Oxalato de Terras Raras",
   "material.typeomega.rare_earth_oxide": "Óxido de Terras Raras",
   "material.typeomega.blister_copper": "Cobre Blister",
-  "material.typeomega.anode_slime": "Lama Anódica"
+  "material.typeomega.anode_slime": "Lama Anódica",
+  "typeomega.config.title_scene": "Tela inicial 3D ao vivo",
+  "typeomega.config.title_mega": "Megaestrutura da tela inicial",
+  "typeomega.config.title_lite": "Tela inicial leve"
 }

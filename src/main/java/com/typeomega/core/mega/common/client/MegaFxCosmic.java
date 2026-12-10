@@ -2,7 +2,7 @@ package com.typeomega.core.mega.common.client;
 
 import net.minecraft.client.renderer.ShaderInstance;
 
-import com.typeomega.core.mega.common.MegaMachine;
+import com.typeomega.core.mega.common.MegaFxSource;
 import com.typeomega.core.mega.common.client.MegaFx.Effect;
 import com.typeomega.core.mega.common.client.MegaFxRenderer.Placement;
 import org.joml.Matrix4f;
@@ -36,7 +36,7 @@ final class MegaFxCosmic {
         draw(MegaFxMeshes.quad(), at(p, e, e.a(), new float[3], 1, 1, 1), proj, sh);
     }
 
-    static void effect(MegaMachine m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh, float level,
+    static void effect(MegaFxSource m, Effect e, Placement p, Matrix4f proj, ShaderInstance sh, float level,
                        float scale) {
         float[] pr = e.params();
         switch (e.type()) {

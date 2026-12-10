@@ -29,6 +29,7 @@
     "ae.WcwtScreenSearchKeyMixin",
     "client.GameRendererShaderPackMixin",
     "client.ItemStackModNameMixin",
+    "client.PanoramaRendererMixin",
     "client.SlotAccessor",
     "client.WindowAccessor",
     "gtna.WirelessEnergyHudOverlayMixin"

@@ -212,9 +212,9 @@ public final class MegaRenderer {
      * Every built part of {@code m} (fixed and moving) from the grid meshes, for a screen view: {@code pivotView} puts
      * the pivot in view space, {@code axes} turns grid axes into the view's block axes.
      */
-    public static void drawStructure(MegaMachine m, Matrix4f pivotView, Matrix3f axes, Matrix4f projection,
-                                     double seconds) {
-        var shape = m.shape();
+    public static void drawStructure(com.typeomega.core.mega.common.MegaFxSource m, Matrix4f pivotView,
+                                     Matrix3f axes, Matrix4f projection, double seconds) {
+        var shape = com.typeomega.core.mega.common.MegaShape.get(m.shapeName());
         var motion = MegaMotion.get(m.shapeName());
         var shader = GameRenderer.getRendertypeCutoutShader();
         if (shape == null || shader == null) return;

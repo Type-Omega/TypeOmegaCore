@@ -22,7 +22,7 @@ import org.jetbrains.annotations.VisibleForTesting;
  * place; moving pieces leave the world while it runs ({@link MegaCapture}); built on GTNA's originals (incremental
  * structure checks, Nexus network power).
  */
-public abstract class MegaMachine extends OriginalMachine implements IMachineLife {
+public abstract class MegaMachine extends OriginalMachine implements IMachineLife, MegaFxSource {
 
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(MegaMachine.class,
             OriginalMachine.MANAGED_FIELD_HOLDER);
