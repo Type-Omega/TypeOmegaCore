@@ -27,6 +27,8 @@ import com.typeomega.core.mega.suprashell.ShellPhysics;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 import com.typeomega.core.mega.yard.YardPhysics;
 import com.typeomega.core.mega.yggdrasil.YggdrasilPhysics;
+import com.typeomega.lib.tooltip.TooltipIcon;
+import com.typeomega.lib.tooltip.TooltipTheme;
 
 import java.util.List;
 
@@ -42,6 +44,7 @@ import static com.typeomega.core.data.tooltip.Fmt.times;
 import static com.typeomega.core.data.tooltip.StellarTooltips.begin;
 import static com.typeomega.core.data.tooltip.StellarTooltips.repair;
 import static com.typeomega.lib.tooltip.TooltipArg.bonus;
+import static com.typeomega.lib.tooltip.TooltipArg.casing;
 import static com.typeomega.lib.tooltip.TooltipArg.configurable;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.fluid;
@@ -52,6 +55,7 @@ import static com.typeomega.lib.tooltip.TooltipArg.mechanic;
 import static com.typeomega.lib.tooltip.TooltipArg.parallels;
 import static com.typeomega.lib.tooltip.TooltipArg.scale;
 import static com.typeomega.lib.tooltip.TooltipArg.speed;
+import static com.typeomega.lib.tooltip.TooltipArg.thread;
 import static com.typeomega.lib.tooltip.TooltipArg.time;
 import static com.typeomega.lib.tooltip.TooltipArg.value;
 
@@ -64,46 +68,46 @@ public final class MegaTooltips {
     private MegaTooltips() {}
 
     public static void register() {
-        TypeOmegaTooltips.register("assembly_yard", MegaTooltips::yard);
-        TypeOmegaTooltips.register("equatorial_shipyard", MegaTooltips::equatorialShipyard);
-        TypeOmegaTooltips.register("nidavellir", MegaTooltips::nidavellir);
-        TypeOmegaTooltips.register("neutronium_gigaforge", MegaTooltips::neutroniumGigaforge);
-        TypeOmegaTooltips.register("planetary_seeder_nexus", MegaTooltips::planetarySeederNexus);
-        TypeOmegaTooltips.register("yggdrasil", MegaTooltips::yggdrasil);
-        TypeOmegaTooltips.register("kugelblitz", MegaTooltips::kugelblitz);
-        TypeOmegaTooltips.register("hraemc", MegaTooltips::hraemc);
-        TypeOmegaTooltips.register("penrose_sphere", MegaTooltips::penroseSphere);
-        TypeOmegaTooltips.register("suprashell", MegaTooltips::suprashell);
-        TypeOmegaTooltips.register("disintegrator", MegaTooltips::disintegrator);
-        TypeOmegaTooltips.register("basement_gateway", MegaTooltips::basementGateway);
-        TypeOmegaTooltips.register("birch_world", MegaTooltips::birch);
-        TypeOmegaTooltips.register("qso", MegaTooltips::qso);
-        TypeOmegaTooltips.register("stellar_chamber", MegaTooltips::stellarChamber);
-        TypeOmegaTooltips.register("automated_stripmine", () -> batch("automated_stripmine", "miner",
+        TypeOmegaTooltips.register("assembly_yard", TooltipTheme.MEGA, MegaTooltips::yard);
+        TypeOmegaTooltips.register("equatorial_shipyard", TooltipTheme.MEGA, MegaTooltips::equatorialShipyard);
+        TypeOmegaTooltips.register("nidavellir", TooltipTheme.MEGA, MegaTooltips::nidavellir);
+        TypeOmegaTooltips.register("neutronium_gigaforge", TooltipTheme.MEGA, MegaTooltips::neutroniumGigaforge);
+        TypeOmegaTooltips.register("planetary_seeder_nexus", TooltipTheme.MEGA, MegaTooltips::planetarySeederNexus);
+        TypeOmegaTooltips.register("yggdrasil", TooltipTheme.MEGA, MegaTooltips::yggdrasil);
+        TypeOmegaTooltips.register("kugelblitz", TooltipTheme.MEGA, MegaTooltips::kugelblitz);
+        TypeOmegaTooltips.register("hraemc", TooltipTheme.MEGA, MegaTooltips::hraemc);
+        TypeOmegaTooltips.register("penrose_sphere", TooltipTheme.MEGA, MegaTooltips::penroseSphere);
+        TypeOmegaTooltips.register("suprashell", TooltipTheme.MEGA, MegaTooltips::suprashell);
+        TypeOmegaTooltips.register("disintegrator", TooltipTheme.MEGA, MegaTooltips::disintegrator);
+        TypeOmegaTooltips.register("basement_gateway", TooltipTheme.MEGA, MegaTooltips::basementGateway);
+        TypeOmegaTooltips.register("birch_world", TooltipTheme.MEGA, MegaTooltips::birch);
+        TypeOmegaTooltips.register("qso", TooltipTheme.MEGA, MegaTooltips::qso);
+        TypeOmegaTooltips.register("stellar_chamber", TooltipTheme.MEGA, MegaTooltips::stellarChamber);
+        TypeOmegaTooltips.register("automated_stripmine", TooltipTheme.MEGA, () -> batch("automated_stripmine", "miner",
                 AutomatedStripmineMachine.runs(), AutomatedStripmineMachine.parallelForPhase(1),
                 AutomatedStripmineMachine.parallelForPhase(5), AutomatedStripmineMachine.threadsForPhase(1),
                 AutomatedStripmineMachine.threadsForPhase(5)));
-        TypeOmegaTooltips.register("captive_star", () -> batch("captive_star", "generator",
+        TypeOmegaTooltips.register("captive_star", TooltipTheme.MEGA, () -> batch("captive_star", "generator",
                 CaptiveStarMachine.runs(), CaptiveStarMachine.parallelForPhase(1),
                 CaptiveStarMachine.parallelForPhase(5), CaptiveStarMachine.threadsForPhase(1),
                 CaptiveStarMachine.threadsForPhase(5)));
-        TypeOmegaTooltips.register("precursor_science_nexus", () -> batch("precursor_science_nexus", "research",
-                PrecursorScienceNexusMachine.runs(), PrecursorScienceNexusMachine.parallelForPhase(1),
+        TypeOmegaTooltips.register("precursor_science_nexus", TooltipTheme.MEGA, () -> batch("precursor_science_nexus",
+                "research", PrecursorScienceNexusMachine.runs(), PrecursorScienceNexusMachine.parallelForPhase(1),
                 PrecursorScienceNexusMachine.parallelForPhase(5), PrecursorScienceNexusMachine.threadsForPhase(1),
                 PrecursorScienceNexusMachine.threadsForPhase(5)));
-        TypeOmegaTooltips.register("nanite_disassembler", () -> batch("nanite_disassembler", "demolition",
-                com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.runs(),
+        TypeOmegaTooltips.register("nanite_disassembler", TooltipTheme.MEGA, () -> batch("nanite_disassembler",
+                "demolition", com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.runs(),
                 com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.parallelForPhase(1),
                 com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.parallelForPhase(5),
                 com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.threadsForPhase(1),
                 com.typeomega.core.mega.nanite.NaniteDisassemblerMachine.threadsForPhase(5)));
-        TypeOmegaTooltips.register("dimensional_tearer", () -> batch("dimensional_tearer", "mixing_plus",
-                com.typeomega.core.mega.tearer.DimensionalTearerMachine.runs(),
+        TypeOmegaTooltips.register("dimensional_tearer", TooltipTheme.MEGA, () -> batch("dimensional_tearer",
+                "mixing_plus", com.typeomega.core.mega.tearer.DimensionalTearerMachine.runs(),
                 com.typeomega.core.mega.tearer.DimensionalTearerMachine.parallelForPhase(1),
                 com.typeomega.core.mega.tearer.DimensionalTearerMachine.parallelForPhase(5),
                 com.typeomega.core.mega.tearer.DimensionalTearerMachine.threadsForPhase(1),
                 com.typeomega.core.mega.tearer.DimensionalTearerMachine.threadsForPhase(5)));
-        TypeOmegaTooltips.register("precursor_dyson_sphere", MegaTooltips::precursorDyson);
+        TypeOmegaTooltips.register("precursor_dyson_sphere", TooltipTheme.MEGA, MegaTooltips::precursorDyson);
     }
 
     private static List<Component> equatorialShipyard() {
@@ -163,8 +167,8 @@ public final class MegaTooltips {
         // ZH: 预算是这台机器唯一的新概念（D-474）：粉色，首次出现时加下划线，并带宝石图标。
         var b = start("star_lifting", "megastructure")
                 .line(own(id, "purpose"), mechanic(own(id, "budget_term")))
-                .line(shared("mega.phases"), value(5))
-                .separator()
+                .line(shared("mega.phases"), casing(5))
+                .section(TooltipIcon.STAR, shared("sec.operation"))
                 .line(own(id, "budget"), rate(StarBudget.budget(Kind.YELLOW_DWARF, Kind.YELLOW_DWARF.mass, false)),
                         rate(StarBudget.budget(Kind.BLUE_GIANT, Kind.BLUE_GIANT.mass, false)))
                 .steps(own(id, "step_ask").component(rate(StarBudget.DEFAULT_DEMAND)),
@@ -399,7 +403,7 @@ public final class MegaTooltips {
                 .line(own(id, "runs"), runNames)
                 .line(own(id, "parallel"), parallels(num(parallelF1)))
                 .line(shared("batch.max_parallel"), parallels(num(parallelF5)))
-                .line(shared("batch.threads"), value(threadsF1), value(threadsF5))
+                .line(shared("batch.threads"), thread(threadsF1), thread(threadsF5))
                 .line(shared("batch.batches"), value(com.typeomega.core.mega.common.MegaRecipeEngine.MAX_BATCHES))
                 .line(shared("batch.hatches"))
                 .line(shared("batch.no_energy_hatch"))

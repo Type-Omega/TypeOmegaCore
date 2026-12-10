@@ -1799,5 +1799,17 @@
   "material.typeomega.anode_slime": "Lama Anódica",
   "typeomega.config.title_scene": "Tela inicial 3D ao vivo",
   "typeomega.config.title_mega": "Megaestrutura da tela inicial",
-  "typeomega.config.title_lite": "Tela inicial leve"
+  "typeomega.config.title_lite": "Tela inicial leve",
+  "typeomega.menu.singleplayer": "Um jogador",
+  "typeomega.menu.multiplayer": "Multijogador",
+  "typeomega.menu.settings": "Configurações",
+  "typeomega.menu.quit": "Sair",
+  "typeomega.menu.discord": "Discord",
+  "typeomega.tooltip.sec.fusion": "Fusão",
+  "typeomega.tooltip.sec.limits": "Limites",
+  "typeomega.tooltip.sec.mechanics": "Mecânicas",
+  "typeomega.tooltip.sec.operation": "Operação",
+  "typeomega.tooltip.sec.overclock": "Overclock",
+  "typeomega.tooltip.sec.propulsion": "Propulsão",
+  "typeomega.tooltip.sec.regions": "Regiões"
 }

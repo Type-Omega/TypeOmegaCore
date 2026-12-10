@@ -75,7 +75,8 @@ public final class FamilyHulls {
             LV.add(TypeOmegaMod.REGISTRATE.item(name, p -> new HullItem(p, family))
                     .lang("LV " + family.english + " Hull")
                     .model((ctx, prov) -> prov.getBuilder(ctx.getName())
-                            .parent(new ModelFile.UncheckedModelFile(TypeOmegaMod.id("block/family_hull/" + family.id()))))
+                            .parent(new ModelFile.UncheckedModelFile(
+                                    TypeOmegaMod.id("block/family_hull/" + family.id()))))
                     .register());
         }
     }

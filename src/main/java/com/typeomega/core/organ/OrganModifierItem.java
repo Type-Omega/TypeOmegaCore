@@ -37,8 +37,13 @@ public class OrganModifierItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         for (int line = 1; line <= 4; line++) {
-            tooltip.add(Component.translatable("typeomega.organ_modifier.tooltip." + line)
-                    .withStyle(line == 4 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY));
+            var comp = Component.translatable("typeomega.organ_modifier.tooltip." + line);
+            if (line == 1) {
+                tooltip.add(Component.empty().withStyle(ChatFormatting.GRAY)
+                        .append(com.typeomega.lib.tooltip.TooltipIcon.BIO.glyph()).append(comp));
+            } else {
+                tooltip.add(comp.withStyle(line == 4 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY));
+            }
         }
     }
 }

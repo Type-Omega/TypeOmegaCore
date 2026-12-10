@@ -59,6 +59,8 @@ public final class RequestableParts {
                         Component.translatable("gtceu.machine.me.copy_paste.tooltip"),
                         Component.translatable("gtceu.part_sharing.enabled"))
                 .register();
+        com.typeomega.lib.tooltip.TooltipBorders.register(TypeOmegaMod.id(BUS_ID),
+                com.typeomega.lib.tooltip.TooltipTheme.forTier(GTValues.IV));
         hatch = TypeOmegaMod.REGISTRATE
                 .machine(HATCH_ID, MERequestableInputHatchMachine::new)
                 .langValue("ME Requestable Input Hatch")
@@ -72,6 +74,8 @@ public final class RequestableParts {
                         Component.translatable("gtceu.machine.me.copy_paste.tooltip"),
                         Component.translatable("gtceu.part_sharing.enabled"))
                 .register();
+        com.typeomega.lib.tooltip.TooltipBorders.register(TypeOmegaMod.id(HATCH_ID),
+                com.typeomega.lib.tooltip.TooltipTheme.forTier(GTValues.IV));
     }
 
     public static void addRecipes(Consumer<FinishedRecipe> provider) {

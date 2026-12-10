@@ -54,8 +54,8 @@ public final class Type0LineGameTests {
         var manager = h.getLevel().getServer().getRecipeManager();
         var present = Type0ComponentGates.ids().stream().filter(id -> manager.byKey(id).isPresent()).toList();
         var ours = List.of("emitter_lv", "sensor_lv", "emitter_mv", "sensor_mv", "field_generator_mv");
-        var missing = ours.stream().filter(n -> manager.byKey(TypeOmegaMod.id("shaped/" + n)).isEmpty()
-                || manager.byKey(TypeOmegaMod.id("assembler/" + n)).isEmpty()).toList();
+        var missing = ours.stream().filter(n -> manager.byKey(TypeOmegaMod.id("shaped/" + n)).isEmpty() ||
+                manager.byKey(TypeOmegaMod.id("assembler/" + n)).isEmpty()).toList();
         var phase = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKeys().stream()
                 .filter(k -> k.getNamespace().equals(TypeOmegaMod.MOD_ID) && k.getPath().contains("phase_matrix"))
                 .toList();

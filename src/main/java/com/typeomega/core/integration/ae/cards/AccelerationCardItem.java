@@ -37,7 +37,9 @@ public final class AccelerationCardItem extends UpgradeCardItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable(AeLang.CARD_DESC, tier.multiplier).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.empty().withStyle(ChatFormatting.GRAY)
+                .append(com.typeomega.lib.tooltip.TooltipIcon.SPEED.glyph())
+                .append(Component.translatable(AeLang.CARD_DESC, tier.multiplier)));
         lines.add(Component.translatable(AeLang.CARD_LIMIT).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(AeLang.CARD_SCOPE).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(AeLang.CARD_REPLACE).withStyle(ChatFormatting.DARK_GRAY));

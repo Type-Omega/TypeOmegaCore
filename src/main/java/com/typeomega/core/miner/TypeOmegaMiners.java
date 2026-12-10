@@ -61,15 +61,23 @@ public final class TypeOmegaMiners {
                     .recipeType(TypeOmegaRecipeTypes.ENTANGLED_MINER)
                     .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
                     .workableTieredHullModel(GTCEu.id("block/machines/miner"))
-                    .tooltips(Component.translatable("typeomega.machine.entangled_miner.tooltip.0"),
-                            Component.translatable("typeomega.machine.entangled_miner.tooltip.1",
-                                    MinerClaims.MAX_PER_VEIN),
-                            Component.translatable(tier >= EntangledMinerLogic.CROSS_DIMENSION_TIER ?
-                                    "typeomega.machine.entangled_miner.tooltip.any_dimension" :
-                                    "typeomega.machine.entangled_miner.tooltip.same_dimension"))
+                    .tooltips(Component.empty().append(com.typeomega.lib.tooltip.TooltipIcon.MECHANIC.glyph())
+                            .append(Component.translatable("typeomega.machine.entangled_miner.tooltip.0")),
+                            Component.empty().append(com.typeomega.lib.tooltip.TooltipIcon.LOCK.glyph())
+                                    .append(Component.translatable("typeomega.machine.entangled_miner.tooltip.1",
+                                            MinerClaims.MAX_PER_VEIN)),
+                            Component.empty()
+                                    .append(tier >= EntangledMinerLogic.CROSS_DIMENSION_TIER ?
+                                            com.typeomega.lib.tooltip.TooltipIcon.WIRELESS.glyph() :
+                                            com.typeomega.lib.tooltip.TooltipIcon.LOCK.glyph())
+                                    .append(Component.translatable(tier >= EntangledMinerLogic.CROSS_DIMENSION_TIER ?
+                                            "typeomega.machine.entangled_miner.tooltip.any_dimension" :
+                                            "typeomega.machine.entangled_miner.tooltip.same_dimension")))
                     .tooltips(GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64L,
                             TypeOmegaRecipeTypes.ENTANGLED_MINER, 0, true))
                     .register();
+            com.typeomega.lib.tooltip.TooltipBorders.register(TypeOmegaMod.id(id),
+                    com.typeomega.lib.tooltip.TooltipTheme.forTier(tier));
         }
     }
 

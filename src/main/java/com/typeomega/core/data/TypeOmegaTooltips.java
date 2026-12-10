@@ -17,6 +17,8 @@ import com.typeomega.lib.lang.Tr;
 import com.typeomega.lib.tooltip.MultiblockTooltip;
 import com.typeomega.lib.tooltip.MultiblockTooltipBuilder;
 import com.typeomega.lib.tooltip.StructureInfo;
+import com.typeomega.lib.tooltip.TooltipBorders;
+import com.typeomega.lib.tooltip.TooltipTheme;
 import com.typeomega.lib.tooltip.structure.GtceuPatterns;
 import org.slf4j.Logger;
 
@@ -54,10 +56,32 @@ public final class TypeOmegaTooltips {
         TypeZeroTooltips.register();
         StellarTooltips.register();
         MegaTooltips.register();
+        TooltipBorders.registerResolver(TypeOmegaTooltips::itemBorder);
+    }
+
+    private static TooltipTheme itemBorder(ItemStack stack) {
+        var item = stack.getItem();
+        if (item instanceof com.typeomega.core.data.HotIngotItem) return TooltipTheme.THERMAL;
+        if (item instanceof com.typeomega.core.organ.OrganItem ||
+                item instanceof com.typeomega.core.organ.OrganModifierItem) {
+            return TooltipTheme.BIO;
+        }
+        if (item instanceof com.typeomega.core.miner.VeinCardItem ||
+                item instanceof com.typeomega.core.integration.ae.cards.AccelerationCardItem ||
+                item instanceof com.typeomega.core.integration.ae.interfaces.TieredInterfaceBlockItem ||
+                item instanceof com.typeomega.core.integration.ae.interfaces.TieredInterfacePartItem) {
+            return TooltipTheme.ELECTRIC;
+        }
+        return null;
     }
 
     public static void register(String id, Supplier<List<Component>> tooltip) {
+        register(id, TooltipTheme.ELECTRIC, tooltip);
+    }
+
+    public static void register(String id, TooltipTheme theme, Supplier<List<Component>> tooltip) {
         if (TOOLTIPS.put(id, tooltip) != null) throw new IllegalStateException(id + " tooltip registered twice");
+        TooltipBorders.register(TypeOmegaMod.id(id), theme);
     }
 
     /** Registry paths of the multiblocks with a tooltip here. */
@@ -75,6 +99,7 @@ public final class TypeOmegaTooltips {
 
     /** For {@code MultiblockMachineBuilder.tooltipBuilder}: the tooltip of {@code id}, built when it is shown. */
     public static BiConsumer<ItemStack, List<Component>> lazy(String id) {
+        init();
         return (stack, lines) -> lines.addAll(build(id));
     }
 

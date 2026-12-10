@@ -123,5 +123,7 @@ public class CreativeEnvironmentHatch extends MultiblockPartMachine implements M
                 .colorOverlayTieredHullModel(TypeOmegaMod.id("block/overlay/machine/me_requestable_input_bus"))
                 .tooltips(Component.translatable("typeomega.environment.tooltip"))
                 .register();
+        com.typeomega.lib.tooltip.TooltipBorders.register(TypeOmegaMod.id(ID),
+                com.typeomega.lib.tooltip.TooltipTheme.MEGA);
     }
 }

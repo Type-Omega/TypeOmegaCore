@@ -1,4 +1,39 @@
 {
+ "typeomega.tooltip.sec.operation": [
+  "Operation",
+  "Operação",
+  "运行"
+ ],
+ "typeomega.tooltip.sec.overclock": [
+  "Overclock",
+  "Overclock",
+  "超频"
+ ],
+ "typeomega.tooltip.sec.limits": [
+  "Limits",
+  "Limites",
+  "限制"
+ ],
+ "typeomega.tooltip.sec.propulsion": [
+  "Stellar Propulsion",
+  "Propulsão Estelar",
+  "恒星推进"
+ ],
+ "typeomega.tooltip.sec.regions": [
+  "Regions & Maintenance",
+  "Regiões & Manutenção",
+  "区域与维护"
+ ],
+ "typeomega.tooltip.sec.mechanics": [
+  "Mechanics",
+  "Mecânica",
+  "机制"
+ ],
+ "typeomega.tooltip.sec.fusion": [
+  "Fusion & Ignition",
+  "Fusão & Ignição",
+  "聚变与点火"
+ ],
  "typeomega.tooltip.type.furnace": [
   "Furnace",
   "Fornalha",

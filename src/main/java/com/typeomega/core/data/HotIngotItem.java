@@ -47,6 +47,8 @@ public class HotIngotItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(TOOLTIP).withStyle(ChatFormatting.RED));
+        tooltip.add(Component.empty().withStyle(ChatFormatting.RED)
+                .append(com.typeomega.lib.tooltip.TooltipIcon.HEAT.glyph())
+                .append(Component.translatable(TOOLTIP)));
     }
 }

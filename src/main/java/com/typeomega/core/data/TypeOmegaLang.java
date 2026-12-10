@@ -13,6 +13,11 @@ public final class TypeOmegaLang {
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.config.title_scene", "Live 3D title screen");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.config.title_mega", "Title screen megastructure");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.config.title_lite", "Light title screen");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.menu.singleplayer", "Singleplayer");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.menu.multiplayer", "Multiplayer");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.menu.settings", "Settings");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.menu.quit", "Quit");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.menu.discord", "Discord");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.crafting_station.tab",
                 "%s (%s)");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.crafting_station.empty",

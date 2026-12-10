@@ -40,12 +40,15 @@ public final class TypeOmegaBeeMachines {
                     .recipeType(TypeOmegaRecipeTypes.MUTATION_CHAMBER)
                     .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
                     .workableTieredHullModel(GTCEu.id("block/machines/chemical_bath"))
-                    .tooltips(Component.translatable("typeomega.machine.mutation_chamber.tooltip"))
+                    .tooltips(Component.empty().append(com.typeomega.lib.tooltip.TooltipIcon.BIO.glyph())
+                            .append(Component.translatable("typeomega.machine.mutation_chamber.tooltip")))
                     .tooltips(GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64L,
                             TypeOmegaRecipeTypes.MUTATION_CHAMBER,
                             GTMachineUtils.defaultTankSizeFunction.applyAsInt(tier),
                             true))
                     .register();
+            com.typeomega.lib.tooltip.TooltipBorders.register(TypeOmegaMod.id(id),
+                    com.typeomega.lib.tooltip.TooltipTheme.forTier(tier));
         }
         return machines;
     }
@@ -67,13 +70,16 @@ public final class TypeOmegaBeeMachines {
                     .recipeType(TypeOmegaRecipeTypes.INDUSTRIAL_APIARY)
                     .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
                     .workableTieredHullModel(GTCEu.id("block/machines/brewery"))
-                    .tooltips(Component.translatable("typeomega.machine.industrial_apiary.tooltip.purpose"),
+                    .tooltips(Component.empty().append(com.typeomega.lib.tooltip.TooltipIcon.BIO.glyph())
+                            .append(Component.translatable("typeomega.machine.industrial_apiary.tooltip.purpose")),
                             Component.translatable("typeomega.machine.industrial_apiary.tooltip.bees"))
                     .tooltips(GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64L,
                             TypeOmegaRecipeTypes.INDUSTRIAL_APIARY,
                             GTMachineUtils.defaultTankSizeFunction.applyAsInt(tier),
                             true))
                     .register();
+            com.typeomega.lib.tooltip.TooltipBorders.register(TypeOmegaMod.id(id),
+                    com.typeomega.lib.tooltip.TooltipTheme.forTier(tier));
         }
         return machines;
     }

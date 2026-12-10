@@ -12,7 +12,9 @@ import com.typeomega.core.mega.typezero.Tokamak;
 import com.typeomega.core.mega.typezero.TokamakMachine;
 import com.typeomega.core.mega.typezero.TypeZeroRecipes;
 import com.typeomega.lib.tooltip.MultiblockTooltipBuilder;
+import com.typeomega.lib.tooltip.TooltipIcon;
 import com.typeomega.lib.tooltip.TooltipRow;
+import com.typeomega.lib.tooltip.TooltipTheme;
 
 import java.util.List;
 import java.util.Locale;
@@ -24,8 +26,9 @@ import static com.typeomega.core.data.TypeOmegaTooltips.start;
 import static com.typeomega.lib.tooltip.TooltipArg.emphasis;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.highlight;
+import static com.typeomega.lib.tooltip.TooltipArg.overclock;
 import static com.typeomega.lib.tooltip.TooltipArg.scale;
-import static com.typeomega.lib.tooltip.TooltipArg.speed;
+import static com.typeomega.lib.tooltip.TooltipArg.tier;
 import static com.typeomega.lib.tooltip.TooltipArg.time;
 import static com.typeomega.lib.tooltip.TooltipArg.value;
 
@@ -35,9 +38,9 @@ public final class TypeZeroTooltips {
     private TypeZeroTooltips() {}
 
     public static void register() {
-        TypeOmegaTooltips.register("national_dispatch_center", TypeZeroTooltips::dispatchCenter);
-        TypeOmegaTooltips.register("cosmodrome", TypeZeroTooltips::cosmodrome);
-        TypeOmegaTooltips.register(Tokamak.ID, TypeZeroTooltips::tokamak);
+        TypeOmegaTooltips.register("national_dispatch_center", TooltipTheme.MEGA, TypeZeroTooltips::dispatchCenter);
+        TypeOmegaTooltips.register("cosmodrome", TooltipTheme.MEGA, TypeZeroTooltips::cosmodrome);
+        TypeOmegaTooltips.register(Tokamak.ID, TooltipTheme.MEGA, TypeZeroTooltips::tokamak);
     }
 
     /** "Megastructure n of Type 0: raises your team's Kardashev cap to 0.nn". */
@@ -51,11 +54,11 @@ public final class TypeZeroTooltips {
         String id = "national_dispatch_center";
         var b = typeZero(1, "grid_dispatch", "megastructure")
                 .line(own(id, "purpose"), highlight(own(id, "transponder")))
-                .separator()
-                .line(own(id, "recipe"), eu(GTValues.VA[GTValues.HV]), eu(GTValues.VN[GTValues.HV]))
+                .section(TooltipIcon.STAR, shared("sec.operation"))
+                .line(own(id, "recipe"), eu(GTValues.VA[GTValues.HV]), tier(GTValues.HV))
                 .warning(own(id, "gate"))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
+                .line(shared("overclock.rule"), overclock("x2"), eu("x4"));
         return finish(b, id);
     }
 
@@ -64,10 +67,10 @@ public final class TypeZeroTooltips {
         var b = typeZero(2, "mission_control", "megastructure")
                 .line(own(id, "purpose"))
                 .warning(own(id, "no_survey"))
-                .separator()
+                .section(TooltipIcon.STAR, shared("sec.operation"))
                 .line(own(id, "link"), value(CosmodromeMachine.LINK_RANGE))
                 .line(shared("overclock"))
-                .line(shared("overclock.rule"), speed("x2"), eu("x4"));
+                .line(shared("overclock.rule"), overclock("x2"), eu("x4"));
         return finish(b, id);
     }
 
@@ -76,7 +79,7 @@ public final class TypeZeroTooltips {
         var b = start("fusion_reactor", "generator", "megastructure")
                 .line(shared("type_zero.mega"), value(3))
                 .line(own(id, "closes"))
-                .separator()
+                .section(TooltipIcon.HEAT, shared("sec.fusion"))
                 .table(TooltipRow.of("D-T", ChatFormatting.LIGHT_PURPLE,
                         shared("eut").component(TypeZeroRecipes.DT_EUT))
                         .effect(own(id, "dt"), value(TypeZeroRecipes.TRITIUM_BRED),
@@ -85,7 +88,7 @@ public final class TypeZeroTooltips {
                                 shared("eut").component(TypeZeroRecipes.DHE3_EUT)).effect(own(id, "dhe3")))
                 .line(own(id, "cycle"), time(TypeZeroRecipes.FUSION_TICKS / 20))
                 .line(own(id, "coolant"))
-                .separator()
+                .section(TooltipIcon.WARNING, shared("sec.limits"), ChatFormatting.RED)
                 .line(own(id, "start"), eu(Fmt.num(TokamakMachine.START_EU)))
                 .warning(own(id, "cools"), time(TokamakMachine.COOL_AFTER_TICKS / 20))
                 .line(own(id, "dynamos"), value(Tokamak.DYNAMOS), eu(TypeZeroRecipes.DT_AMPS),

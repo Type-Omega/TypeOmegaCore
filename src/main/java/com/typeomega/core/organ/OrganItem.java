@@ -50,7 +50,9 @@ public class OrganItem extends ComponentItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(type.translationKey()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.empty().withStyle(ChatFormatting.GRAY)
+                .append(com.typeomega.lib.tooltip.TooltipIcon.BIO.glyph())
+                .append(Component.translatable(type.translationKey())));
         if (isWing()) {
             tooltip.add(Component.translatable("typeomega.organ.tooltip.wing").withStyle(ChatFormatting.LIGHT_PURPLE));
             tooltip.add(Component.translatable("typeomega.organ.tooltip.fly_speed", String.format("%.2f", flySpeed))

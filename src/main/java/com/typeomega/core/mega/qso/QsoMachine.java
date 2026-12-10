@@ -17,8 +17,8 @@ import com.typeomega.core.mega.EraStore;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 
-import java.util.UUID;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Controller of the Quasi-Stellar Obliterator (D-332, D-536): charges a capacitor from its system's quasar and the

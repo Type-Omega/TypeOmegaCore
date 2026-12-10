@@ -95,13 +95,19 @@ public class VeinCardItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         Record r = read(stack);
         if (r == null) {
-            tooltip.add(Component.translatable("typeomega.vein_card.blank").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.empty().withStyle(ChatFormatting.GRAY)
+                    .append(com.typeomega.lib.tooltip.TooltipIcon.GUIDE.glyph())
+                    .append(Component.translatable("typeomega.vein_card.blank")));
             return;
         }
-        tooltip.add(Component.translatable("typeomega.vein_card.vein", veinName(r.vein()),
-                Component.translatable(r.purity().langKey())).withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("typeomega.vein_card.where", r.dimension().toString(), r.originX() * 16 + 8,
-                r.originZ() * 16 + 8).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.empty().withStyle(ChatFormatting.GOLD)
+                .append(com.typeomega.lib.tooltip.TooltipIcon.MECHANIC.glyph())
+                .append(Component.translatable("typeomega.vein_card.vein", veinName(r.vein()),
+                        Component.translatable(r.purity().langKey()))));
+        tooltip.add(Component.empty().withStyle(ChatFormatting.GRAY)
+                .append(com.typeomega.lib.tooltip.TooltipIcon.WIRELESS.glyph())
+                .append(Component.translatable("typeomega.vein_card.where", r.dimension().toString(),
+                        r.originX() * 16 + 8, r.originZ() * 16 + 8)));
         var definition = GTRegistries.BEDROCK_ORE_DEFINITIONS.get(r.vein());
         if (definition == null) return;
         int total = definition.materials().stream().mapToInt(WeightedMaterial::weight).sum();

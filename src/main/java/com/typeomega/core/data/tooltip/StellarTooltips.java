@@ -15,7 +15,9 @@ import com.typeomega.core.mega.suppressor.SuppressorPhysics;
 import com.typeomega.core.mega.system.StarPhysics;
 import com.typeomega.core.mega.system.StarSystems;
 import com.typeomega.lib.tooltip.MultiblockTooltipBuilder;
+import com.typeomega.lib.tooltip.TooltipIcon;
 import com.typeomega.lib.tooltip.TooltipRow;
+import com.typeomega.lib.tooltip.TooltipTheme;
 
 import java.util.List;
 import java.util.StringJoiner;
@@ -31,6 +33,7 @@ import static com.typeomega.core.data.tooltip.Fmt.pow2;
 import static com.typeomega.core.data.tooltip.Fmt.sci;
 import static com.typeomega.core.data.tooltip.Fmt.times;
 import static com.typeomega.lib.tooltip.TooltipArg.bonus;
+import static com.typeomega.lib.tooltip.TooltipArg.casing;
 import static com.typeomega.lib.tooltip.TooltipArg.configurable;
 import static com.typeomega.lib.tooltip.TooltipArg.eu;
 import static com.typeomega.lib.tooltip.TooltipArg.fluid;
@@ -51,18 +54,19 @@ public final class StellarTooltips {
     private StellarTooltips() {}
 
     public static void register() {
-        TypeOmegaTooltips.register("stellar_engine", StellarTooltips::engine);
-        TypeOmegaTooltips.register("matrioshka_brain", StellarTooltips::matrioshka);
-        TypeOmegaTooltips.register("star_lifter", StellarTooltips::lifter);
-        TypeOmegaTooltips.register("stellar_hoop", StellarTooltips::hoop);
-        TypeOmegaTooltips.register("stellar_harvester", StellarTooltips::harvester);
-        TypeOmegaTooltips.register("fusion_suppressor", StellarTooltips::suppressor);
-        TypeOmegaTooltips.register("system_creator", StellarTooltips::creator);
+        TypeOmegaTooltips.register("stellar_engine", TooltipTheme.MEGA, StellarTooltips::engine);
+        TypeOmegaTooltips.register("matrioshka_brain", TooltipTheme.MEGA, StellarTooltips::matrioshka);
+        TypeOmegaTooltips.register("star_lifter", TooltipTheme.MEGA, StellarTooltips::lifter);
+        TypeOmegaTooltips.register("stellar_hoop", TooltipTheme.MEGA, StellarTooltips::hoop);
+        TypeOmegaTooltips.register("stellar_harvester", TooltipTheme.MEGA, StellarTooltips::harvester);
+        TypeOmegaTooltips.register("fusion_suppressor", TooltipTheme.MEGA, StellarTooltips::suppressor);
+        TypeOmegaTooltips.register("system_creator", TooltipTheme.MEGA, StellarTooltips::creator);
     }
 
     /** Machine Type, the purpose line and the five-phase rule every megastructure shares. */
     static MultiblockTooltipBuilder begin(String id, String... types) {
-        return start(types).line(own(id, "purpose")).line(shared("mega.phases"), value(5)).separator();
+        return start(types).line(own(id, "purpose")).line(shared("mega.phases"), casing(5))
+                .section(TooltipIcon.STAR, shared("sec.mechanics"));
     }
 
     /** "Repair: idle, put its blocks in an input bus: +5% each". */
@@ -78,14 +82,15 @@ public final class StellarTooltips {
                 .line(own(id, "shkadov"), value(num(EnginePhysics.MIRROR_SHARE)))
                 .line(own(id, "caplan"), value(sci(EnginePhysics.MDOT_MAX) + " kg/s"), speed("0.01 c"))
                 .line(own(id, "power"), eu(pow2(EnginePhysics.CAPLAN_EUT) + " EU/t"))
-                .line(own(id, "plasma"), fluid(EnginePhysics.HYDROGEN_PLASMA), fluid(EnginePhysics.HELIUM_PLASMA))
+                .line(own(id, "plasma"), fluid(EnginePhysics.HYDROGEN_PLASMA, 0x38BDF8),
+                        fluid(EnginePhysics.HELIUM_PLASMA, 0xFBBF24))
                 .line(own(id, "dv"), time(sci(EnginePhysics.YEARS_PER_SECOND)))
                 .line(own(id, "beta"), configurable(EnginePhysics.BETA_MIN + "%"),
                         configurable(EnginePhysics.BETA_MAX + "%"),
                         configurable(EnginePhysics.BETA_STEP + "%"))
                 .warning(own(id, "tension"), malus(EnginePhysics.BETA_SAFE + "%"),
                         malus(perMille(EnginePhysics.WEAR)))
-                .separator()
+                .section(TooltipIcon.STAR, shared("sec.regions"))
                 .line(own(id, "regions"), value(regions.toString()))
                 .line(own(id, "bonuses"), bonus(pct(EnginePhysics.mdotBonus(EnginePhysics.Region.GALACTIC_CORE) - 1)),
                         bonus(pct(1 - EnginePhysics.shellCooling(EnginePhysics.Region.GALACTIC_CORE))),

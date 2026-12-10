@@ -37,7 +37,7 @@ final class QsoTestRig {
         var kind = star.kind;
         double mass = star.mass;
         var era = EraStore.get(server);
-        
+
         double done = era.get(EraStore.FINAL_DONE, EraStore.WORLD);
         try {
             MegaMachine.anyDimensionForTests = true;
@@ -54,7 +54,8 @@ final class QsoTestRig {
             helper.assertTrue(m.shots() > 0 && era.get(EraStore.NEGENTROPY, owner) > 0,
                     "it fires and harvests " + "negentropy: " + m.shots());
             MegaTestRig.lit(helper, m, "shot", "quasar_jet_n", "quasar_jet_s");
-            helper.assertTrue(era.get(EraStore.NEGENTROPY_TAKEN, owner) > 0, "the harvest is counted on the team (D-539)");
+            helper.assertTrue(era.get(EraStore.NEGENTROPY_TAKEN, owner) > 0,
+                    "the harvest is counted on the team (D-539)");
             // The team's stock spent without arming the final shot: firing leaves the campaign unended.
             era.set(EraStore.NEGENTROPY_TAKEN, owner, QsoPhysics.TEAM_STOCK);
             long before = m.shots();

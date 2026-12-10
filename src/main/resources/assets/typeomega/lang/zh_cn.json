@@ -1799,5 +1799,17 @@
   "material.typeomega.anode_slime": "阳极泥",
   "typeomega.config.title_scene": "实时 3D 标题界面",
   "typeomega.config.title_mega": "标题界面巨构",
-  "typeomega.config.title_lite": "轻量标题界面"
+  "typeomega.config.title_lite": "轻量标题界面",
+  "typeomega.menu.singleplayer": "单人游戏",
+  "typeomega.menu.multiplayer": "多人游戏",
+  "typeomega.menu.settings": "设置",
+  "typeomega.menu.quit": "退出",
+  "typeomega.menu.discord": "Discord",
+  "typeomega.tooltip.sec.fusion": "聚变",
+  "typeomega.tooltip.sec.limits": "限制",
+  "typeomega.tooltip.sec.mechanics": "机制",
+  "typeomega.tooltip.sec.operation": "运行",
+  "typeomega.tooltip.sec.overclock": "超频",
+  "typeomega.tooltip.sec.propulsion": "推进",
+  "typeomega.tooltip.sec.regions": "区域"
 }

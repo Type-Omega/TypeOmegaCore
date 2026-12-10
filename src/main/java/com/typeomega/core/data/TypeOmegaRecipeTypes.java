@@ -56,7 +56,8 @@ public final class TypeOmegaRecipeTypes {
 
     /**
      * // EN: Quantum Computation (D-535): thought-cycle matrices materialised by Precursor Science Nexus (phase 3+).
-     * // PT: Computação Quântica (D-535): matrizes de ciclos de pensamento materializadas no Nexus Científico (fase 3+).
+     * // PT: Computação Quântica (D-535): matrizes de ciclos de pensamento materializadas no Nexus Científico (fase
+     * 3+).
      * // ZH: 量子计算（D-535）：先驱科学枢纽（第3阶段+）将思维周期矩阵实体化。
      */
     public static final GTRecipeType QUANTUM_COMPUTATION = register("quantum_computation", GTRecipeTypes.MULTIBLOCK)
