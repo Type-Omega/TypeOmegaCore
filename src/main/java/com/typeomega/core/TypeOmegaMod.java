@@ -81,6 +81,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.integration.ae.TypeOmegaAe.init();
         com.typeomega.core.integration.ae.AeLang.init();
         com.typeomega.core.integration.ae.upload.PatternUpload.init();
+        com.typeomega.core.data.TypeOmegaTooltips.init();
         REGISTRATE.registerRegistrate();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.data.RecipeAuditCommand::register);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.subsidiary.SubsidiaryCommand::register);

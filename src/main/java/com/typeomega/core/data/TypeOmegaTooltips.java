@@ -49,7 +49,7 @@ public final class TypeOmegaTooltips {
 
     private TypeOmegaTooltips() {}
 
-    private static synchronized void init() {
+    public static synchronized void init() {
         if (initialised) return;
         initialised = true;
         ProcessingTooltips.register();
