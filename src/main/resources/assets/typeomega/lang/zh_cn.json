@@ -1813,5 +1813,11 @@
   "typeomega.tooltip.sec.propulsion": "推进",
   "typeomega.tooltip.sec.regions": "区域",
   "item.typeomega.mars_probe": "火星探测器",
-  "item.typeomega.mars_survey_data": "火星勘测数据"
+  "item.typeomega.mars_survey_data": "火星勘测数据",
+  "typeomega.loading_tip.0": "PlanOmega：按 P 打开工厂规划面板，或将鼠标悬停在 EMI 的任意配方上并按 Alt+P 将其加入规划。",
+  "typeomega.loading_tip.1": "FTB Ultimine：挖掘时按住连锁挖掘键，可一次破坏矿脉中最多 64 个相连方块（每个方块消耗饥饿值与耐久）。",
+  "typeomega.loading_tip.2": "个人维度：在团队专属的平坦维度中建造大型化工产线与多方块结构，远离地形干扰与主世界卡顿。",
+  "typeomega.loading_tip.3": "Nexus 终端：将无线仓接入团队网络，在一个终端中查看电力、卡尔达肖夫进度与巨构。",
+  "typeomega.loading_tip.4": "卡尔达肖夫仪：它读取团队真实的能源使用；任务书的每个阶段都会让读数上升。",
+  "typeomega.loading_tip.5": "卡住了？任务书的每个任务都写明了做什么、用哪台机器、多少 EU/t，以及如何证明完成。"
 }
