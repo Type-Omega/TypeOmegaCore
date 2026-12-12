@@ -97,6 +97,31 @@ public final class ProgressionGateGameTests {
         h.succeed();
     }
 
+    /**
+     * The first LV motor comes before any electricity: the iron variant takes a magnetic iron rod, which the crafting
+     * table makes; the magnetic steel rod needs the LV Polarizer, which needs a motor.
+     */
+    @GameTest(template = "qa_empty_5x5", batch = "gates", timeoutTicks = 20)
+    public static void firstLvMotorNeedsNoPolarizer(GameTestHelper h) {
+        if (!com.typeomega.core.route.SteamManufacturerGates.active()) {
+            h.succeed();
+            return;
+        }
+        var manager = h.getLevel().getServer().getRecipeManager();
+        var magneticIron = ChemicalHelper.get(TagPrefix.rod, GTMaterials.IronMagnetic);
+        var motor = manager.getRecipes().stream()
+                .filter(r -> r.getId().getNamespace().equals(TypeOmegaMod.MOD_ID) &&
+                        r.getId().getPath().endsWith("steam_manufacturer/electric_motor_lv_iron"))
+                .findFirst().orElse(null);
+        h.assertTrue(motor instanceof GTRecipe, "the iron Steam Manufacturer motor recipe is missing");
+        h.assertTrue(RecipeHelper.getInputItems((GTRecipe) motor).stream()
+                .anyMatch(stack -> stack.is(magneticIron.getItem())), "the iron motor takes a magnetic iron rod");
+        var handmade = manager.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING).stream()
+                .anyMatch(r -> r.getResultItem(h.getLevel().registryAccess()).is(magneticIron.getItem()));
+        h.assertTrue(handmade, "the magnetic iron rod has no crafting-table recipe");
+        h.succeed();
+    }
+
     @GameTest(template = "qa_empty_5x5", batch = "gates", timeoutTicks = 20)
     public static void terminalTakesRedstone(GameTestHelper h) {
         var manager = h.getLevel().getServer().getRecipeManager();

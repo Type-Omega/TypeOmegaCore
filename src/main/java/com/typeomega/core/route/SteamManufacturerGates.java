@@ -89,6 +89,19 @@ public final class SteamManufacturerGates {
                 .inputItems(TagPrefix.rod, GTMaterials.SteelMagnetic)
                 .outputItems(GTItems.ELECTRIC_MOTOR_LV.asStack())
                 .duration(200).EUt(EUT).save(provider);
+        // EN: Iron variant first: the magnetic iron rod is hand-crafted (iron rod + 4 redstone), while the magnetic
+        // steel rod needs the LV Polarizer, which needs this motor. Without it the first motor is a deadlock.
+        // PT: Variante de ferro primeiro: a haste de ferro magnética é feita à mão (haste de ferro + 4 redstone), e a
+        // de aço magnética pede o Polarizador LV, que pede este motor. Sem ela o primeiro motor fica travado.
+        // ZH: 先提供铁版本：磁化铁杆可手工合成（铁杆 + 4 红石），而磁化钢杆需要 LV 两极磁化器，后者又需要此电动机。
+        // 没有它，第一台电动机就会陷入死锁。
+        type.recipeBuilder(TypeOmegaMod.id("steam_manufacturer/electric_motor_lv_iron"))
+                .inputItems(TagPrefix.cableGtSingle, GTMaterials.Tin, 2)
+                .inputItems(TagPrefix.wireGtSingle, GTMaterials.Copper, 4)
+                .inputItems(TagPrefix.rod, GTMaterials.Iron, 2)
+                .inputItems(TagPrefix.rod, GTMaterials.IronMagnetic)
+                .outputItems(GTItems.ELECTRIC_MOTOR_LV.asStack())
+                .duration(200).EUt(EUT).save(provider);
         type.recipeBuilder(TypeOmegaMod.id("steam_manufacturer/lv_machine_hull"))
                 .inputItems(GTBlocks.MACHINE_CASING_LV.asStack())
                 .inputItems(TagPrefix.plate, GTMaterials.WroughtIron, 2)
