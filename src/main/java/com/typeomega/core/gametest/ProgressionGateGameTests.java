@@ -122,6 +122,26 @@ public final class ProgressionGateGameTests {
         h.succeed();
     }
 
+    /** D-542: GTNA multiblocks that break the early game only come from the recipes of their era. */
+    @GameTest(template = "qa_empty_5x5", batch = "gates", timeoutTicks = 20)
+    public static void gtnaEarlyBreakersMoveToTheirEra(GameTestHelper h) {
+        if (!com.typeomega.core.route.SteamManufacturerGates.active()) {
+            h.succeed();
+            return;
+        }
+        var manager = h.getLevel().getServer().getRecipeManager();
+        var present = com.typeomega.core.route.GtnaEarlyGates.REMOVED_IDS.stream()
+                .map(ResourceLocation::new).filter(id -> manager.byKey(id).isPresent()).toList();
+        var ids = manager.getRecipeIds().map(ResourceLocation::toString).toList();
+        var missing = com.typeomega.core.route.GtnaEarlyGates.REPLACED.stream()
+                .filter(p -> ids.stream().noneMatch(id -> id.startsWith(TypeOmegaMod.MOD_ID + ":") &&
+                        id.endsWith("gtna_gate/" + p)))
+                .toList();
+        h.assertTrue(present.isEmpty(), "early-breaking GTNA recipes still loaded: " + present);
+        h.assertTrue(missing.isEmpty(), "era recipes missing: " + missing);
+        h.succeed();
+    }
+
     @GameTest(template = "qa_empty_5x5", batch = "gates", timeoutTicks = 20)
     public static void terminalTakesRedstone(GameTestHelper h) {
         var manager = h.getLevel().getServer().getRecipeManager();
