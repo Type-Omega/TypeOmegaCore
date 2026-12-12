@@ -1811,5 +1811,7 @@
   "typeomega.tooltip.sec.operation": "运行",
   "typeomega.tooltip.sec.overclock": "超频",
   "typeomega.tooltip.sec.propulsion": "推进",
-  "typeomega.tooltip.sec.regions": "区域"
+  "typeomega.tooltip.sec.regions": "区域",
+  "item.typeomega.mars_probe": "火星探测器",
+  "item.typeomega.mars_survey_data": "火星勘测数据"
 }

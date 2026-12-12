@@ -1811,5 +1811,7 @@
   "typeomega.tooltip.sec.operation": "Operação",
   "typeomega.tooltip.sec.overclock": "Overclock",
   "typeomega.tooltip.sec.propulsion": "Propulsão",
-  "typeomega.tooltip.sec.regions": "Regiões"
+  "typeomega.tooltip.sec.regions": "Regiões",
+  "item.typeomega.mars_probe": "Sonda de Marte",
+  "item.typeomega.mars_survey_data": "Mapa de Marte"
 }

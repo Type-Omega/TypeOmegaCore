@@ -55,6 +55,7 @@ public final class TypeZeroRecipes {
         controllers(provider);
         casings(provider);
         dispatchAndMissions(provider);
+        marsMission(provider);
         fusion(provider);
         heavyWater(provider);
     }
@@ -170,6 +171,33 @@ public final class TypeZeroRecipes {
                 .inputItems(TypeZeroItems.LUNAR_SURVEY_DATA.asStack())
                 .inputItems(GTItems.TOOL_DATA_STICK.asStack())
                 .outputItems(TypeZeroItems.LUNAR_SURVEY_DATA.asStack(2))
+                .duration(200).EUt(VA[HV]).save(provider);
+    }
+
+    /**
+     * D-541: the Mars survey mirrors the lunar one one tier up: an EV probe built in the Cleanroom, launched by the
+     * Cosmodrome on Zip-D, the fuel of the Tier 2 rocket.
+     */
+    private static void marsMission(Consumer<FinishedRecipe> provider) {
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("mars_probe"))
+                .inputItems(GTItems.TOOL_DATA_ORB.asStack())
+                .inputItems(GTItems.SENSOR_EV.asStack())
+                .inputItems(GTItems.EMITTER_EV.asStack())
+                .inputItems(GTItems.NOR_MEMORY_CHIP.asStack(8))
+                .inputItems(TagPrefix.plate, GTMaterials.Titanium, 4)
+                .inputItems(CustomTags.EV_BATTERIES, 1)
+                .outputItems(TypeZeroItems.MARS_PROBE.asStack())
+                .cleanroom(CleanroomType.CLEANROOM)
+                .duration(600).EUt(VA[HV]).save(provider);
+        TypeOmegaRecipeTypes.MISSION_CONTROL.recipeBuilder(TypeOmegaMod.id("mars_survey"))
+                .inputItems(TypeZeroItems.MARS_PROBE.asStack())
+                .inputFluids(com.typeomega.core.chem.ZipDMaterials.ZIP_D_ROCKET_FUEL.getFluid(1000))
+                .outputItems(TypeZeroItems.MARS_SURVEY_DATA.asStack())
+                .duration(1200).EUt(VA[HV]).save(provider);
+        TypeOmegaRecipeTypes.MISSION_CONTROL.recipeBuilder(TypeOmegaMod.id("mars_survey_copy"))
+                .inputItems(TypeZeroItems.MARS_SURVEY_DATA.asStack())
+                .inputItems(GTItems.TOOL_DATA_STICK.asStack())
+                .outputItems(TypeZeroItems.MARS_SURVEY_DATA.asStack(2))
                 .duration(200).EUt(VA[HV]).save(provider);
     }
 

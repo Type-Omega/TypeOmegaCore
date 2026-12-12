@@ -119,6 +119,7 @@ public class TokamakMachine extends TypeZeroMegaMachine {
     public void afterWorking() {
         super.afterWorking();
         if (getLevel() != null) lastBurnTick = getLevel().getGameTime();
+        FusionIgnition.onCycle(this);
     }
 
     @Override

@@ -143,6 +143,13 @@ public final class TypeZeroMegaGameTests {
         h.assertTrue(kardashev(h).built(team, Cosmodrome.ID), "the linked Cosmodrome counts");
         h.assertTrue(CosmodromeMachine.requireLink(mission, survey).apply(survey) != null,
                 "missions run once linked");
+        var mars = (GTRecipe) h.getLevel().getServer().getRecipeManager()
+                .byKey(TypeOmegaMod.id("mission_control/mars_survey")).orElse(null);
+        h.assertTrue(mars != null, "the Mars survey mission exists (D-541)");
+        h.assertTrue(CosmodromeMachine.requireLink(mission, mars).apply(mars) != null,
+                "the Mars survey runs in a linked Cosmodrome");
+        h.assertTrue(h.getLevel().getServer().getRecipeManager()
+                .byKey(TypeOmegaMod.id("assembler/mars_probe")).isPresent(), "the Mars Probe has a recipe");
         h.succeed();
     }
 
@@ -276,6 +283,8 @@ public final class TypeZeroMegaGameTests {
             var helium = ((FluidHatchPartMachine) MetaMachine.getMachine(level, at[4])).tank.getFluidInTank(0);
             var tritium = ((FluidHatchPartMachine) MetaMachine.getMachine(level, at[5])).tank.getFluidInTank(0);
             h.assertTrue(!helium.isEmpty() || !tritium.isEmpty(), "helium and bred tritium leave the chamber");
+            h.assertTrue(com.typeomega.core.mega.typezero.FusionIgnition.ignited(level.getServer(),
+                    tokamak.getOwnerUUID()), "a finished D-T cycle marks the owner's team as ignited (D-541)");
         });
     }
 }

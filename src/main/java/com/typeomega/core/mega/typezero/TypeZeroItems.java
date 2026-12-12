@@ -15,6 +15,11 @@ public final class TypeZeroItems {
     /** The probe's map: carried by a player, it lets the rockets land on the Moon (D-420). */
     public static final ItemEntry<Item> LUNAR_SURVEY_DATA = item("lunar_survey_data", "Lunar Survey Data");
 
+    /** Launched by the Cosmodrome to map Mars; the Type 0 finale (D-541). */
+    public static final ItemEntry<Item> MARS_PROBE = item("mars_probe", "Mars Probe");
+    /** The Mars probe's map, proof of the survey in the 0.8 book (D-541). */
+    public static final ItemEntry<Item> MARS_SURVEY_DATA = item("mars_survey_data", "Mars Survey Data");
+
     private TypeZeroItems() {}
 
     private static ItemEntry<Item> item(String id, String name) {
