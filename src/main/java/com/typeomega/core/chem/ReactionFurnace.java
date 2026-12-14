@@ -1,6 +1,5 @@
 package com.typeomega.core.chem;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
@@ -45,7 +44,7 @@ public final class ReactionFurnace {
                     .rotationState(RotationState.NON_Y_AXIS)
                     .recipeType(TypeOmegaRecipeTypes.REACTION_FURNACE)
                     .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
-                    .workableTieredHullModel(GTCEu.id("block/machines/arc_furnace"))
+                    .workableTieredHullModel(TypeOmegaMod.id("block/machines/reaction_furnace"))
                     .tooltips(Component.translatable("typeomega.machine.reaction_furnace.tooltip"))
                     .tooltips(GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64L,
                             TypeOmegaRecipeTypes.REACTION_FURNACE,

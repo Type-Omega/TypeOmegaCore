@@ -35,13 +35,14 @@ def check_languages() -> None:
 
 
 def check_overlays() -> None:
-    """Every machine overlay is a 16x16 RGBA PNG (the Catalytic Dehydrator set this rule; it left in D-336)."""
+    """Every machine overlay is a 16x16 RGBA PNG, or a 16-wide strip of 16x16 frames with a .mcmeta (D-547)."""
     for path in MACHINE_TEXTURES.glob("*/overlay_*.png"):
         data = path.read_bytes()
         if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
             raise ValueError(f"Invalid PNG header: {path}")
         width, height, bit_depth, color_type = struct.unpack(">IIBB", data[16:26])
-        if (width, height, bit_depth, color_type) != (16, 16, 8, 6):
+        animated = path.with_name(path.name + ".mcmeta").exists() and height % 16 == 0 and height > 16
+        if (width, bit_depth, color_type) != (16, 8, 6) or (height != 16 and not animated):
             raise ValueError(f"Expected 16x16 RGBA overlay: {path}")
 
 
