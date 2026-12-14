@@ -4,6 +4,8 @@
 
 # TypeOmegaCore
 
+**English** · [Português](README.pt-BR.md) · [中文](README.zh-CN.md)
+
 TypeOmegaCore is the core mod of the **Type Omega** modpack, the way GTOCore and GTLCore are for their packs. It holds only what's unique to Type Omega. Reusable machines and mechanics live in [GregTech Nexus Addon (GTNA)](https://github.com/Type-Omega/GregTech-Nexus-Addon), which is a required dependency.
 
 Started from the [GTCEu Modern addon template](https://github.com/GregTechCEu/GregTech-Addon-Template).
