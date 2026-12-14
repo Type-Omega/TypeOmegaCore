@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "typeomega:block/machine/hv_reaction_furnace",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "typeomega:block/machine/hv_reaction_furnace"
+    },
+    "facing=south": {
+      "model": "typeomega:block/machine/hv_reaction_furnace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "typeomega:block/machine/hv_reaction_furnace",
+      "y": 270
+    }
+  }
+}
