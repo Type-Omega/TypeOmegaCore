@@ -165,6 +165,7 @@ public final class TypeOmegaMod {
 
     private void registerMachines(GTCEuAPI.RegisterEvent<ResourceLocation, MachineDefinition> event) {
         TypeOmegaBeeMachines.init();
+        com.typeomega.core.chem.ReactionFurnace.init();
         com.typeomega.core.miner.TypeOmegaMiners.init();
         com.typeomega.core.miner.FragmentCollectors.init();
         com.typeomega.core.processing.TypeOmegaProcessing.init();

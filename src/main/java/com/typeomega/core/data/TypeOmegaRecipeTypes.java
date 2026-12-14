@@ -27,6 +27,17 @@ public final class TypeOmegaRecipeTypes {
             .setSound(GTSoundEntries.CHEMICAL);
 
     /**
+     * // EN: Reaction Furnace (D-547): solids and a gas at high heat with a gas out (roasting, thermal reduction).
+     * // PT: Forno de Reação (D-547): sólidos e um gás em alta temperatura, com gás na saída (ustulação, redução).
+     * // ZH: 反应炉（D-547）：固体与气体在高温下反应并产出气体（焙烧、热还原）。
+     */
+    public static final GTRecipeType REACTION_FURNACE = register("reaction_furnace")
+            .setMaxIOSize(3, 3, 1, 1)
+            .setEUIO(IO.IN)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARC_FURNACE, LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.FURNACE);
+
+    /**
      * // EN: Orbital Bio-Synthesis (D-535): orbital polymers, resins and mutagens from Biomass and gases;
      * // EN: replaces the retired Seed Analyzer (Agronomica archived, D-392).
      * // PT: Biossíntese Orbital (D-535): polímeros, resinas e mutagênicos orbitais a partir de Biomassa e gases;

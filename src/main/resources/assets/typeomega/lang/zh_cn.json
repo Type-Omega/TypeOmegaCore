@@ -1819,5 +1819,12 @@
   "typeomega.loading_tip.2": "个人维度：在团队专属的平坦维度中建造大型化工产线与多方块结构，远离地形干扰与主世界卡顿。",
   "typeomega.loading_tip.3": "Nexus 终端：将无线仓接入团队网络，在一个终端中查看电力、卡尔达肖夫进度与巨构。",
   "typeomega.loading_tip.4": "卡尔达肖夫仪：它读取团队真实的能源使用；任务书的每个阶段都会让读数上升。",
-  "typeomega.loading_tip.5": "卡住了？任务书的每个任务都写明了做什么、用哪台机器、多少 EU/t，以及如何证明完成。"
+  "typeomega.loading_tip.5": "卡住了？任务书的每个任务都写明了做什么、用哪台机器、多少 EU/t，以及如何证明完成。",
+  "block.typeomega.lv_reaction_furnace": "基础反应炉 §r",
+  "block.typeomega.mv_reaction_furnace": "§b进阶反应炉 §r",
+  "block.typeomega.hv_reaction_furnace": "§6进阶反应炉 II§r",
+  "block.typeomega.ev_reaction_furnace": "§5进阶反应炉 III§r",
+  "block.typeomega.iv_reaction_furnace": "§9精英反应炉 §r",
+  "typeomega.reaction_furnace": "反应炉",
+  "typeomega.machine.reaction_furnace.tooltip": "在空气或氧气中焙烧硫化物粉：产出金属氧化物，以及供铅室使用的二氧化硫。"
 }

@@ -1819,5 +1819,12 @@
   "typeomega.loading_tip.2": "Dimensão Pessoal: monte linhas químicas grandes e multiblocos na dimensão plana e limpa do seu time, longe do relevo e do lag do mundo.",
   "typeomega.loading_tip.3": "Terminal Nexus: ligue suas escotilhas sem fio à Rede do Time e acompanhe energia, progresso Kardashev e megaestruturas num só terminal.",
   "typeomega.loading_tip.4": "Medidor Kardashev: ele lê o uso real de energia do seu time; cada tier do livro faz a leitura subir.",
-  "typeomega.loading_tip.5": "Travou? Cada quest do livro diz o que fazer, em qual máquina, a quantos EU/t e como provar."
+  "typeomega.loading_tip.5": "Travou? Cada quest do livro diz o que fazer, em qual máquina, a quantos EU/t e como provar.",
+  "block.typeomega.lv_reaction_furnace": "Forno de Reação Básico",
+  "block.typeomega.mv_reaction_furnace": "Forno de Reação Avançado",
+  "block.typeomega.hv_reaction_furnace": "Forno de Reação Avançado II",
+  "block.typeomega.ev_reaction_furnace": "Forno de Reação Avançado III",
+  "block.typeomega.iv_reaction_furnace": "Forno de Reação Elite",
+  "typeomega.reaction_furnace": "Forno de Reação",
+  "typeomega.machine.reaction_furnace.tooltip": "Ustula pós de sulfeto no ar ou no oxigênio: sai o óxido do metal e o dióxido de enxofre para a câmara de chumbo."
 }

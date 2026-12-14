@@ -99,7 +99,8 @@ public final class FamilyHulls {
                     GTMachines.BENDER, GTMachines.COMPRESSOR, GTMachines.FORMING_PRESS, GTMachines.FORGE_HAMMER,
                     GTMachines.WIREMILL, GTMachines.CENTRIFUGE, GTMachines.CUTTER, GTMachines.SIFTER);
             case THERMAL -> List.of(GTMachines.ELECTRIC_FURNACE, GTMachines.ALLOY_SMELTER, GTMachines.EXTRUDER,
-                    GTMachines.THERMAL_CENTRIFUGE, GTMachines.FLUID_HEATER, GTMachines.ARC_FURNACE);
+                    GTMachines.THERMAL_CENTRIFUGE, GTMachines.FLUID_HEATER, GTMachines.ARC_FURNACE,
+                    com.typeomega.core.chem.ReactionFurnace.MACHINES);
             case FLUID -> List.of(GTMachines.CANNER, GTMachines.EXTRACTOR, GTMachines.FLUID_SOLIDIFIER,
                     GTMachines.BREWERY, GTMachines.DISTILLERY, GTMachines.FERMENTER, GTMachines.CHEMICAL_BATH,
                     GTMachines.AUTOCLAVE, GTMachines.MIXER, GTMachines.ORE_WASHER, GTMachines.CHEMICAL_REACTOR,
