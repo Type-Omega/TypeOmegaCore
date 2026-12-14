@@ -1826,5 +1826,9 @@
   "block.typeomega.ev_reaction_furnace": "Forno de Reação Avançado III",
   "block.typeomega.iv_reaction_furnace": "Forno de Reação Elite",
   "typeomega.reaction_furnace": "Forno de Reação",
-  "typeomega.machine.reaction_furnace.tooltip": "Ustula pós de sulfeto no ar ou no oxigênio: sai o óxido do metal e o dióxido de enxofre para a câmara de chumbo."
+  "typeomega.machine.reaction_furnace.tooltip": "Ustula pós de sulfeto no ar ou no oxigênio: sai o óxido do metal e o dióxido de enxofre para a câmara de chumbo.",
+  "material.typeomega.spent_cobalt_catalyst": "Catalisador de Cobalto Gasto",
+  "material.typeomega.spent_platinum_catalyst": "Catalisador de Platina Gasto",
+  "material.typeomega.spent_alumina_catalyst": "Catalisador de Alumina Gasto",
+  "material.typeomega.spent_vanadium_catalyst": "Catalisador de Vanádio Gasto"
 }

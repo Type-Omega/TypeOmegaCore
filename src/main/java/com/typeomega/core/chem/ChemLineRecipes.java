@@ -236,9 +236,9 @@ public final class ChemLineRecipes {
                 .outputItems(TagPrefix.dust, TypeOmegaAlloys.VANADIUM_PENTOXIDE)
                 .duration(200).EUt(LV).save(provider);
         // Contact: S + 3 O + H2O -> H2SO4, and the heat leaves as steam
-        GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("contact_sulfuric_acid"))
+        ChemRecipes.catalyst(GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("contact_sulfuric_acid")),
+                TagPrefix.dust, TypeOmegaAlloys.VANADIUM_PENTOXIDE, ChemMaterials.SPENT_VANADIUM_CATALYST)
                 .inputItems(TagPrefix.dust, GTMaterials.Sulfur)
-                .notConsumable(TagPrefix.dust, TypeOmegaAlloys.VANADIUM_PENTOXIDE)
                 .inputFluids(GTMaterials.Oxygen.getFluid(3000), GTMaterials.Water.getFluid(1000))
                 .outputFluids(GTMaterials.SulfuricAcid.getFluid(1000), ChemRecipes.steam(2000))
                 .duration(160).EUt(MV).save(provider);

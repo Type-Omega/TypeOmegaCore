@@ -33,9 +33,10 @@ public final class ChemRecipes {
     // ZH: 每次运行化学催化剂损耗的概率（万分比）：1%（D-284、D-436）。
     private static final int CATALYST_WEAR = 100;
 
-    /** A catalyst: worn out now and then (D-284). */
-    static GTRecipeBuilder catalyst(GTRecipeBuilder builder, TagPrefix prefix, Material material) {
-        return builder.chancedInput(ChemicalHelper.get(prefix, material), CATALYST_WEAR, 0);
+    /** A catalyst: worn out now and then (D-284), leaving its spent form to regenerate (D-547). */
+    static GTRecipeBuilder catalyst(GTRecipeBuilder builder, TagPrefix prefix, Material material, Material spent) {
+        return builder.chancedInput(ChemicalHelper.get(prefix, material), CATALYST_WEAR, 0)
+                .chancedOutput(TagPrefix.dust, spent, CATALYST_WEAR, 0);
     }
 
     /** Steam recovered from a plant's heat. */
@@ -46,6 +47,7 @@ public final class ChemRecipes {
     public static void addRecipes(Consumer<FinishedRecipe> provider) {
         ostwald(provider);
         claus(provider);
+        CatalystCycle.addRecipes(provider);
         kroll(provider);
         siemens(provider);
     }
@@ -55,7 +57,7 @@ public final class ChemRecipes {
         // PT: 4 NH3 + 5 O2 -> 4 NO + 6 H2O sobre tela de óxido de cobalto; o calor do queimador sai como vapor.
         // ZH: 4 NH3 + 5 O2 -> 4 NO + 6 H2O，经氧化钴网催化；燃烧器的热量以蒸汽形式输出。
         catalyst(GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("ostwald_ammonia_oxidation")),
-                TagPrefix.dust, GTMaterials.CobaltOxide)
+                TagPrefix.dust, GTMaterials.CobaltOxide, ChemMaterials.SPENT_COBALT_CATALYST)
                 .circuitMeta(1)
                 .inputFluids(GTMaterials.Ammonia.getFluid(1000), GTMaterials.Oxygen.getFluid(1250))
                 .outputFluids(GTMaterials.NitricOxide.getFluid(1000), GTMaterials.Water.getFluid(1500))
@@ -66,7 +68,7 @@ public final class ChemRecipes {
         catalyst(
                 GTRecipeTypes.LARGE_CHEMICAL_RECIPES
                         .recipeBuilder(TypeOmegaMod.id("ostwald_ammonia_oxidation_platinum")),
-                TagPrefix.wireFine, GTMaterials.Platinum)
+                TagPrefix.wireFine, GTMaterials.Platinum, ChemMaterials.SPENT_PLATINUM_CATALYST)
                 .circuitMeta(4)
                 .inputFluids(GTMaterials.Ammonia.getFluid(1000), GTMaterials.Oxygen.getFluid(1250))
                 .outputFluids(GTMaterials.NitricOxide.getFluid(1000), GTMaterials.Water.getFluid(1500),
@@ -92,14 +94,14 @@ public final class ChemRecipes {
         // PT: 3 H2S + 3/2 O2 -> 3 S + 3 H2O: um terço queima a SO2 e o resto reage com ele sobre alumina (Bayer).
         // ZH: 3 H2S + 3/2 O2 -> 3 S + 3 H2O：三分之一燃烧成 SO2，其余在氧化铝（拜耳法）上与之反应。
         catalyst(GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("claus_sulfur_recovery")), TagPrefix.dust,
-                TypeOmegaAlloys.ALUMINA)
+                TypeOmegaAlloys.ALUMINA, ChemMaterials.SPENT_ALUMINA_CATALYST)
                 .circuitMeta(5)
                 .inputFluids(GTMaterials.HydrogenSulfide.getFluid(3000), GTMaterials.Oxygen.getFluid(1500))
                 .outputItems(TagPrefix.dust, GTMaterials.Sulfur, 3)
                 .outputFluids(GTMaterials.Water.getFluid(3000), steam(2000))
                 .duration(160).EUt(HV).save(provider);
         catalyst(GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("claus_sulfur_dioxide")), TagPrefix.dust,
-                TypeOmegaAlloys.ALUMINA)
+                TypeOmegaAlloys.ALUMINA, ChemMaterials.SPENT_ALUMINA_CATALYST)
                 .circuitMeta(6)
                 .inputFluids(GTMaterials.HydrogenSulfide.getFluid(2000), GTMaterials.SulfurDioxide.getFluid(1000))
                 .outputItems(TagPrefix.dust, GTMaterials.Sulfur, 3)

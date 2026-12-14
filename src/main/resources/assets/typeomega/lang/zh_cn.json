@@ -1826,5 +1826,9 @@
   "block.typeomega.ev_reaction_furnace": "§5进阶反应炉 III§r",
   "block.typeomega.iv_reaction_furnace": "§9精英反应炉 §r",
   "typeomega.reaction_furnace": "反应炉",
-  "typeomega.machine.reaction_furnace.tooltip": "在空气或氧气中焙烧硫化物粉：产出金属氧化物，以及供铅室使用的二氧化硫。"
+  "typeomega.machine.reaction_furnace.tooltip": "在空气或氧气中焙烧硫化物粉：产出金属氧化物，以及供铅室使用的二氧化硫。",
+  "material.typeomega.spent_cobalt_catalyst": "废钴催化剂",
+  "material.typeomega.spent_platinum_catalyst": "废铂催化剂",
+  "material.typeomega.spent_alumina_catalyst": "废氧化铝催化剂",
+  "material.typeomega.spent_vanadium_catalyst": "废钒催化剂"
 }
