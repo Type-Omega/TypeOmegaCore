@@ -17,7 +17,7 @@ repositories {
     maven {
         name = 'Type-Omega'
         url = 'https://type-omega.github.io/maven/'
-        content { includeGroup 'com.raishxn.gtna'; includeGroup 'com.gtinfinityascension'; includeGroup 'com.typeomega' }
+        content { includeGroup 'com.raishxn.gtna'; includeGroup 'com.typeomega' }
     }
     mavenCentral()
     maven {
