@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * End veins without the lunar and Type I shortcuts: the bauxite vein loses its ilmenite (titanium comes from the Moon,
  * D-391, D-420) and the sheldonite vein loses its raw platinum and palladium (the platinum line, D-424).
- * The size, density, weight and height of both veins stay as in GTCEu; only the layers change.
+ * Weight and height of both veins stay as in GTCEu; size and density follow TypeOmegaVeinScale (D-545).
  */
 public final class TypeOmegaEndVeins {
 

@@ -78,4 +78,19 @@ public final class OverworldVeinGameTests {
         h.assertTrue(NetherGate.second(player, true, 0) == 0, "a set of tier 0 burns at once");
         h.succeed();
     }
+
+    /** D-545: every vein, GTCEu's included, is 50-58 blocks and 0.5 dense. */
+    @GameTest(template = "qa_empty_5x5", batch = "veins", timeoutTicks = 20)
+    public static void allVeinsAreScaledUp(GameTestHelper h) {
+        int n = 0;
+        for (var vein : GTRegistries.ORE_VEINS) {
+            var id = GTRegistries.ORE_VEINS.getKey(vein);
+            h.assertTrue(vein.clusterSize().getMinValue() == 50 && vein.clusterSize().getMaxValue() == 58,
+                    id + " cluster is 50-58: " + vein.clusterSize());
+            h.assertTrue(vein.density() == 0.5f, id + " density is 0.5: " + vein.density());
+            n++;
+        }
+        h.assertTrue(n > 20, "GTCEu veins are present too: " + n);
+        h.succeed();
+    }
 }

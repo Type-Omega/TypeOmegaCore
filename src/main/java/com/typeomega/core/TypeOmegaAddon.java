@@ -79,6 +79,7 @@ public final class TypeOmegaAddon implements IGTAddon {
     public void registerOreVeins() {
         com.typeomega.core.data.TypeOmegaEndVeins.register();
         com.typeomega.core.data.TypeOmegaOverworldVeins.register();
+        com.typeomega.core.data.TypeOmegaVeinScale.apply();
     }
 
     @Override
