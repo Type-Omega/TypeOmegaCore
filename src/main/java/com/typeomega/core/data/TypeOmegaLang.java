@@ -82,6 +82,10 @@ public final class TypeOmegaLang {
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.machine.industrial_apiary.tooltip.purpose",
                 "Keeps a caged bee as an item and produces its combs.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.machine.industrial_apiary.tooltip.bees",
-                "No bees fly around: the species comes from the cage, frames and flowers are recipe inputs.");
+                "Put a bee caught with a Bee Cage in the bee slot; it is never spent. Needs water.");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.machine.industrial_apiary.tooltip.upgrades",
+                "4 upgrade slots: Productivity I-IV (+25/50/100/200% combs, x1.4/1.8/2.5/4 energy) and Time (-20% time, x1.5 energy, up to 2).");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.apiary.upgrade_slot",
+                "Apiary upgrade: Productivity I-IV or Time");
     }
 }

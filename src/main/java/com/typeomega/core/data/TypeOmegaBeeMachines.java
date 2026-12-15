@@ -60,19 +60,18 @@ public final class TypeOmegaBeeMachines {
         for (int tier : GTValues.tiersBetween(FIRST_TIER, GTValues.UV)) {
             String id = GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_industrial_apiary";
             machines[tier] = TypeOmegaMod.REGISTRATE
-                    .machine(id, holder -> new SimpleTieredMachine(holder, tier,
-                            GTMachineUtils.defaultTankSizeFunction))
+                    .machine(id, holder -> new IndustrialApiaryMachine(holder, tier))
                     .tier(tier)
                     .langValue("%s Industrial Apiary %s".formatted(GTValues.VLVH[tier], GTValues.VLVT[tier]))
-                    .editableUI(SimpleTieredMachine.EDITABLE_UI_CREATOR.apply(TypeOmegaMod.id("industrial_apiary"),
-                            TypeOmegaRecipeTypes.INDUSTRIAL_APIARY))
+                    .editableUI(IndustrialApiaryMachine.ui())
                     .rotationState(RotationState.NON_Y_AXIS)
                     .recipeType(TypeOmegaRecipeTypes.INDUSTRIAL_APIARY)
-                    .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
+                    .recipeModifiers(ApiaryUpgrades::modifier, GTRecipeModifiers.OC_NON_PERFECT)
                     .workableTieredHullModel(GTCEu.id("block/machines/brewery"))
                     .tooltips(Component.empty().append(com.typeomega.lib.tooltip.TooltipIcon.BIO.glyph())
                             .append(Component.translatable("typeomega.machine.industrial_apiary.tooltip.purpose")),
-                            Component.translatable("typeomega.machine.industrial_apiary.tooltip.bees"))
+                            Component.translatable("typeomega.machine.industrial_apiary.tooltip.bees"),
+                            Component.translatable("typeomega.machine.industrial_apiary.tooltip.upgrades"))
                     .tooltips(GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64L,
                             TypeOmegaRecipeTypes.INDUSTRIAL_APIARY,
                             GTMachineUtils.defaultTankSizeFunction.applyAsInt(tier),

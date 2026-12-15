@@ -5,23 +5,28 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.common.crafting.PartialNBTIngredient;
 import net.minecraftforge.fml.ModList;
 
 import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.data.TypeOmegaBeeSpecies.Species;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -58,28 +63,28 @@ public final class TypeOmegaBeeRecipes {
                 .outputItems(treatStack.copy())
                 .duration(100).EUt(GTValues.VA[LV]).save(provider);
 
-        var wildBee = new CompoundTag();
-        wildBee.putString("entity", "minecraft:bee");
         // EN: The vanilla bee is the LV entry: it fills bottles with honey for the treats and gives wax.
         // PT: A abelha vanilla é a entrada do LV: enche garrafas de mel para os petiscos e dá cera.
         // ZH: 原版蜜蜂是 LV 入口：为零食灌装蜂蜜瓶并产出蜂蜡。
         TypeOmegaRecipeTypes.INDUSTRIAL_APIARY.recipeBuilder(TypeOmegaMod.id("bees/apiary_wild"))
-                .notConsumable(PartialNBTIngredient.of(cage, wildBee))
-                .inputItems(new ItemStack(Items.GLASS_BOTTLE)).inputFluids(GTMaterials.Water.getFluid(100))
-                .outputItems(new ItemStack(Items.HONEY_BOTTLE)).outputItems(new ItemStack(Items.HONEYCOMB))
-                .duration(800).EUt(GTValues.VA[LV]).save(provider);
+                .notConsumable(WILD)
+                .inputItems(new ItemStack(Items.GLASS_BOTTLE, 4)).inputFluids(GTMaterials.Water.getFluid(400))
+                .outputItems(new ItemStack(Items.HONEY_BOTTLE, 4)).outputItems(new ItemStack(Items.HONEYCOMB, 4))
+                .duration(CYCLE).EUt(GTValues.VA[LV] / 2).save(provider);
         if (wax != null) {
             GTRecipeTypes.CENTRIFUGE_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/comb_dust_wild"))
                     .inputItems(new ItemStack(Items.HONEYCOMB)).outputItems(wax.copy())
                     .duration(128).EUt(GTValues.VA[GTValues.ULV]).save(provider);
         }
 
+        upgrades(provider);
+
         for (Species s : TypeOmegaBeeSpecies.all()) {
             if (s.cross() == null) continue;
             String type = "productivebees:" + s.id();
             var cagedTag = caged(type);
             var caged = new ItemStack(cage);
-            caged.setTag(cagedTag.copy());
+            caged.setTag(named(cagedTag, displayName(s.id())));
             var combTag = new CompoundTag();
             var entityTag = new CompoundTag();
             entityTag.putString("type", type);
@@ -90,25 +95,33 @@ public final class TypeOmegaBeeRecipes {
 
             if (s.isRoot()) {
                 cross(GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/breed_" + s.id()))
-                        .inputItems(PartialNBTIngredient.of(cage, wildBee)), s.cross(), 4)
+                        .inputItems(WILD), s.cross(), 4)
                         .inputFluids(GTMaterials.SeedOil.getFluid(500))
                         .outputItems(caged).duration(600).EUt(GTValues.VA[LV]).save(provider);
             } else {
                 cross(TypeOmegaRecipeTypes.MUTATION_CHAMBER.recipeBuilder(TypeOmegaMod.id("bees/mutate_" + s.id()))
-                        .notConsumable(PartialNBTIngredient.of(cage, caged("productivebees:" + s.parents()[0])))
-                        .notConsumable(PartialNBTIngredient.of(cage, caged("productivebees:" + s.parents()[1])))
-                        .inputItems(PartialNBTIngredient.of(cage, wildBee))
+                        .notConsumable(parent(s.parents()[0]))
+                        .notConsumable(parent(s.parents()[1]))
+                        .inputItems(WILD)
                         .inputItems(treatStack.copy()), s.cross(), 2)
                         .outputItems(caged).duration(1200).EUt(GTValues.VA[s.tier()]).save(provider);
             }
 
-            // EN: 1 comb per 40 s at the species' tier; a bigger apiary overclocks it (2x per tier, D-554).
-            // PT: 1 favo a cada 40 s no tier da espécie; um apiário maior faz overclock (2x por tier, D-554).
-            // ZH: 在物种所属等级每 40 秒产出 1 个蜂巢；更高等级的蜂箱可超频（每级 2 倍，D-554）。
+            // EN: 4 combs per 160 s at the species' tier (1 per 40 s, D-554), so Productivity upgrades add whole
+            // combs; a bigger apiary overclocks it (2x per tier).
+            // PT: 4 favos a cada 160 s no tier da espécie (1 a cada 40 s, D-554), para os upgrades de Produtividade
+            // somarem favos inteiros; um apiário maior faz overclock (2x por tier).
+            // ZH: 在物种所属等级每 160 秒产出 4 个蜂巢（即每 40 秒 1 个，D-554），使生产力升级能增加整数个蜂巢；
+            // 更高等级的蜂箱可超频（每级 2 倍）。
+            // EN: Half the tier's VA leaves room for one or two upgrades before the next tier's apiary is needed.
+            // PT: Metade do VA do tier deixa espaço para um ou dois upgrades antes de precisar do apiário do tier
+            // seguinte.
+            // ZH: 使用该等级一半的 VA，在需要下一级蜂箱之前可容纳一到两个升级。
+            combItem.setCount(4);
             TypeOmegaRecipeTypes.INDUSTRIAL_APIARY.recipeBuilder(TypeOmegaMod.id("bees/apiary_" + s.id()))
-                    .notConsumable(PartialNBTIngredient.of(cage, cagedTag))
-                    .inputFluids(GTMaterials.Water.getFluid(100))
-                    .outputItems(combItem.copy()).duration(800).EUt(GTValues.VA[s.tier()])
+                    .notConsumable(parent(s.id()))
+                    .inputFluids(GTMaterials.Water.getFluid(400))
+                    .outputItems(combItem.copy()).duration(CYCLE).EUt(GTValues.VA[s.tier()] / 2)
                     .save(provider);
 
             if (!s.centrifuge().isEmpty()) centrifuge(provider, s, combIn, wax);
@@ -118,6 +131,48 @@ public final class TypeOmegaBeeRecipes {
                         .duration(128).EUt(GTValues.VA[s.tier()]).save(provider);
             }
             if (s.ore() != null && s.ore().hasProperty(PropertyKey.ORE)) leach(provider, s, combIn);
+        }
+    }
+
+    // EN: Apiary upgrades get Assembler recipes that grow with their power: each Productivity level asks the
+    // previous one, its tier's circuits, plates and component (ApiaryUpgrades has the effects).
+    // PT: Os upgrades do apiário ganham receitas no Assembler que crescem com a força: cada nível de Produtividade
+    // pede o anterior, os circuitos, as placas e o componente do seu tier (os efeitos estão em ApiaryUpgrades).
+    // ZH: 蜂箱升级使用随强度增长的组装机配方：每级生产力需要上一级，以及对应等级的电路、板材和组件（效果见 ApiaryUpgrades）。
+    private record Level(String id, String previous, int tier, TagKey<Item> circuits, Material plate,
+                         ItemLike component) {}
+
+    private static void upgrades(Consumer<FinishedRecipe> provider) {
+        var base = TypeOmegaBeeSpecies.modItem("productivebees:upgrade_base", 1);
+        if (base == null) return;
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/upgrade_base"))
+                .inputItems(TagPrefix.plate, GTMaterials.Steel, 4).inputItems(new ItemStack(Items.HONEYCOMB, 2))
+                .inputItems(CustomTags.LV_CIRCUITS)
+                .outputItems(base.copy()).duration(200).EUt(GTValues.VA[LV]).save(provider);
+        for (var l : List.of(
+                new Level("upgrade_productivity", "upgrade_base", LV, CustomTags.LV_CIRCUITS, GTMaterials.Tin,
+                        GTItems.ELECTRIC_PISTON_LV),
+                new Level("upgrade_productivity_2", "upgrade_productivity", MV, CustomTags.MV_CIRCUITS,
+                        GTMaterials.Aluminium, GTItems.ELECTRIC_PUMP_MV),
+                new Level("upgrade_productivity_3", "upgrade_productivity_2", HV, CustomTags.HV_CIRCUITS,
+                        GTMaterials.StainlessSteel, GTItems.ROBOT_ARM_HV),
+                new Level("upgrade_productivity_4", "upgrade_productivity_3", EV, CustomTags.EV_CIRCUITS,
+                        GTMaterials.Titanium, GTItems.FIELD_GENERATOR_EV))) {
+            var out = TypeOmegaBeeSpecies.modItem("productivebees:" + l.id(), 1);
+            var in = TypeOmegaBeeSpecies.modItem("productivebees:" + l.previous(), 1);
+            if (out == null || in == null) continue;
+            GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/" + l.id()))
+                    .inputItems(in).inputItems(l.circuits(), 2).inputItems(TagPrefix.plate, l.plate(), 4)
+                    .inputItems(new ItemStack(l.component())).outputItems(out)
+                    .duration(400).EUt(GTValues.VA[l.tier()]).save(provider);
+        }
+        var time = TypeOmegaBeeSpecies.modItem("productivebees:upgrade_time", 1);
+        if (time != null) {
+            GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/upgrade_time"))
+                    .inputItems(base.copy()).inputItems(CustomTags.MV_CIRCUITS, 2)
+                    .inputItems(TagPrefix.plate, GTMaterials.Aluminium, 4)
+                    .inputItems(GTItems.ELECTRIC_MOTOR_MV.asStack(2))
+                    .outputItems(time).duration(400).EUt(GTValues.VA[MV]).save(provider);
         }
     }
 
@@ -166,7 +221,42 @@ public final class TypeOmegaBeeRecipes {
         b.EUt(GTValues.VA[s.tier()]).save(provider);
     }
 
-    private static CompoundTag caged(String type) {
+    private static final Ingredient WILD = new BeeCageIngredient("minecraft:bee", null, "Bee");
+
+    /** Apiary cycle: 4 combs, 1 every 40 s. */
+    public static final int CYCLE = 3200;
+
+    private static Ingredient parent(String id) {
+        return BeeCageIngredient.species("productivebees:" + id, displayName(id));
+    }
+
+    /** The {@code name} Productive Bees writes when it catches a bee; the cage tooltip shows it. */
+    private static CompoundTag named(CompoundTag tag, String name) {
+        var copy = tag.copy();
+        copy.putString("name", name);
+        return copy;
+    }
+
+    /** One named cage per species (the vanilla bee first), for the EMI list. */
+    public static List<ItemStack> cagedBees() {
+        var list = new java.util.ArrayList<ItemStack>();
+        list.add(BeeCageIngredient.shown("minecraft:bee", null, "Bee"));
+        for (Species s : TypeOmegaBeeSpecies.all()) {
+            list.add(BeeCageIngredient.shown("productivebees:configurable_bee", "productivebees:" + s.id(),
+                    displayName(s.id())));
+        }
+        return list;
+    }
+
+    /** English name of a species, as Productive Bees shows it ({@code sticky_resin} -> Sticky Resin Bee). */
+    public static String displayName(String id) {
+        var words = new StringBuilder();
+        for (String w : id.split("_")) words.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1))
+                .append(' ');
+        return words + "Bee";
+    }
+
+    public static CompoundTag caged(String type) {
         var tag = new CompoundTag();
         tag.putString("entity", "productivebees:configurable_bee");
         tag.putString("type", type);

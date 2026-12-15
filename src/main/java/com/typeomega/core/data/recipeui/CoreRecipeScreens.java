@@ -37,8 +37,6 @@ public final class CoreRecipeScreens {
         if (initialized) return;
         initialized = true;
 
-        register(TypeOmegaRecipeTypes.INDUSTRIAL_APIARY, industrialApiaryLayout(), 0, (r, l) -> {});
-        register(TypeOmegaRecipeTypes.MUTATION_CHAMBER, mutationChamberLayout(), 0, (r, l) -> {});
         register(TypeOmegaRecipeTypes.ENTANGLED_MINER, entangledMinerLayout(), 0, (r, l) -> {});
         register(TypeOmegaRecipeTypes.FRAGMENT_COLLECTOR, fragmentCollectorLayout(), 0, (r, l) -> {});
         register(TypeOmegaRecipeTypes.ORE_PROCESSING_PLANT, oreProcessingPlantLayout(), 0, (r, l) -> {});
@@ -72,15 +70,6 @@ public final class CoreRecipeScreens {
                 b.slot(kind, role, x0 + 18 * c, y0 + 18 * r);
             }
         }
-    }
-
-    private static PanelLayout industrialApiaryLayout() {
-        var b = PanelLayout.builder(160, 80).art(art("industrial_apiary"));
-        grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.INPUT, 4, 4, 1, 3);
-        b.fluid(PanelLayout.Role.INPUT, 4, 60)
-                .mark("flow_right", 22, 8, 98, 64);
-        grid(b, PanelLayout.Kind.ITEM, PanelLayout.Role.OUTPUT, 120, 13, 2, 3);
-        return b.build();
     }
 
     private static void tempLine(GTRecipe recipe, InfoLines lines) {
@@ -154,18 +143,6 @@ public final class CoreRecipeScreens {
                 .fluid(PanelLayout.Role.INPUT, 4, 31)
                 .fluid(PanelLayout.Role.INPUT, 4, 49)
                 .mark("flow_right", 22, 14, 116, 52)
-                .item(PanelLayout.Role.OUTPUT, 138, 31)
-                .build();
-    }
-
-    private static PanelLayout mutationChamberLayout() {
-        return PanelLayout.builder(160, 80).art(art("mutation_chamber"))
-                .item(PanelLayout.Role.INPUT, 4, 13)
-                .item(PanelLayout.Role.INPUT, 4, 31)
-                .item(PanelLayout.Role.INPUT, 4, 49)
-                .item(PanelLayout.Role.INPUT, 22, 22)
-                .item(PanelLayout.Role.INPUT, 22, 40)
-                .mark("flow_right", 40, 20, 98, 40)
                 .item(PanelLayout.Role.OUTPUT, 138, 31)
                 .build();
     }

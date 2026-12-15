@@ -26,8 +26,7 @@ public class TypeOmegaEmiPlugin implements EmiPlugin {
     public void register(EmiRegistry registry) {
         registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(TypeOmegaStation.BLOCK.get()));
         registry.addRecipeHandler(TypeOmegaStation.MENU.get(), new StationHandler());
-        registry.removeEmiStacks(stack -> stack.getId() != null &&
-                com.typeomega.core.data.ProductiveBeesRecipeFilter.hiddenInEmi(stack.getId()));
+        bees(registry);
         for (var entry : com.typeomega.core.mega.common.MegaDefinition.WORKSTATIONS.entrySet()) {
             var stack = EmiStack.of(entry.getKey().asStack());
             for (var type : entry.getValue().get()) {
@@ -37,6 +36,39 @@ public class TypeOmegaEmiPlugin implements EmiPlugin {
                             stack);
                 }
             }
+        }
+    }
+
+    // EN: Bees live caged in the GT apiary (D-554): Productive Bees' own categories (incubation, breeding...), its
+    // bee entries and its hive blocks are hidden, and each species gets its own caged-bee entry, told apart by type.
+    // PT: As abelhas vivem engaioladas no apiário GT (D-554): as categorias do Productive Bees (incubação,
+    // cruzamento...), as entradas de abelha e as colmeias ficam escondidas, e cada espécie ganha uma gaiola própria,
+    // separada pelo tipo.
+    // ZH: 蜜蜂关在 GT 蜂箱中（D-554）：隐藏 Productive Bees 自带的类别（孵化、繁殖……）、蜜蜂条目和蜂箱方块，
+    // 每个物种拥有按类型区分的独立蜂笼条目。
+    private static void bees(EmiRegistry registry) {
+        var cage = net.minecraftforge.registries.ForgeRegistries.ITEMS
+                .getValue(com.typeomega.core.data.BeeCageIngredient.CAGE);
+        if (cage == null || cage == net.minecraft.world.item.Items.AIR) return;
+        registry.removeRecipes(recipe -> recipe.getCategory() != null &&
+                "productivebees".equals(recipe.getCategory().getId().getNamespace()) ||
+                recipe.getCategory() != null && recipe.getCategory().getId().getPath().contains("productivebees"));
+        registry.removeEmiStacks(stack -> {
+            var id = stack.getId();
+            if (id == null || !"productivebees".equals(id.getNamespace()) && !id.getPath().contains("productivebees"))
+                return false;
+            if (!(stack.getKey() instanceof net.minecraft.world.item.Item)) return true;
+            return com.typeomega.core.data.ProductiveBeesRecipeFilter.hiddenInEmi(id);
+        });
+        registry.setDefaultComparison(cage, dev.emi.emi.api.stack.Comparison.compareData(stack -> {
+            var tag = stack.getNbt();
+            return tag == null ? "" : tag.getString("entity") + "/" + tag.getString("type");
+        }));
+        var previous = EmiStack.of(cage);
+        for (var stack : com.typeomega.core.data.TypeOmegaBeeRecipes.cagedBees()) {
+            var emi = EmiStack.of(stack);
+            registry.addEmiStackAfter(emi, previous);
+            previous = emi;
         }
     }
 

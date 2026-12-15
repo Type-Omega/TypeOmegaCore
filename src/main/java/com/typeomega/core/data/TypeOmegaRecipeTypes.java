@@ -21,7 +21,7 @@ public final class TypeOmegaRecipeTypes {
      * KubeJS adds the species; no bee entity ever exists in the world.
      */
     public static final GTRecipeType INDUSTRIAL_APIARY = register("industrial_apiary")
-            .setMaxIOSize(3, 6, 1, 0)
+            .setMaxIOSize(2, 6, 1, 0)
             .setEUIO(IO.IN)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.CHEMICAL);

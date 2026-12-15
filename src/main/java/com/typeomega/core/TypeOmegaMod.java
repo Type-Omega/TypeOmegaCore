@@ -65,6 +65,7 @@ public final class TypeOmegaMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         com.typeomega.core.mega.common.TypeOmegaMegaSounds.register(modBus);
         com.typeomega.core.miner.TypeOmegaMiners.registerSerializers(modBus);
+        com.typeomega.core.data.BeeCageIngredient.register();
         com.typeomega.core.data.TypeOmegaCreativeTabs.register(modBus);
         com.typeomega.core.loot.GTOreFortune.register(modBus);
         modBus.addListener(this::registerMaterialRegistry);

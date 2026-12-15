@@ -38,14 +38,17 @@ public final class ProductiveBeesRecipeFilter {
         return dropped;
     }
 
-    // EN: Bees live in the GT apiary (D-554): Productive Bees' nests, hives, expansion boxes and incubator only
-    // confuse the EMI list, so they are hidden there.
-    // PT: As abelhas vivem no apiário GT (D-554): ninhos, colmeias, caixas de expansão e incubadora do Productive
-    // Bees só confundem a lista do EMI, então ficam escondidos.
-    // ZH: 蜜蜂生活在 GT 蜂箱中（D-554）：Productive Bees 的巢穴、蜂箱、扩展箱和孵化器只会让 EMI 列表混乱，因此隐藏。
+    // EN: Bees live in the GT apiary (D-554): Productive Bees' nests, hives, expansion boxes, incubator and the
+    // upgrades the apiary does not use only confuse the EMI list, so they are hidden there.
+    // PT: As abelhas vivem no apiário GT (D-554): ninhos, colmeias, caixas de expansão, incubadora e os upgrades
+    // que o apiário não usa só confundem a lista do EMI, então ficam escondidos.
+    // ZH: 蜜蜂生活在 GT 蜂箱中（D-554）：Productive Bees 的巢穴、蜂箱、扩展箱、孵化器以及蜂箱用不到的升级只会让
+    // EMI 列表混乱，因此隐藏。
     public static boolean hiddenInEmi(net.minecraft.resources.ResourceLocation id) {
         if (!"productivebees".equals(id.getNamespace())) return false;
         String path = id.getPath();
+        if (path.startsWith("upgrade_")) return !path.equals("upgrade_base") &&
+                !ApiaryUpgrades.EFFECTS.containsKey(id.toString());
         return path.endsWith("_nest") || path.endsWith("_hive") || path.contains("beehive") ||
                 path.startsWith("expansion_box") || path.equals("incubator") || path.equals("nest_locator");
     }
