@@ -11,12 +11,14 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import com.typeomega.core.TypeOmegaMod;
+import com.typeomega.core.data.ProductiveBeesRecipeFilter;
 import com.typeomega.core.data.TypeOmegaBeeMachines;
 import com.typeomega.core.data.TypeOmegaBeeSpecies;
 import com.typeomega.core.data.TypeOmegaRecipeTypes;
@@ -128,6 +130,23 @@ public final class BeeMachineGameTests {
             helper.assertTrue(GTRegistries.MACHINES.get(TypeOmegaMod.id(id)) == null,
                     id + " machine was retired (D-535)");
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "qa_empty_5x5", batch = "bees", timeoutTicks = 20)
+    public static void beeHivesHiddenInEmi(GameTestHelper helper) {
+        for (String hidden : new String[] { "oak_wood_nest", "advanced_oak_beehive", "expansion_box_oak", "incubator",
+                "bamboo_hive" }) {
+            helper.assertTrue(ProductiveBeesRecipeFilter.hiddenInEmi(new ResourceLocation("productivebees", hidden)),
+                    hidden + " should be hidden in EMI");
+        }
+        for (String kept : new String[] { "bee_cage", "honey_treat", "configurable_honeycomb",
+                "upgrade_productivity" }) {
+            helper.assertFalse(ProductiveBeesRecipeFilter.hiddenInEmi(new ResourceLocation("productivebees", kept)),
+                    kept + " should stay in EMI");
+        }
+        helper.assertFalse(ProductiveBeesRecipeFilter.hiddenInEmi(new ResourceLocation("minecraft", "bee_nest")),
+                "the vanilla nest is the LV entry and stays");
         helper.succeed();
     }
 

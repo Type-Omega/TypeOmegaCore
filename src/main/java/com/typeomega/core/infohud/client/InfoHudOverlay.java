@@ -64,23 +64,24 @@ public final class InfoHudOverlay implements MoveableHud {
         var font = Minecraft.getInstance().font;
         int width = 120;
         for (var line : lines()) width = Math.max(width, font.width(line.text()));
-        return (int) Math.ceil((width + PAD * 2) * InfoHudConfig.scale());
+        return (int) Math.ceil((width + PAD * 2) * InfoHudConfig.scaleX());
     }
 
     @Override
     public int height() {
-        return (int) Math.ceil((Math.max(1, lines().size()) * LINE + PAD * 2) * InfoHudConfig.scale());
+        return (int) Math.ceil((Math.max(1, lines().size()) * LINE + PAD * 2) * InfoHudConfig.scaleY());
     }
 
     @Override
     public void render(GuiGraphics graphics, int x, int y, int width, int height) {
-        // The scale set with /omegahud scale: the panel is drawn at full size and shrunk or grown around its
+        // The width and height scale set with /omegahud scale: the panel is drawn at full size and shrunk or grown
+        // around its
         // corner.
-        float scale = (float) InfoHudConfig.scale();
+        float sx = (float) InfoHudConfig.scaleX(), sy = (float) InfoHudConfig.scaleY();
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(scale, scale, 1);
-        draw(graphics, 0, 0, Math.round(width / scale), Math.round(height / scale));
+        graphics.pose().scale(sx, sy, 1);
+        draw(graphics, 0, 0, Math.round(width / sx), Math.round(height / sy));
         graphics.pose().popPose();
     }
 

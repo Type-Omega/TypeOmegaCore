@@ -15,7 +15,10 @@ import dev.emi.emi.api.stack.EmiStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** EMI: the Crafting Station fills recipes from the player and from the containers next to it. */
+/**
+ * EMI: the Crafting Station fills recipes from the player and from the containers next to it; Productive Bees'
+ * hives and nests are hidden.
+ */
 @EmiEntrypoint
 public class TypeOmegaEmiPlugin implements EmiPlugin {
 
@@ -23,6 +26,8 @@ public class TypeOmegaEmiPlugin implements EmiPlugin {
     public void register(EmiRegistry registry) {
         registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(TypeOmegaStation.BLOCK.get()));
         registry.addRecipeHandler(TypeOmegaStation.MENU.get(), new StationHandler());
+        registry.removeEmiStacks(stack -> stack.getId() != null &&
+                com.typeomega.core.data.ProductiveBeesRecipeFilter.hiddenInEmi(stack.getId()));
         for (var entry : com.typeomega.core.mega.common.MegaDefinition.WORKSTATIONS.entrySet()) {
             var stack = EmiStack.of(entry.getKey().asStack());
             for (var type : entry.getValue().get()) {

@@ -29,9 +29,10 @@ public final class InfoHudCommand {
         event.getDispatcher().register(Commands.literal("omegahud")
                 .executes(InfoHudCommand::edit)
                 .then(Commands.literal("edit").executes(InfoHudCommand::edit))
-                .then(Commands.literal("scale").then(Commands.argument("size",
-                        DoubleArgumentType.doubleArg(InfoHudConfig.MIN_SCALE, InfoHudConfig.MAX_SCALE))
-                        .executes(InfoHudCommand::scale)))
+                .then(Commands.literal("scale").then(Commands.argument("size", size())
+                        .executes(c -> scale(c, DoubleArgumentType.getDouble(c, "size")))
+                        .then(Commands.argument("height", size())
+                                .executes(c -> scale(c, DoubleArgumentType.getDouble(c, "height"))))))
                 .then(Commands.literal("show").then(line().executes(c -> show(c, true))))
                 .then(Commands.literal("hide").then(line().executes(c -> show(c, false))))
                 .then(Commands.literal("list").executes(InfoHudCommand::list))
@@ -50,10 +51,15 @@ public final class InfoHudCommand {
         return 1;
     }
 
-    private static int scale(CommandContext<CommandSourceStack> ctx) {
-        double size = DoubleArgumentType.getDouble(ctx, "size");
-        InfoHudConfig.setScale(size);
-        ctx.getSource().sendSuccess(() -> Component.translatable(KEY + "scale", size), false);
+    private static DoubleArgumentType size() {
+        return DoubleArgumentType.doubleArg(InfoHudConfig.MIN_SCALE, InfoHudConfig.MAX_SCALE);
+    }
+
+    /** One number sets both axes; a second one sets the height alone. */
+    private static int scale(CommandContext<CommandSourceStack> ctx, double height) {
+        double width = DoubleArgumentType.getDouble(ctx, "size");
+        InfoHudConfig.setScale(width, height);
+        ctx.getSource().sendSuccess(() -> Component.translatable(KEY + "scale", width, height), false);
         return 1;
     }
 
@@ -75,8 +81,9 @@ public final class InfoHudCommand {
             if (!text.isEmpty()) text.append(", ");
             text.append(InfoHudConfig.shown(line) ? "§a" : "§c").append(line).append("§r");
         }
-        ctx.getSource().sendSuccess(() -> Component.translatable(KEY + "list", InfoHudConfig.scale(),
-                Component.literal(text.toString())), false);
+        ctx.getSource()
+                .sendSuccess(() -> Component.translatable(KEY + "list", InfoHudConfig.scaleX(), InfoHudConfig.scaleY(),
+                        Component.literal(text.toString())), false);
         return 1;
     }
 

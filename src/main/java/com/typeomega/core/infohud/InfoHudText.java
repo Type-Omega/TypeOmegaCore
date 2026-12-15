@@ -49,14 +49,15 @@ public final class InfoHudText {
         en("facing.south", "South");
         en("facing.east", "East");
         en("facing.west", "West");
-        en("command.scale", "HUD size set to %s.");
+        en("command.scale", "HUD size set to %s wide, %s tall.");
         en("command.shown", "The HUD shows the %s line again.");
         en("command.hidden", "The HUD hides the %s line.");
         en("command.unknown", "No HUD line called %s. Lines: %s.");
-        en("command.list", "HUD size %s. Lines (green shown, red hidden): %s");
+        en("command.list", "HUD size %s wide, %s tall. Lines (green shown, red hidden): %s");
         en("command.reset", "HUD back to full size with every line.");
         en("editor.title", "World Info HUD Editor");
-        en("editor.hint", "Drag to move, drag the corner to resize (size %s). Buttons show or hide each line.");
+        en("editor.hint",
+                "Drag to move, drag the corner to stretch (%s wide, %s tall; Shift keeps the shape). Buttons show or hide each line.");
         en("editor.reset", "Reset size and lines");
         en("line.player", "Player");
         en("line.local_time", "Local time");

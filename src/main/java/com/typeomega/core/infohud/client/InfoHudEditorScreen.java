@@ -35,8 +35,8 @@ public final class InfoHudEditorScreen extends Screen {
 
     private Drag drag = Drag.NONE;
     private int startX, startY, offsetX, offsetY;
-    private int startWidth;
-    private double startScale;
+    private int startWidth, startHeight;
+    private double startScaleX, startScaleY;
 
     public InfoHudEditorScreen() {
         super(InfoHudText.tr("editor.title"));
@@ -94,7 +94,8 @@ public final class InfoHudEditorScreen extends Screen {
                 0xFFFFFFFF : OUTLINE);
         g.drawCenteredString(font, title, (width - BUTTON_W) / 2, height - 30, 0xFFFFFFFF);
         g.drawCenteredString(font, InfoHudText.tr("editor.hint",
-                String.format(java.util.Locale.ROOT, "%.2f", InfoHudConfig.scale())),
+                String.format(java.util.Locale.ROOT, "%.2f", InfoHudConfig.scaleX()),
+                String.format(java.util.Locale.ROOT, "%.2f", InfoHudConfig.scaleY())),
                 (width - BUTTON_W) / 2, height - 18, 0xFFAAAAAA);
         super.render(g, mouseX, mouseY, partialTick);
     }
@@ -117,7 +118,9 @@ public final class InfoHudEditorScreen extends Screen {
         if (onHandle(b, mouseX, mouseY)) {
             drag = Drag.RESIZE;
             startWidth = b.getWidth();
-            startScale = InfoHudConfig.scale();
+            startHeight = b.getHeight();
+            startScaleX = InfoHudConfig.scaleX();
+            startScaleY = InfoHudConfig.scaleY();
         } else if (b.contains((int) mouseX, (int) mouseY)) {
             drag = Drag.MOVE;
         } else {
@@ -137,11 +140,13 @@ public final class InfoHudEditorScreen extends Screen {
             return true;
         }
         if (drag == Drag.RESIZE) {
-            // EN: The panel grows with the mouse: new width / old width gives the new scale.
-            // PT: O painel cresce com o mouse: largura nova / largura antiga dá a escala nova.
-            // ZH: 面板随鼠标放大：新宽度 / 旧宽度 = 新缩放。
-            double ratio = Math.max(1, startWidth + (mouseX - startX)) / (double) Math.max(1, startWidth);
-            InfoHudConfig.setScale(Math.round(startScale * ratio * 20) / 20.0);
+            // EN: Each axis follows the mouse on its own (new size / old size); Shift keeps the proportion.
+            // PT: Cada eixo segue o mouse sozinho (tamanho novo / antigo); com Shift mantém a proporção.
+            // ZH: 每个轴独立跟随鼠标（新尺寸 / 旧尺寸）；按住 Shift 保持比例。
+            double rx = Math.max(1, startWidth + (mouseX - startX)) / (double) Math.max(1, startWidth);
+            double ry = Math.max(1, startHeight + (mouseY - startY)) / (double) Math.max(1, startHeight);
+            if (hasShiftDown()) ry = rx;
+            InfoHudConfig.setScale(Math.round(startScaleX * rx * 20) / 20.0, Math.round(startScaleY * ry * 20) / 20.0);
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dx, dy);
