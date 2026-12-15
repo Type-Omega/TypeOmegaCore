@@ -127,13 +127,24 @@ public final class TypeOmegaBeeRecipes {
                     .inputItems(PartialNBTIngredient.of(comb, combTag))
                     .outputItems(TagPrefix.dustSmall, s.metal())
                     .duration(128).EUt(GTValues.VA[GTValues.MV]).save(provider);
-            if (!s.metal().hasProperty(PropertyKey.ORE)) continue;
+            Material ore = leachOre(s.metal());
+            if (!ore.hasProperty(PropertyKey.ORE)) continue;
             GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/comb_ore_" + s.id()))
                     .inputItems(PartialNBTIngredient.of(comb, combTag), 4)
                     .inputFluids(GTMaterials.HydrochloricAcid.getFluid(384))
-                    .outputItems(TagPrefix.crushedPurified, s.metal(), 4)
+                    .outputItems(TagPrefix.crushedPurified, ore, 4)
                     .duration(200).EUt(GTValues.VA[s.tier()]).save(provider);
         }
+    }
+
+    // EN: Zinc has no ore of its own in GregTech, so its comb leaches into purified Sphalerite (zinc plus the GT
+    // byproducts gallium and cadmium); this keeps leaching the better route for every HV species.
+    // PT: O zinco não tem minério próprio no GregTech, então o favo vira Esfalerita purificada (zinco mais os
+    // subprodutos do GT, gálio e cádmio); assim lixiviar continua sendo a melhor rota para toda espécie do HV.
+    // ZH: 锌在 GregTech 中没有自己的矿石，因此锌蜂巢浸出为洗净闪锌矿（锌及 GT 副产物镓、镉）；
+    // 这样浸出仍是所有 HV 物种的最佳路线。
+    private static Material leachOre(Material metal) {
+        return metal == GTMaterials.Zinc ? GTMaterials.Sphalerite : metal;
     }
 
     private static Item item(String path) {
