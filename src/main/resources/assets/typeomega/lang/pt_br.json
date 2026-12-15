@@ -1830,5 +1830,14 @@
   "material.typeomega.spent_cobalt_catalyst": "Catalisador de Cobalto Gasto",
   "material.typeomega.spent_platinum_catalyst": "Catalisador de Platina Gasto",
   "material.typeomega.spent_alumina_catalyst": "Catalisador de Alumina Gasto",
-  "material.typeomega.spent_vanadium_catalyst": "Catalisador de Vanádio Gasto"
+  "material.typeomega.spent_vanadium_catalyst": "Catalisador de Vanádio Gasto",
+  "block.typeomega.lv_industrial_apiary": "Apiário Industrial Básico",
+  "block.typeomega.mv_industrial_apiary": "Apiário Industrial Avançado",
+  "block.typeomega.lv_mutation_chamber": "Câmara de Mutação Básica",
+  "block.typeomega.mv_mutation_chamber": "Câmara de Mutação Avançada",
+  "entity.productivebees.clay_bee": "Abelha de Argila",
+  "entity.productivebees.stone_bee": "Abelha de Pedra",
+  "entity.productivebees.netherrack_bee": "Abelha de Netherrack",
+  "entity.productivebees.soul_sand_bee": "Abelha de Areia das Almas",
+  "entity.productivebees.stainless_steel_bee": "Abelha de Aço Inox"
 }

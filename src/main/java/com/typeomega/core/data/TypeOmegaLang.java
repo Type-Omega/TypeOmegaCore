@@ -64,6 +64,11 @@ public final class TypeOmegaLang {
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.industrial_apiary", "Industrial Apiary");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.rocket_assembly", "Rocket Assembly");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.mutation_chamber", "Mutation Chamber");
+        TypeOmegaMod.REGISTRATE.addRawLang("entity.productivebees.clay_bee", "Clay Bee");
+        TypeOmegaMod.REGISTRATE.addRawLang("entity.productivebees.stone_bee", "Stone Bee");
+        TypeOmegaMod.REGISTRATE.addRawLang("entity.productivebees.netherrack_bee", "Netherrack Bee");
+        TypeOmegaMod.REGISTRATE.addRawLang("entity.productivebees.soul_sand_bee", "Soul Sand Bee");
+        TypeOmegaMod.REGISTRATE.addRawLang("entity.productivebees.stainless_steel_bee", "Stainless Steel Bee");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.orbital_bio_synthesis", "Orbital Bio-Synthesis");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.stellar_nucleosynthesis", "Stellar Nucleosynthesis");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.quantum_computation", "Quantum Computation");

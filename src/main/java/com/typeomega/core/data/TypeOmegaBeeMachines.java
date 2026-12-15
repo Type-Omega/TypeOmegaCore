@@ -14,13 +14,13 @@ import com.typeomega.core.TypeOmegaMod;
 
 import java.util.Locale;
 
-/** Farm machines: bees from HV (D-259); Seed Analyzer was retired in D-535 after Agronomica was archived. */
+/** Farm machines: bees from LV (D-554); Seed Analyzer was retired in D-535 after Agronomica was archived. */
 public final class TypeOmegaBeeMachines {
 
-    // EN: HV is the first tier (D-259); bees must not exist before the chemistry their combs need.
-    // PT: HV é o primeiro tier (D-259); abelhas não existem antes da química que os combs pedem.
-    // ZH: HV 为最低等级（D-259）；在蜂巢所需化工出现之前不提供蜜蜂。
-    public static final int FIRST_TIER = GTValues.HV;
+    // EN: LV is the first tier (D-554): bees start expensive and slow, each comb tier has its own acid.
+    // PT: LV é o primeiro tier (D-554): abelhas começam caras e lentas, e cada tier de favo tem o seu ácido.
+    // ZH: LV 为最低等级（D-554）：蜜蜂起步昂贵且缓慢，每个蜂巢等级使用各自的酸。
+    public static final int FIRST_TIER = GTValues.LV;
 
     public static final MachineDefinition[] INDUSTRIAL_APIARY = registerApiaries();
     public static final MachineDefinition[] MUTATION_CHAMBER = registerMutationChambers();

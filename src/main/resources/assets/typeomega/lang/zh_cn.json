@@ -1830,5 +1830,14 @@
   "material.typeomega.spent_cobalt_catalyst": "废钴催化剂",
   "material.typeomega.spent_platinum_catalyst": "废铂催化剂",
   "material.typeomega.spent_alumina_catalyst": "废氧化铝催化剂",
-  "material.typeomega.spent_vanadium_catalyst": "废钒催化剂"
+  "material.typeomega.spent_vanadium_catalyst": "废钒催化剂",
+  "block.typeomega.lv_industrial_apiary": "基础工业蜂房 §r",
+  "block.typeomega.mv_industrial_apiary": "§b进阶工业蜂房 §r",
+  "block.typeomega.lv_mutation_chamber": "基础突变室 §r",
+  "block.typeomega.mv_mutation_chamber": "§b进阶突变室 §r",
+  "entity.productivebees.clay_bee": "黏土蜜蜂",
+  "entity.productivebees.stone_bee": "石头蜜蜂",
+  "entity.productivebees.netherrack_bee": "下界岩蜜蜂",
+  "entity.productivebees.soul_sand_bee": "灵魂沙蜜蜂",
+  "entity.productivebees.stainless_steel_bee": "不锈钢蜜蜂"
 }
