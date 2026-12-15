@@ -64,7 +64,8 @@ public final class ProgressionGateGameTests {
                     "typeomega:assembler/ae2/controller", "typeomega:assembler/ae2/drive",
                     "typeomega:assembler/ae2/molecular_assembler",
                     "typeomega:assembler/ae2/wireless_access_point", "typeomega:assembler/ae2/cell_component_16k",
-                    "typeomega:mixer/ae2/fluix_crystal"));
+                    "typeomega:mixer/ae2/fluix_crystal", "typeomega:assembler/ae2/quantum_ring",
+                    "typeomega:assembler/ae2/spatial_anchor"));
             // A block-to-part conversion stays: it is not a way around the gate.
             kept.add("ae2:network/blocks/pattern_providers_interface_alt");
         }

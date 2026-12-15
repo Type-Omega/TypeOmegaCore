@@ -65,7 +65,15 @@ public final class AE2Gates {
             "ae2:network/wireless_access_point", "ae2:network/wireless_terminal", "ae2:network/parts/tunnels_me",
             "expatternprovider:assembler_matrix_frame", "expatternprovider:assembler_matrix_crafter",
             "expatternprovider:assembler_matrix_pattern", "expatternprovider:assembler_matrix_speed",
-            "expatternprovider:epp", "expatternprovider:ei");
+            "expatternprovider:epp", "expatternprovider:ei",
+            "ae2:network/blocks/quantum_link", "ae2:network/blocks/quantum_ring",
+            "ae2:network/blocks/spatial_anchor", "ae2:network/blocks/spatial_io_port",
+            "ae2:network/blocks/spatial_io_pylon", "ae2:network/cells/spatial_components",
+            "ae2:network/cells/spatial_components_0", "ae2:network/cells/spatial_components_1",
+            "expatternprovider:wireless_connector", "expatternprovider:wireless_hub",
+            "expatternprovider:water_cell", "expatternprovider:cobblestone_cell", "expatternprovider:ex_drive",
+            "expatternprovider:ex_io_port", "expatternprovider:ex_molecular_assembler",
+            "expatternprovider:oversize_interface");
 
     private AE2Gates() {}
 
@@ -107,7 +115,15 @@ public final class AE2Gates {
         processors(provider);
         network(provider);
         storage(provider);
-        if (ModList.get().isLoaded("expatternprovider")) extendedAE(provider);
+        hvRefinement(provider);
+        if (ModList.get().isLoaded("expatternprovider")) {
+            extendedAE(provider);
+            AE2HvRefinement.extendedAE(provider);
+        }
+    }
+
+    private static void hvRefinement(Consumer<FinishedRecipe> provider) {
+        AE2HvRefinement.ae2(provider);
     }
 
     private static void processors(Consumer<FinishedRecipe> provider) {
@@ -273,12 +289,12 @@ public final class AE2Gates {
                 .inputItems(GTItems.CONVEYOR_MODULE_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS).save(provider);
     }
 
-    private static GTRecipeBuilder assembler(Consumer<FinishedRecipe> provider, String name, int eu, ItemStack out) {
+    static GTRecipeBuilder assembler(Consumer<FinishedRecipe> provider, String name, int eu, ItemStack out) {
         return GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("ae2/" + name))
                 .outputItems(out).duration(200).EUt(eu);
     }
 
-    private static ItemStack item(String id, int count) {
+    static ItemStack item(String id, int count) {
         return new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation(id)), count);
     }
 }
