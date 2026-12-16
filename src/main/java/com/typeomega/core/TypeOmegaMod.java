@@ -36,6 +36,8 @@ public final class TypeOmegaMod {
         com.typeomega.core.mega.common.MegaLang.init();
         com.typeomega.core.balance.TypeOmegaBalance.apply();
         TypeOmegaItems.init();
+        com.typeomega.core.bees.apia.ApiaCoreLang.init();
+        com.typeomega.core.bees.apia.ApiaCoreItems.init();
         com.typeomega.core.route.FamilyHulls.init();
         com.typeomega.core.trophy.MilestoneTrophies.init();
         com.typeomega.core.barrow.BarrowScale.init();
@@ -158,6 +160,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.data.rocket.SpaceMaterials.register();
         com.typeomega.core.mega.typezero.TypeZeroMaterials.register();
         com.typeomega.core.mega.MegaMaterials.register();
+        com.typeomega.core.bees.apia.ApiaCoreItems.registerMaterials();
     }
 
     private void registerRecipeTypes(GTCEuAPI.RegisterEvent<ResourceLocation, GTRecipeType> event) {
@@ -166,6 +169,7 @@ public final class TypeOmegaMod {
 
     private void registerMachines(GTCEuAPI.RegisterEvent<ResourceLocation, MachineDefinition> event) {
         TypeOmegaBeeMachines.init();
+        com.typeomega.core.bees.apia.ApiaCoreStructure.init();
         com.typeomega.core.chem.ReactionFurnace.init();
         com.typeomega.core.miner.TypeOmegaMiners.init();
         com.typeomega.core.miner.FragmentCollectors.init();

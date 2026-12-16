@@ -1,0 +1,57 @@
+{
+ "typeomega.tooltip.type.apiary": [
+  "Apiary",
+  "Apiário",
+  "养蜂场"
+ ],
+ "typeomega.machine.apia_core.tooltip.purpose": [
+  "Keeps a whole colony of caged bees in a closed dome: no flowers, no bees in the world",
+  "Mantém uma colônia inteira de abelhas engaioladas num domo fechado: sem flores, sem abelhas no mundo",
+  "在封闭穹顶中饲养整群装笼蜜蜂：无需花朵，世界中没有蜜蜂实体"
+ ],
+ "typeomega.machine.apia_core.tooltip.cycle": [
+  "Fixed cycle of %s s; ejects only whole combs, the rest carries over",
+  "Ciclo fixo de %s s; só ejeta favos inteiros, o resto fica para o próximo",
+  "固定周期 %s 秒；只输出整数蜂巢，余数累计到下一周期"
+ ],
+ "typeomega.machine.apia_core.tooltip.capacity": [
+  "1 bee per amp of %s in the Energy Hatches",
+  "1 abelha por ampere de %s nas Energy Hatches",
+  "能源仓每安培 %s 容纳 1 只蜜蜂"
+ ],
+ "typeomega.machine.apia_core.tooltip.glass": [
+  "The dome glass caps the Energy Hatch tier",
+  "O vidro do domo limita o tier das Energy Hatches",
+  "穹顶玻璃限制能源仓等级"
+ ],
+ "typeomega.machine.apia_core.tooltip.cwu": [
+  "From %s: 1 more bee per %s CWU/t",
+  "A partir do %s: mais 1 abelha a cada %s CWU/t",
+  "%s 起：每 %s CWU/t 再加 1 只蜜蜂"
+ ],
+ "typeomega.machine.apia_core.tooltip.feed": [
+  "Uses the best nutrient in the hatches and the best frame in the input buses",
+  "Usa o melhor nutriente nas hatches e o melhor frame nos input buses",
+  "使用仓内最佳营养液和输入总线中最佳蜂框"
+ ],
+ "typeomega.machine.apia_core.tooltip.diversity": [
+  "%s per unique species from 2, up to %s",
+  "%s por espécie única a partir de 2, até %s",
+  "2 种起每个独特物种 %s，最高 %s"
+ ],
+ "typeomega.machine.apia_core.tooltip.symbiosis": [
+  "All 4 eco groups: %s output and %s less nutrient",
+  "Os 4 grupos ecológicos: %s de produção e %s menos nutriente",
+  "4 个生态组齐全：产量 %s，营养液减少 %s"
+ ],
+ "typeomega.machine.apia_core.tooltip.stick": [
+  "Colony Data Stick: right-click saves, sneak-right-click sets the accept list",
+  "Data Stick de Colônia: clique direito salva, agachado define a lista de aceite",
+  "蜂群数据棒：右键保存，潜行右键设为接收列表"
+ ],
+ "typeomega.machine.apia_core.tooltip.humor": [
+  "Thirty thousand bees, zero flowers. The union is filing a complaint.",
+  "Trinta mil abelhas, zero flores. O sindicato já abriu uma reclamação.",
+  "三万只蜜蜂，零朵花。工会已经提出投诉。"
+ ]
+}
