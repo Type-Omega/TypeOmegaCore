@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#forge:raw_materials/copper",
+    {"id": "gtceu:raw_chalcopyrite", "required": false},
+    {"id": "gtceu:raw_malachite", "required": false},
+    {"id": "gtceu:raw_tetrahedrite", "required": false},
+    {"id": "gtceu:raw_bornite", "required": false},
+    {"id": "gtceu:raw_chalcocite", "required": false}
+  ]
+}

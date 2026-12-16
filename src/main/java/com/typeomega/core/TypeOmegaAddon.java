@@ -44,6 +44,7 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.chem.Type0LineRecipes.addRecipes(provider);
         com.typeomega.core.chem.ReactionFurnaceRecipes.addRecipes(provider);
         com.typeomega.core.data.TypeOmegaNexusRecipes.addRecipes(provider);
+        com.typeomega.core.route.SophisticatedTankGates.addRecipes(provider);
         com.typeomega.core.organ.OrganRecipes.addRecipes(provider);
         com.typeomega.core.chem.ChemRecipes.addRecipes(provider);
         com.typeomega.core.route.RouteRecipes.addRecipes(provider);
@@ -69,6 +70,7 @@ public final class TypeOmegaAddon implements IGTAddon {
     public void removeRecipes(Consumer<ResourceLocation> consumer) {
         com.typeomega.core.chem.ChemRouteRemovals.removeRecipes(consumer);
         com.typeomega.core.route.RouteRemovals.removeRecipes(consumer);
+        com.typeomega.core.route.SophisticatedTankGates.removeRecipes(consumer);
         com.typeomega.core.route.ProgressionGates.removeRecipes(consumer);
         com.typeomega.core.route.Type0ComponentGates.removeRecipes(consumer);
         com.typeomega.core.route.SteamManufacturerGates.removeRecipes(consumer);

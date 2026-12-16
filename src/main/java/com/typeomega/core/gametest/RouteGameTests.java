@@ -58,7 +58,9 @@ public final class RouteGameTests {
     @GameTest(template = "qa_empty_5x5", batch = "routes", timeoutTicks = 20)
     public static void replacedRecipesAreGoneAndNewOnesLoaded(GameTestHelper h) {
         var manager = h.getLevel().getServer().getRecipeManager();
-        var present = RouteRemovals.ids().stream().filter(id -> manager.byKey(id).isPresent()).toList();
+        var removed = new java.util.ArrayList<>(RouteRemovals.ids());
+        com.typeomega.core.route.SophisticatedTankGates.removeRecipes(removed::add);
+        var present = removed.stream().filter(id -> manager.byKey(id).isPresent()).toList();
         var missing = ADDED.stream().map(ResourceLocation::new).filter(id -> manager.byKey(id).isEmpty()).toList();
         h.assertTrue(present.isEmpty(), "replaced recipes still loaded: " + present);
         h.assertTrue(missing.isEmpty(), "new route recipes missing: " + missing);

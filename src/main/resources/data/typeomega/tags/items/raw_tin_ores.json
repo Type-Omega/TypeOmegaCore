@@ -1,0 +1,7 @@
+{
+  "values": [
+    "#forge:raw_materials/tin",
+    {"id": "gtceu:raw_cassiterite", "required": false},
+    {"id": "gtceu:raw_cassiterite_sand", "required": false}
+  ]
+}
