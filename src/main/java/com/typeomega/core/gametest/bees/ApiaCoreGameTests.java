@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -21,7 +22,6 @@ import com.typeomega.core.bees.apia.ApiaCoreColony.Feed;
 import com.typeomega.core.bees.apia.ApiaCoreItems;
 import com.typeomega.core.bees.apia.ApiaCoreMachine;
 import com.typeomega.core.bees.apia.ApiaCoreStructure;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.typeomega.core.bees.apia.BeeEcoGroups;
 import com.typeomega.core.data.TypeOmegaBeeSpecies.BeeEcoGroup;
 
@@ -182,6 +182,46 @@ public final class ApiaCoreGameTests {
         if (net.minecraftforge.registries.ForgeRegistries.ITEMS
                 .containsKey(TypeOmegaMod.id("royal_jelly")))
             recipe(h, "bees/apia/apiary_biosurfactant");
+        h.succeed();
+    }
+
+    @GameTest(template = "qa_empty_24", batch = "apia_core", timeoutTicks = 60)
+    public static void apiaCoreRunsFormedCycleWithHatches(GameTestHelper h) {
+        if (!ModList.get().isLoaded("productivebees")) {
+            h.succeed();
+            return;
+        }
+        var c = build(h, null);
+        h.assertTrue(c != null && c.checkPattern(), "dome must form");
+        c.onStructureFormed();
+        var dome = (ApiaCoreMachine) c;
+        // Fill energy, water and 4 copper cages into the formed hatches/buses
+        var energy = dome.getEnergyContainer();
+        energy.changeEnergy(energy.getEnergyCapacity() - energy.getEnergyStored());
+        for (var cap : dome.getCapabilitiesFlat(com.gregtechceu.gtceu.api.capability.recipe.IO.IN,
+                FluidRecipeCapability.CAP)) {
+            if (cap instanceof com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank tank) {
+                tank.setFluidInTank(0, com.gregtechceu.gtceu.common.data.GTMaterials.Water.getFluid(4000));
+                break;
+            }
+        }
+        for (var cap : dome.getCapabilitiesFlat(com.gregtechceu.gtceu.api.capability.recipe.IO.IN,
+                com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP)) {
+            if (cap instanceof com.gregtechceu.gtceu.api.machine.trait.NotifiableItemStackHandler bus) {
+                bus.setStackInSlot(0, ApiaCoreMachine.cage("copper", 1, 4));
+                break;
+            }
+        }
+        dome.runCycle();
+        h.assertTrue(dome.colony().size() == 4, "dome must absorb 4 copper bees, got " + dome.colony().size());
+        int outCombs = 0;
+        for (var cap : dome.getCapabilitiesFlat(com.gregtechceu.gtceu.api.capability.recipe.IO.OUT,
+                com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP)) {
+            if (cap instanceof com.gregtechceu.gtceu.api.machine.trait.NotifiableItemStackHandler bus) {
+                for (int i = 0; i < bus.getSlots(); i++) outCombs += bus.getStackInSlot(i).getCount();
+            }
+        }
+        h.assertTrue(outCombs == 1, "4 copper bees for 1 cycle (0.25 each) must eject 1 comb, got " + outCombs);
         h.succeed();
     }
 }
