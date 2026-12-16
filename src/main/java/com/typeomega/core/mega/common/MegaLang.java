@@ -25,7 +25,7 @@ public final class MegaLang {
             "stellar_chamber", "automated_stripmine", "captive_star", "precursor_science_nexus",
             "precursor_dyson_sphere", "nanite_disassembler",
             "dimensional_tearer",
-            "multiblock_tooltips",
+            "multiblock_tooltips", "apia_core",
             "mega_tooltips", "giga_blocks", "giga_hulls" };
 
     /** The three texts of every key, read once on first use. */
