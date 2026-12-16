@@ -1878,5 +1878,7 @@
   "typeomega.machine.apia_core.tooltip.diversity": "%s por espécie única a partir de 2, até %s",
   "typeomega.machine.apia_core.tooltip.symbiosis": "Os 4 grupos ecológicos: %s de produção e %s menos nutriente",
   "typeomega.machine.apia_core.tooltip.stick": "Data Stick de Colônia: clique direito salva, agachado define a lista de aceite",
-  "typeomega.machine.apia_core.tooltip.humor": "Trinta mil abelhas, zero flores. O sindicato já abriu uma reclamação."
+  "typeomega.machine.apia_core.tooltip.humor": "Trinta mil abelhas, zero flores. O sindicato já abriu uma reclamação.",
+  "block.typeomega.giant_oak_sapling": "Muda de Carvalho Gigante",
+  "block.typeomega.giant_brickuoia_sapling": "Muda Gigante de Brickuoia"
 }

@@ -57,6 +57,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.data.HotIngotItem.registerLang();
         com.typeomega.core.subsidiary.SubsidiaryCommand.registerLang();
         com.typeomega.core.decor.TypeOmegaPlushies.init();
+        com.typeomega.core.trees.TypeOmegaTrees.init();
         com.typeomega.core.data.rocket.TypeOmegaRocketBlocks.init();
         com.typeomega.core.mega.blocks.GigaBlocks.init();
         com.typeomega.core.mega.blocks.MegaHullBlocks.init();

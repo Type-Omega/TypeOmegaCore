@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["AAA", "ABA", "ACA"],
+  "key": {
+    "A": { "item": "minecraft:bricks" },
+    "B": { "item": "typeomega:giant_oak_sapling" },
+    "C": { "item": "minecraft:bone_meal" }
+  },
+  "result": { "item": "typeomega:giant_brickuoia_sapling" }
+}

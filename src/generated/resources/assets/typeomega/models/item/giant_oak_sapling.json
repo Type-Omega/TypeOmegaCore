@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "typeomega:block/giant_oak_sapling"
+  }
+}
