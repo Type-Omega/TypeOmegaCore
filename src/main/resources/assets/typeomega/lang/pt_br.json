@@ -1880,5 +1880,9 @@
   "typeomega.machine.apia_core.tooltip.stick": "Data Stick de Colônia: clique direito salva, agachado define a lista de aceite",
   "typeomega.machine.apia_core.tooltip.humor": "Trinta mil abelhas, zero flores. O sindicato já abriu uma reclamação.",
   "block.typeomega.giant_oak_sapling": "Muda de Carvalho Gigante",
-  "block.typeomega.giant_brickuoia_sapling": "Muda Gigante de Brickuoia"
+  "block.typeomega.giant_brickuoia_sapling": "Muda Gigante de Brickuoia",
+  "block.typeomega.steam_pipe": "Cano de Vapor",
+  "tooltip.typeomega.steam_pipe.only_steam": "Só transporta vapor",
+  "tooltip.typeomega.steam_pipe.unlimited": "Vazão: ilimitada",
+  "tooltip.typeomega.steam_pipe.pull": "Puxa vapor de máquinas que não o expelem sozinhas"
 }

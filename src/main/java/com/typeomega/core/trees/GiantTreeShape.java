@@ -21,7 +21,8 @@ public record GiantTreeShape(Block wood, Block leaves, int minHeight, int random
     }
 
     public boolean grow(ServerLevel level, BlockPos pos, int height, RandomSource random) {
-        if (pos.getY() < level.getMinBuildHeight() + 1 || pos.getY() + height + 1 > level.getMaxBuildHeight()) return false;
+        if (pos.getY() < level.getMinBuildHeight() + 1 || pos.getY() + height + 1 > level.getMaxBuildHeight())
+            return false;
         for (int y = 0; y <= height + 1; y++) {
             int r = y == 0 ? 0 : y >= height - 1 ? 2 : 1;
             for (int x = -r; x <= r; x++)
@@ -72,7 +73,8 @@ public record GiantTreeShape(Block wood, Block leaves, int minHeight, int random
     }
 
     private void cross(ServerLevel level, BlockPos pos, int d, int y) {
-        for (BlockPos p : new BlockPos[] { pos.offset(-d, y, 0), pos.offset(d, y, 0), pos.offset(0, y, -d), pos.offset(0, y, d) })
+        for (BlockPos p : new BlockPos[] { pos.offset(-d, y, 0), pos.offset(d, y, 0), pos.offset(0, y, -d),
+                pos.offset(0, y, d) })
             level.setBlock(p, wood.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 

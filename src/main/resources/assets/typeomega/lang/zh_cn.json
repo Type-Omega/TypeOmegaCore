@@ -1880,5 +1880,9 @@
   "typeomega.machine.apia_core.tooltip.stick": "蜂群数据棒：右键保存，潜行右键设为接收列表",
   "typeomega.machine.apia_core.tooltip.humor": "三万只蜜蜂，零朵花。工会已经提出投诉。",
   "block.typeomega.giant_oak_sapling": "巨型橡树树苗",
-  "block.typeomega.giant_brickuoia_sapling": "巨型砖杉树苗"
+  "block.typeomega.giant_brickuoia_sapling": "巨型砖杉树苗",
+  "block.typeomega.steam_pipe": "蒸汽管道",
+  "tooltip.typeomega.steam_pipe.only_steam": "只能传输蒸汽",
+  "tooltip.typeomega.steam_pipe.unlimited": "传输速度：无限",
+  "tooltip.typeomega.steam_pipe.pull": "从不自动输出蒸汽的机器中抽取蒸汽"
 }

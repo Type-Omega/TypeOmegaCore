@@ -1,0 +1,55 @@
+{
+  "parent": "typeomega:block/pipe/steam_pipe/center",
+  "loader": "gtceu:pipe",
+  "parts": {
+    "center": {
+      "model": "typeomega:block/pipe/steam_pipe/center"
+    },
+    "down": {
+      "model": "typeomega:block/pipe/steam_pipe/connection"
+    },
+    "east": {
+      "model": "typeomega:block/pipe/steam_pipe/connection",
+      "x": 90,
+      "y": 270
+    },
+    "north": {
+      "model": "typeomega:block/pipe/steam_pipe/connection",
+      "x": 90,
+      "y": 180
+    },
+    "south": {
+      "model": "typeomega:block/pipe/steam_pipe/connection",
+      "x": 90
+    },
+    "up": {
+      "model": "typeomega:block/pipe/steam_pipe/connection",
+      "x": 180
+    },
+    "west": {
+      "model": "typeomega:block/pipe/steam_pipe/connection",
+      "x": 90,
+      "y": 90
+    }
+  },
+  "restrictors": {
+    "down": {
+      "model": "typeomega:block/pipe/restrictor/down/thickness_8.0"
+    },
+    "east": {
+      "model": "typeomega:block/pipe/restrictor/east/thickness_8.0"
+    },
+    "north": {
+      "model": "typeomega:block/pipe/restrictor/north/thickness_8.0"
+    },
+    "south": {
+      "model": "typeomega:block/pipe/restrictor/south/thickness_8.0"
+    },
+    "up": {
+      "model": "typeomega:block/pipe/restrictor/up/thickness_8.0"
+    },
+    "west": {
+      "model": "typeomega:block/pipe/restrictor/west/thickness_8.0"
+    }
+  }
+}

@@ -38,6 +38,7 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.bees.apia.ApiaCoreRecipes.addRecipes(provider);
         TypeOmegaAgroRecipes.addRecipes(provider);
         com.typeomega.core.data.rocket.TypeOmegaRocketRecipes.addRecipes(provider);
+        com.typeomega.core.steampipe.SteamPipes.addRecipes(provider);
         com.typeomega.core.data.rocket.SpaceGearRecipes.addRecipes(provider);
         com.typeomega.core.chem.ZipDRecipes.addRecipes(provider);
         com.typeomega.core.chem.Type0LineRecipes.addRecipes(provider);

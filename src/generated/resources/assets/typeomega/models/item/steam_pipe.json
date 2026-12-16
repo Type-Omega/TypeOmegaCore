@@ -1,0 +1,49 @@
+{
+  "parent": "typeomega:block/pipe/steam_pipe/center",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#side",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#side",
+          "tintindex": 0
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#end",
+          "tintindex": 1
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#end",
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#side",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#side",
+          "tintindex": 0
+        }
+      },
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "end": "typeomega:block/pipe/steam_pipe_in",
+    "side": "typeomega:block/pipe/steam_pipe_side"
+  }
+}
