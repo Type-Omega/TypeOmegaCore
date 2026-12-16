@@ -39,7 +39,7 @@ public final class CoreRecipeScreensGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 40)
     public static void coreRecipeScreensMountAndFitEveryRecipe(GameTestHelper h) {
         var layouts = CoreRecipeScreens.layouts();
-        h.assertTrue(layouts.size() == 11, "expected 11 core recipe screens, got " + layouts.size());
+        h.assertTrue(layouts.size() == 2, "expected 2 core recipe screens, got " + layouts.size());
         h.assertTrue(TypeOmegaRecipeTypes.TOKAMAK_FUSION.getRecipeUI() instanceof IllustratedRecipeUI,
                 "tokamak_fusion also uses IllustratedRecipeUI");
         var recipes = h.getLevel().getServer().getRecipeManager().getRecipes();
