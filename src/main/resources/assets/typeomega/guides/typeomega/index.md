@@ -6,43 +6,43 @@ navigation:
 
 # Type Omega
 
-**Type Omega** is a GregTech modpack for Minecraft 1.20.1 Forge. Progression runs from early survival and GTCEu voltage tiers up to **MAX**, then continues into cosmic **eras** measured on the **Kardashev** (energy, **Type 0** to **Type III**) and **Barrow** (micro-manipulation, **BI-** to **BΩ-**) scales.
+**Type Omega** is a GregTech modpack for Minecraft 1.20.1 Forge. Progression runs from early survival and GTCEu voltage tiers up to **MAX**, then continues into cosmic **eras** measured on the **Kardashev** (**Type 0** to **Type Ω**) scale.
 
-## Type 0 — Planetary & Orbital Industry
+## GTNA & Type Omega Systems
 
-Planetary industry, GTCEu voltage tiers up to MAX, and early orbital kilostructures.
+- [Hyper Pressure Reactor (Steam)](gtna_hyper_pressure.md)
+- [Special Singleblocks, Bees & Hatches](gtna_singleblocks.md)
+- [GTNA Signature Multiblocks (Lance, Collider, Rift)](gtna_originals.md)
+- [Endgame Classics (BEC, Eye of Harmony, Godforge)](gtna_endgame.md)
+
+## Type 0 — Pre-Planetary Industry (HV)
+
+- [Type 0 Megastructures (Dispatch, Cosmodrome, Tokamak)](type_zero_megas.md)
+
+## Type I — Planetary & Stellar-Adjacent (EV–LuV)
 
 - [Planetary Seeder Nexus](planetary_seeder_nexus.md)
-
-## Type I — Stellar-Adjacent Megastructures
-
-Megastructures powered by your home star.
-
-- [Stellar Chamber](stellar_chamber.md)
 - [Equatorial Shipyard](equatorial_shipyard.md)
-- [Stellar Hoop](stellar_hoop.md)
 - [Yggdrasil Orchid](yggdrasil.md)
+- [Stellar Chamber](stellar_chamber.md)
 
-## Type II — Full Stellar Engineering
-
-Full stellar containment, lifting, harvesting, and system creation around entire stars.
+## Type II — Full Stellar Engineering (ZPM–UHV)
 
 - [Star Lifter](star_lifter.md)
-- [Stellar Harvester](stellar_harvester.md)
-- [Fusion Suppressor](fusion_suppressor.md)
-- [Interstellar System Creator](system_creator.md)
-- [Hyperstructural Assembly Yard](assembly_yard.md)
+- [Stellar Hoop](stellar_hoop.md) *(includes Captive Star mode)*
 - [Matrioshka Brain](matrioshka_brain.md)
 - [Stellar Engine](stellar_engine.md)
-- [Nidavellir Hyperforge](nidavellir.md)
 - [Neutronium Gigaforge](neutronium_gigaforge.md)
+- [Nidavellir Hyperforge](nidavellir.md)
+- [Hyperstructural Assembly Yard](assembly_yard.md)
+- [Fusion Suppressor](fusion_suppressor.md)
+- [Stellar Harvester](stellar_harvester.md) *(Precursor Dyson phase)*
+
+## Type III–Ω — Galactic, Causal & Final (UEV–MAX+)
+
+- [Interstellar System Creator](system_creator.md)
 - [Kugelblitz Containment Silo](kugelblitz.md)
-
-## Type III — Galactic & Exotic Physics
-
-Black hole engineering, causal finance, system dismantling, and quasar weaponry.
-
-- [HRAE-MC](hraemc.md)
+- [HRAE-MC](hraemc.md) *(includes Penrose Sphere phase)*
 - [Penrose Sphere](penrose_sphere.md)
 - [Black Hole Suprashell](suprashell.md)
 - [Solar System Disintegrator](disintegrator.md)
