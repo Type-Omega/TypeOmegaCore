@@ -9,8 +9,10 @@ import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import com.typeomega.core.TypeOmegaMod;
@@ -24,6 +26,13 @@ public final class TypeOmegaNexusRecipes {
 
     public static void addRecipes(Consumer<FinishedRecipe> provider) {
         steamVoidOre(provider);
+        // EN: GTCEu's piston took only cobblestone while its plate pistons take any cobble: same shape, stone tag.
+        // PT: O pistão do GTCEu só aceitava cobblestone, e os de placa aceitam qualquer pedregulho: mesma forma, tag.
+        // ZH: GTCEu 的活塞只接受圆石，而板材活塞接受任意圆石类：形状不变，改用石材标签。
+        VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("piston"), new ItemStack(Items.PISTON),
+                "PPP", "CIC", "CRC",
+                'P', ItemTags.PLANKS, 'C', ItemTags.STONE_CRAFTING_MATERIALS,
+                'I', Tags.Items.INGOTS_IRON, 'R', Tags.Items.DUSTS_REDSTONE);
         var linker = ForgeRegistries.ITEMS.getValue(new ResourceLocation("gtna", "nexus_linker"));
         if (linker == null || linker == Items.AIR) return;
         // EN: LV tool that binds wireless hatches to a Flux Matrix: sensor + emitter (it reads and sends), ender pearl.

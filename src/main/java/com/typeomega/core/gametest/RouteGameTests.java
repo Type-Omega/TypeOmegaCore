@@ -26,6 +26,7 @@ import java.util.List;
 public final class RouteGameTests {
 
     private static final List<String> ADDED = List.of(
+            "typeomega:shaped/piston",
             "typeomega:electrolyzer/decomposition_electrolyzing_mica",
             "typeomega:electrolyzer/decomposition_electrolyzing_bastnasite",
             "typeomega:electrolyzer/decomposition_electrolyzing_talc",

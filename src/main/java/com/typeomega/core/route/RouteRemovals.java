@@ -52,6 +52,8 @@ public final class RouteRemovals {
         // 从 HV 起形成复制循环（D-484）。
         ids.add("gtceu:arc_furnace/arc_infinite_water_cover");
         ids.add("gtceu:macerator/macerate_infinite_water_cover");
+        // Piston: GTCEu's override takes only cobblestone; back with the stone tag in TypeOmegaNexusRecipes
+        ids.add("minecraft:piston");
         return List.copyOf(ids);
     }
 
