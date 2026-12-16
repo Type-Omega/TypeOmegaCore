@@ -66,7 +66,8 @@ public final class TypeOmegaBeeMachines {
                     .editableUI(IndustrialApiaryMachine.ui())
                     .rotationState(RotationState.NON_Y_AXIS)
                     .recipeType(TypeOmegaRecipeTypes.INDUSTRIAL_APIARY)
-                    .recipeModifiers(ApiaryUpgrades::modifier, GTRecipeModifiers.OC_NON_PERFECT)
+                    .recipeModifiers(ApiaryUpgrades::modifier, GTRecipeModifiers.OC_NON_PERFECT,
+                            ApiaryUpgrades::clampMinDuration)
                     .workableTieredHullModel(GTCEu.id("block/machines/brewery"))
                     .tooltips(Component.empty().append(com.typeomega.lib.tooltip.TooltipIcon.BIO.glyph())
                             .append(Component.translatable("typeomega.machine.industrial_apiary.tooltip.purpose")),

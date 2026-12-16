@@ -55,7 +55,9 @@ public final class BeeMachineGameTests {
         helper.assertTrue(pb == 0, pb + " Productive Bees recipes are still loaded");
         for (String step : new String[] { "breed_clay", "breed_stone", "apiary_wild", "mutate_copper",
                 "apiary_copper", "comb_dust_copper", "comb_ore_copper", "comb_fluid_oily", "comb_fluid_magmatic",
-                "mutate_titanium", "comb_ore_titanium", "comb_ore_tungsten" })
+                "mutate_titanium", "comb_ore_titanium", "comb_ore_tungsten", "mutate_royal", "wax_to_oil",
+                "wax_saponification", "honey_solution", "waxed_bee_frame", "regen_waxed_bee_frame",
+                "upgrade_mk2_copper", "clone_copper", "clone_mk2_copper" })
             recipe(helper, step);
         // EN: Negatives: only roots breed from a wild bee; no ore means no reactor; reactor-only combs (GTNH).
         // PT: Negativos: só as raízes saem da abelha selvagem; sem minério não há reator; favos só de reator (GTNH).

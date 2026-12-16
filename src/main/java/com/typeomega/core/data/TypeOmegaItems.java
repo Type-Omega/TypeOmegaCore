@@ -62,6 +62,25 @@ public final class TypeOmegaItems {
                 .register();
     }
 
+    // EN: Phase A apiculture items (stackable 64, no durability bar for AE2 compatibility).
+    // PT: Itens apícolas da Fase A (empilháveis até 64, sem barra de durabilidade para compatibilidade com AE2).
+    // ZH: A 阶段养蜂物品（可堆叠 64，无耐久条以兼容 AE2）。
+    public static final ItemEntry<Item> ROYAL_JELLY = simpleItem("royal_jelly", "Royal Jelly");
+    public static final ItemEntry<Item> WAXED_BEE_FRAME = simpleItem("waxed_bee_frame", "Waxed Bee Frame");
+    public static final ItemEntry<Item> SPENT_WAXED_BEE_FRAME = simpleItem("spent_waxed_bee_frame",
+            "Spent Waxed Bee Frame");
+    public static final ItemEntry<Item> METABOLIC_BEE_FRAME = simpleItem("metabolic_bee_frame",
+            "Metabolic Bee Frame");
+    public static final ItemEntry<Item> SPENT_METABOLIC_BEE_FRAME = simpleItem("spent_metabolic_bee_frame",
+            "Spent Metabolic Bee Frame");
+
+    private static ItemEntry<Item> simpleItem(String id, String lang) {
+        return TypeOmegaMod.REGISTRATE.item(id, Item::new)
+                .lang(lang)
+                .model((context, provider) -> provider.generated(context, TypeOmegaMod.id("item/" + id)))
+                .register();
+    }
+
     private TypeOmegaItems() {}
 
     public static void init() {}

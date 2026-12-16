@@ -1841,5 +1841,12 @@
   "entity.productivebees.stone_bee": "石头蜜蜂",
   "entity.productivebees.netherrack_bee": "下界岩蜜蜂",
   "entity.productivebees.soul_sand_bee": "灵魂沙蜜蜂",
-  "entity.productivebees.stainless_steel_bee": "不锈钢蜜蜂"
+  "entity.productivebees.stainless_steel_bee": "不锈钢蜜蜂",
+  "entity.productivebees.royal_bee": "皇家蜜蜂",
+  "material.typeomega.honey_solution": "蜂蜜溶液",
+  "item.typeomega.royal_jelly": "蜂王浆",
+  "item.typeomega.waxed_bee_frame": "涂蜡蜂框",
+  "item.typeomega.spent_waxed_bee_frame": "耗尽的涂蜡蜂框",
+  "item.typeomega.metabolic_bee_frame": "代谢蜂框",
+  "item.typeomega.spent_metabolic_bee_frame": "耗尽的代谢蜂框"
 }

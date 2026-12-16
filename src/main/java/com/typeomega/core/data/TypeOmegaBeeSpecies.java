@@ -24,6 +24,25 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
  */
 public final class TypeOmegaBeeSpecies {
 
+    /** Ecological group for Apia-Core Biodiversity & Symbiosis bonuses (Phase B contract). */
+    public enum BeeEcoGroup {
+        ORGANIC,
+        METAL,
+        MINERAL,
+        FLUID_EXO
+    }
+
+    /** Deterministic ecological group of a species. */
+    public static BeeEcoGroup ecoGroup(Species s) {
+        if (s.extract() != null) return BeeEcoGroup.FLUID_EXO;
+        return switch (s.id()) {
+            case "clay", "sticky_resin", "royal", "coal", "sulfur" -> BeeEcoGroup.ORGANIC;
+            case "stone", "redstone", "lapis", "diamond", "glowing", "fluix", "salty",
+                    "netherrack", "soul_sand", "ruby", "sapphire", "emerald" -> BeeEcoGroup.MINERAL;
+            default -> BeeEcoGroup.METAL;
+        };
+    }
+
     /** One centrifuge output: a material form or a plain stack, with a chance out of 10000. */
     public record Out(TagPrefix prefix, Material material, ItemStack stack, int chance) {}
 
@@ -119,6 +138,8 @@ public final class TypeOmegaBeeSpecies {
                         of(new ItemStack(Items.SOUL_SAND), 7000)),
                 fluid("magmatic", MV, "netherrack", "coal", new ItemStack(Items.MAGMA_BLOCK, 4), null,
                         Lava.getFluid(100)),
+                bee("royal", MV, "sticky_resin", "gold", new ItemStack(Items.HONEY_BLOCK, 4), null,
+                        of(TypeOmegaItems.ROYAL_JELLY.asStack(), 5000), of(new ItemStack(Items.HONEY_BOTTLE), 5000)),
                 // HV
                 bee("ruby", HV, "redstone", "diamond", Ruby, Ruby),
                 bee("sapphire", HV, "lapis", "diamond", Sapphire, Sapphire),
@@ -133,7 +154,7 @@ public final class TypeOmegaBeeSpecies {
                         of(TagPrefix.dustSmall, Molybdenum, 10000)));
     }
 
-    /** The five species Type Omega adds to Productive Bees (data/productivebees/productivebees/typeomega/). */
+    /** The six species Type Omega adds to Productive Bees (data/productivebees/productivebees/typeomega/). */
     public static final List<String> NEW_SPECIES = List.of("clay", "stone", "netherrack", "soul_sand",
-            "stainless_steel");
+            "stainless_steel", "royal");
 }

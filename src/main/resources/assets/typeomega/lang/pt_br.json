@@ -1841,5 +1841,12 @@
   "entity.productivebees.stone_bee": "Abelha de Pedra",
   "entity.productivebees.netherrack_bee": "Abelha de Netherrack",
   "entity.productivebees.soul_sand_bee": "Abelha de Areia das Almas",
-  "entity.productivebees.stainless_steel_bee": "Abelha de Aço Inox"
+  "entity.productivebees.stainless_steel_bee": "Abelha de Aço Inox",
+  "entity.productivebees.royal_bee": "Abelha Real",
+  "material.typeomega.honey_solution": "Solução de Mel",
+  "item.typeomega.royal_jelly": "Geleia Real",
+  "item.typeomega.waxed_bee_frame": "Quadro Encerado",
+  "item.typeomega.spent_waxed_bee_frame": "Quadro Encerado Gasto",
+  "item.typeomega.metabolic_bee_frame": "Quadro Metabólico",
+  "item.typeomega.spent_metabolic_bee_frame": "Quadro Metabólico Gasto"
 }

@@ -17,8 +17,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import com.typeomega.core.data.ApiaryUpgrades;
 import com.typeomega.core.data.BeeCageIngredient;
 import com.typeomega.core.data.IndustrialApiaryMachine;
+import com.typeomega.core.data.TypeOmegaAlloys;
 import com.typeomega.core.data.TypeOmegaBeeMachines;
 import com.typeomega.core.data.TypeOmegaBeeRecipes;
+import com.typeomega.core.data.TypeOmegaItems;
 
 /** The Industrial Apiary runs on a bee caught in the world, keeps it, and applies its upgrades (D-554). */
 @PrefixGameTestTemplate(false)
@@ -77,6 +79,41 @@ public final class ApiaryGameTests {
         apiary.importItems.setStackInSlot(0, caught("ruby"));
         apiary.recipeLogic.findAndHandleRecipe();
         h.assertTrue(apiary.recipeLogic.getLastRecipe() == null, "an HV Ruby Bee does not run in an LV apiary");
+        h.succeed();
+    }
+
+    @GameTest(template = "qa_empty_5x5", batch = "bees", timeoutTicks = 20)
+    public static void apiaryClampsDurationAt100TicksAndScalesCombs(GameTestHelper h) {
+        if (!ModList.get().isLoaded("productivebees")) {
+            h.succeed();
+            return;
+        }
+        var apiary = place(h, GTValues.UV);
+        apiary.importItems.setStackInSlot(0, caught("copper"));
+        apiary.recipeLogic.findAndHandleRecipe();
+        h.assertTrue(apiary.recipeLogic.getLastRecipe() != null, "Copper Bee runs in UV apiary");
+        h.assertTrue(apiary.recipeLogic.getDuration() >= ApiaryUpgrades.MIN_CYCLE_TICKS,
+                "duration clamped to >= 100 ticks, got " + apiary.recipeLogic.getDuration());
+        apiary.recipeLogic.onRecipeFinish();
+        h.assertTrue(combs(apiary) > 4, "excess overclock converts to extra combs, got " + combs(apiary));
+        h.succeed();
+    }
+
+    @GameTest(template = "qa_empty_5x5", batch = "bees", timeoutTicks = 20)
+    public static void apiaryFeedstockAndFrameAndGradeBoostOutput(GameTestHelper h) {
+        if (!ModList.get().isLoaded("productivebees")) {
+            h.succeed();
+            return;
+        }
+        var apiary = place(h, GTValues.MV);
+        apiary.importFluids.setFluidInTank(0, TypeOmegaAlloys.HONEY_SOLUTION.getFluid(4000));
+        apiary.importItems.setStackInSlot(0, BeeCageIngredient.withGrade(caught("copper"), 2));
+        apiary.importItems.setStackInSlot(1, TypeOmegaItems.WAXED_BEE_FRAME.asStack());
+        apiary.recipeLogic.findAndHandleRecipe();
+        h.assertTrue(apiary.recipeLogic.getLastRecipe() != null, "Copper Bee Mk II runs with honey_solution + frame");
+        apiary.recipeLogic.onRecipeFinish();
+        // Base 4 * (1 + 0.35 grade + 0.25 honey_solution + 0.25 waxed_frame) = 7.4 -> 7 or 8 combs
+        h.assertTrue(combs(apiary) >= 7, "boosted output should be >= 7 combs, got " + combs(apiary));
         h.succeed();
     }
 

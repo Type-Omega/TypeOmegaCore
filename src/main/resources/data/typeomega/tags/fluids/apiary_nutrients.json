@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:water",
+    "gtceu:distilled_water",
+    "typeomega:honey_solution",
+    {
+      "id": "typeomega:enzymatic_nutrient",
+      "required": false
+    }
+  ]
+}

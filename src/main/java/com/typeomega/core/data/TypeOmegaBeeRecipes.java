@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -12,14 +13,17 @@ import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.common.crafting.PartialNBTIngredient;
 import net.minecraftforge.fml.ModList;
 
@@ -68,7 +72,8 @@ public final class TypeOmegaBeeRecipes {
         // ZH: 原版蜜蜂是 LV 入口：为零食灌装蜂蜜瓶并产出蜂蜡。
         TypeOmegaRecipeTypes.INDUSTRIAL_APIARY.recipeBuilder(TypeOmegaMod.id("bees/apiary_wild"))
                 .notConsumable(WILD)
-                .inputItems(new ItemStack(Items.GLASS_BOTTLE, 4)).inputFluids(GTMaterials.Water.getFluid(400))
+                .inputItems(new ItemStack(Items.GLASS_BOTTLE, 4))
+                .inputFluids(FluidIngredient.of(APIARY_NUTRIENTS, 400))
                 .outputItems(new ItemStack(Items.HONEY_BOTTLE, 4)).outputItems(new ItemStack(Items.HONEYCOMB, 4))
                 .duration(CYCLE).EUt(GTValues.VA[LV] / 2).save(provider);
         if (wax != null) {
@@ -78,6 +83,7 @@ public final class TypeOmegaBeeRecipes {
         }
 
         upgrades(provider);
+        phaseAByproductsAndFrames(provider, wax);
 
         for (Species s : TypeOmegaBeeSpecies.all()) {
             if (s.cross() == null) continue;
@@ -120,9 +126,34 @@ public final class TypeOmegaBeeRecipes {
             combItem.setCount(4);
             TypeOmegaRecipeTypes.INDUSTRIAL_APIARY.recipeBuilder(TypeOmegaMod.id("bees/apiary_" + s.id()))
                     .notConsumable(parent(s.id()))
-                    .inputFluids(GTMaterials.Water.getFluid(400))
+                    .inputFluids(FluidIngredient.of(APIARY_NUTRIENTS, 400))
                     .outputItems(combItem.copy()).duration(CYCLE).EUt(GTValues.VA[s.tier()] / 2)
                     .save(provider);
+
+            // Lineage Mk II (grade 2) and cloning (Mk I / Mk II) in the Mutation Chamber
+            int evoTier = Math.max(MV, s.tier());
+            var cagedMk2 = BeeCageIngredient.withGrade(caged.copy(), 2);
+            TypeOmegaRecipeTypes.MUTATION_CHAMBER.recipeBuilder(TypeOmegaMod.id("bees/upgrade_mk2_" + s.id()))
+                    .inputItems(BeeCageIngredient.speciesWithGrade(type, displayName(s.id()), 1))
+                    .inputItems(treatStack.copy())
+                    .inputItems(TypeOmegaItems.ROYAL_JELLY.asStack())
+                    .inputFluids(TypeOmegaAlloys.HONEY_SOLUTION.getFluid(500))
+                    .outputItems(cagedMk2.copy())
+                    .duration(600).EUt(GTValues.VA[evoTier]).save(provider);
+
+            TypeOmegaRecipeTypes.MUTATION_CHAMBER.recipeBuilder(TypeOmegaMod.id("bees/clone_" + s.id()))
+                    .notConsumable(BeeCageIngredient.speciesWithGrade(type, displayName(s.id()), 1))
+                    .inputItems(WILD)
+                    .inputItems(TypeOmegaItems.ROYAL_JELLY.asStack(2))
+                    .outputItems(caged.copy())
+                    .duration(800).EUt(GTValues.VA[evoTier]).save(provider);
+
+            TypeOmegaRecipeTypes.MUTATION_CHAMBER.recipeBuilder(TypeOmegaMod.id("bees/clone_mk2_" + s.id()))
+                    .notConsumable(BeeCageIngredient.speciesWithGrade(type, displayName(s.id()), 2))
+                    .inputItems(WILD)
+                    .inputItems(TypeOmegaItems.ROYAL_JELLY.asStack(2))
+                    .outputItems(cagedMk2)
+                    .duration(800).EUt(GTValues.VA[evoTier]).save(provider);
 
             if (!s.centrifuge().isEmpty()) centrifuge(provider, s, combIn, wax);
             if (s.extract() != null) {
@@ -219,6 +250,65 @@ public final class TypeOmegaBeeRecipes {
                     .outputFluids(GTMaterials.Bacteria.getFluid(90)).duration(192);
         }
         b.EUt(GTValues.VA[s.tier()]).save(provider);
+    }
+
+    private static final TagKey<Fluid> APIARY_NUTRIENTS = TagKey.create(Registries.FLUID,
+            TypeOmegaMod.id("apiary_nutrients"));
+
+    private static void phaseAByproductsAndFrames(Consumer<FinishedRecipe> provider, ItemStack wax) {
+        GTRecipeTypes.MIXER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/honey_solution"))
+                .inputItems(new ItemStack(Items.HONEY_BOTTLE, 2))
+                .inputFluids(GTMaterials.DistilledWater.getFluid(1000))
+                .outputItems(new ItemStack(Items.GLASS_BOTTLE, 2))
+                .outputFluids(TypeOmegaAlloys.HONEY_SOLUTION.getFluid(1000))
+                .duration(100).EUt(GTValues.VA[MV]).save(provider);
+
+        GTRecipeTypes.BREWING_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/honey_to_biomass"))
+                .inputItems(new ItemStack(Items.HONEY_BOTTLE))
+                .inputFluids(GTMaterials.Water.getFluid(250))
+                .outputFluids(GTMaterials.Biomass.getFluid(250))
+                .duration(160).EUt(GTValues.VA[MV]).save(provider);
+
+        if (wax != null) {
+            GTRecipeTypes.EXTRACTOR_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/wax_to_oil"))
+                    .inputItems(wax.copy())
+                    .outputFluids(GTMaterials.Oil.getFluid(250))
+                    .duration(128).EUt(GTValues.VA[LV]).save(provider);
+
+            GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/wax_saponification"))
+                    .inputItems(wax.copyWithCount(4))
+                    .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 3)
+                    .inputFluids(GTMaterials.Water.getFluid(1000))
+                    .outputFluids(GTMaterials.Glycerol.getFluid(500))
+                    .duration(200).EUt(GTValues.VA[MV]).save(provider);
+
+            GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/waxed_bee_frame"))
+                    .inputItems(ItemTags.PLANKS, 4)
+                    .inputItems(wax.copyWithCount(4))
+                    .inputItems(TagPrefix.plate, GTMaterials.Steel, 2)
+                    .outputItems(TypeOmegaItems.WAXED_BEE_FRAME.asStack(2))
+                    .duration(200).EUt(GTValues.VA[LV]).save(provider);
+
+            GTRecipeTypes.CHEMICAL_BATH_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/regen_waxed_bee_frame"))
+                    .inputItems(TypeOmegaItems.SPENT_WAXED_BEE_FRAME.asStack())
+                    .inputFluids(GTMaterials.SeedOil.getFluid(200))
+                    .chancedOutput(TypeOmegaItems.WAXED_BEE_FRAME.asStack(), 9000, 0)
+                    .duration(160).EUt(GTValues.VA[LV]).save(provider);
+
+            GTRecipeTypes.CHEMICAL_BATH_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/regen_metabolic_bee_frame"))
+                    .inputItems(TypeOmegaItems.SPENT_METABOLIC_BEE_FRAME.asStack())
+                    .inputFluids(TypeOmegaAlloys.HONEY_SOLUTION.getFluid(250))
+                    .chancedOutput(TypeOmegaItems.METABOLIC_BEE_FRAME.asStack(), 9000, 0)
+                    .duration(200).EUt(GTValues.VA[HV]).save(provider);
+        }
+
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/metabolic_bee_frame"))
+                .inputItems(TypeOmegaItems.WAXED_BEE_FRAME.asStack())
+                .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 2)
+                .inputItems(TagPrefix.dust, GTMaterials.Redstone, 4)
+                .inputFluids(TypeOmegaAlloys.HONEY_SOLUTION.getFluid(250))
+                .outputItems(TypeOmegaItems.METABOLIC_BEE_FRAME.asStack())
+                .duration(300).EUt(GTValues.VA[HV]).save(provider);
     }
 
     private static final Ingredient WILD = new BeeCageIngredient("minecraft:bee", null, "Bee");

@@ -25,6 +25,7 @@ public final class TypeOmegaAlloys {
     public static Material ALUMINA;
     public static Material CRYOLITE;
     public static Material VANADIUM_PENTOXIDE;
+    public static Material HONEY_SOLUTION;
 
     private TypeOmegaAlloys() {}
 
@@ -81,6 +82,12 @@ public final class TypeOmegaAlloys {
                 .color(0xC98A16)
                 .flags(DISABLE_DECOMPOSITION)
                 .components(GTMaterials.Vanadium, 2, GTMaterials.Oxygen, 5)
+                .buildAndRegister();
+
+        HONEY_SOLUTION = new Material.Builder(TypeOmegaMod.id("honey_solution"))
+                .liquid()
+                .color(0xE8A825)
+                .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
     }
 }

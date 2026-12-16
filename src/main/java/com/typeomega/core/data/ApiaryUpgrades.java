@@ -60,15 +60,76 @@ public final class ApiaryUpgrades {
         return new Effect(bonus, energy, duration, 0);
     }
 
-    /** Recipe modifier of the apiary: runs before the overclock. */
+    public static final int MIN_CYCLE_TICKS = 100;
+
+    /** Recipe modifier of the apiary: runs before the overclock (upgrades + lineage + nutrient + frame). */
     public static ModifierFunction modifier(MetaMachine machine, GTRecipe recipe) {
         if (!(machine instanceof IndustrialApiaryMachine apiary)) return ModifierFunction.IDENTITY;
-        var e = combine(apiary.upgrades);
-        if (e.bonus() == 0 && e.energy() == 1 && e.duration() == 1) return ModifierFunction.IDENTITY;
+        var e = apiary.cachedUpgrades();
+        double bonus = e.bonus();
+        double energy = e.energy();
+        double duration = e.duration();
+
+        // Lineage grade (Mk I = 1, Mk II = +35%, Mk III = +75%, additive) and catalytic frame
+        for (int i = 0; i < apiary.importItems.getSlots(); i++) {
+            var stack = apiary.importItems.getStackInSlot(i);
+            if (stack.isEmpty()) continue;
+            var key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+            if (key == null) continue;
+            if ("productivebees".equals(key.getNamespace()) && "bee_cage".equals(key.getPath())) {
+                int grade = BeeCageIngredient.gradeOf(stack);
+                if (grade == 2) bonus += 0.35;
+                else if (grade >= 3) bonus += 0.75;
+            } else if ("typeomega".equals(key.getNamespace())) {
+                switch (key.getPath()) {
+                    case "waxed_bee_frame" -> bonus += 0.25;
+                    case "metabolic_bee_frame" -> duration *= 0.75;
+                    case "bioactive_bee_frame" -> bonus += 0.50;
+                    default -> {}
+                }
+            }
+        }
+
+        // Feedstock tuning (nutrient fluid in tank 0)
+        var fluid = apiary.importFluids.getFluidInTank(0);
+        if (!fluid.isEmpty()) {
+            var fkey = ForgeRegistries.FLUIDS.getKey(fluid.getFluid());
+            if (fkey != null) {
+                String fid = fkey.toString();
+                if ("gtceu:distilled_water".equals(fid)) {
+                    duration *= 0.85;
+                } else if ("typeomega:honey_solution".equals(fid)) {
+                    bonus += 0.25;
+                    duration *= 0.85;
+                } else if ("typeomega:enzymatic_nutrient".equals(fid)) {
+                    bonus += 0.50;
+                    duration *= 0.75;
+                }
+            }
+        }
+
+        if (bonus == 0 && energy == 1 && duration == 1) return ModifierFunction.IDENTITY;
         return ModifierFunction.builder()
-                .outputModifier(ContentModifier.multiplier(1 + e.bonus()))
-                .eutMultiplier(e.energy())
-                .durationMultiplier(e.duration())
+                .outputModifier(ContentModifier.multiplier(1 + bonus))
+                .eutMultiplier(energy)
+                .durationMultiplier(duration)
+                .build();
+    }
+
+    /**
+     * // EN: Like GTNH's MTEIndustrialApiary, clamps cycle duration to >= 100 ticks (5 s) and converts excess speed
+     * // EN: into comb output multiplier to protect server TPS.
+     * // PT: Como no MTEIndustrialApiary do GTNH, trava o ciclo em >= 100 ticks (5 s) e converte o excesso de
+     * // PT: velocidade em multiplicador de favos para proteger o TPS.
+     * // ZH: 与 GTNH 的 MTEIndustrialApiary 一样，将周期限制在 >= 100 tick（5 秒），并将多余速度转化为蜂巢倍率以保护 TPS。
+     */
+    public static ModifierFunction clampMinDuration(MetaMachine machine, GTRecipe recipe) {
+        if (!(machine instanceof IndustrialApiaryMachine) || recipe.duration >= MIN_CYCLE_TICKS || recipe.duration <= 0)
+            return ModifierFunction.IDENTITY;
+        double scale = (double) MIN_CYCLE_TICKS / recipe.duration;
+        return ModifierFunction.builder()
+                .durationMultiplier(scale)
+                .outputModifier(ContentModifier.multiplier(scale))
                 .build();
     }
 }
