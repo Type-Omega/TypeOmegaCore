@@ -238,18 +238,40 @@ public final class TypeOmegaBeeRecipes {
     // EV 为细菌浸出，细菌作为 90% 回收的催化剂。
     private static void leach(Consumer<FinishedRecipe> provider, Species s, Ingredient comb) {
         var b = GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/comb_ore_" + s.id()))
+                .circuitMeta(1)
                 .inputItems(comb, 4).outputItems(TagPrefix.crushedPurified, s.ore(), 4);
-        switch (s.tier()) {
-            case LV -> b.inputFluids(GTMaterials.HydrochloricAcid.getFluid(384))
-                    .outputFluids(GTMaterials.DilutedHydrochloricAcid.getFluid(384)).duration(96);
-            case MV -> b.inputFluids(GTMaterials.SulfuricAcid.getFluid(768))
-                    .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(768)).duration(128);
-            case HV -> b.inputFluids(GTMaterials.HydrofluoricAcid.getFluid(1152)).duration(160);
-            default -> b.inputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(1000))
-                    .inputFluids(GTMaterials.Bacteria.getFluid(100))
-                    .outputFluids(GTMaterials.Bacteria.getFluid(90)).duration(192);
-        }
-        b.EUt(GTValues.VA[s.tier()]).save(provider);
+        int duration = leachFluid(b, s.tier(), 1.0);
+        b.duration(duration).EUt(GTValues.VA[s.tier()]).save(provider);
+    }
+
+    /** Shared acid-ladder fluid I/O for base leaching (scale 1.0) and assisted leaching (Circuit 2). */
+    public static int leachFluid(GTRecipeBuilder b, int tier, double acidScale) {
+        int hcl = (int) Math.round(384 * acidScale);
+        int h2so4 = (int) Math.round(768 * acidScale);
+        int hf = (int) Math.round(1152 * acidScale);
+        int evAcid = (int) Math.round(1000 * acidScale);
+        return switch (tier) {
+            case LV -> {
+                b.inputFluids(GTMaterials.HydrochloricAcid.getFluid(hcl))
+                        .outputFluids(GTMaterials.DilutedHydrochloricAcid.getFluid(hcl));
+                yield 96;
+            }
+            case MV -> {
+                b.inputFluids(GTMaterials.SulfuricAcid.getFluid(h2so4))
+                        .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(h2so4));
+                yield 128;
+            }
+            case HV -> {
+                b.inputFluids(GTMaterials.HydrofluoricAcid.getFluid(hf));
+                yield 160;
+            }
+            default -> {
+                b.inputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(evAcid))
+                        .inputFluids(GTMaterials.Bacteria.getFluid(100))
+                        .outputFluids(GTMaterials.Bacteria.getFluid(90));
+                yield 192;
+            }
+        };
     }
 
     private static final TagKey<Fluid> APIARY_NUTRIENTS = TagKey.create(Registries.FLUID,

@@ -21,7 +21,9 @@ import com.typeomega.core.bees.apia.ApiaCoreColony.Feed;
 import com.typeomega.core.bees.apia.ApiaCoreItems;
 import com.typeomega.core.bees.apia.ApiaCoreMachine;
 import com.typeomega.core.bees.apia.ApiaCoreStructure;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.typeomega.core.bees.apia.BeeEcoGroups;
+import com.typeomega.core.data.TypeOmegaBeeSpecies.BeeEcoGroup;
 
 /**
  * Apia-Core (Fase B): the dome forms from its preview and not without its moss core; the colony costs O(unique
@@ -123,10 +125,10 @@ public final class ApiaCoreGameTests {
 
     @GameTest(template = "qa_empty_5x5", batch = "apia_core", timeoutTicks = 20)
     public static void symbiosisNeedsAllFourGroups(GameTestHelper h) {
-        h.assertTrue(BeeEcoGroups.of("sticky_resin") == BeeEcoGroups.Group.ORGANIC &&
-                BeeEcoGroups.of("copper") == BeeEcoGroups.Group.METAL &&
-                BeeEcoGroups.of("diamond") == BeeEcoGroups.Group.MINERAL &&
-                BeeEcoGroups.of("oily") == BeeEcoGroups.Group.FLUID_EXO, "eco groups of the reference species");
+        h.assertTrue(BeeEcoGroups.of("sticky_resin") == BeeEcoGroup.ORGANIC &&
+                BeeEcoGroups.of("copper") == BeeEcoGroup.METAL &&
+                BeeEcoGroups.of("diamond") == BeeEcoGroup.MINERAL &&
+                BeeEcoGroups.of("oily") == BeeEcoGroup.FLUID_EXO, "eco groups of the reference species");
         var colony = new ApiaCoreColony();
         for (String s : new String[] { "sticky_resin", "copper", "diamond" }) colony.add(new BeeKey(s, 1), 1);
         h.assertTrue(!colony.symbiosis() && colony.nutrientDemand() == 75, "3 groups: no symbiosis");
@@ -168,6 +170,10 @@ public final class ApiaCoreGameTests {
                     "Mk III takes 500 mB of biosurfactant");
             var base = recipe(h, "bees/comb_ore_copper");
             var assisted = recipe(h, "bees/apia/comb_ore_assisted_copper");
+            h.assertTrue(assisted.recipeType == GTRecipeTypes.CHEMICAL_RECIPES ||
+                    assisted.recipeType == GTRecipeTypes.LARGE_CHEMICAL_RECIPES,
+                    "assisted leaching runs in the Chemical Reactor (Circuit 2), got " + assisted.recipeType);
+            recipe(h, "bees/apia/apiary_biosurfactant");
             var acid = com.gregtechceu.gtceu.common.data.GTMaterials.HydrochloricAcid.getFluid();
             h.assertTrue(fluidIn(assisted, acid) <= fluidIn(base, acid) * 0.65 &&
                     fluidIn(assisted, acid) >= fluidIn(base, acid) * 0.60, "assisted leaching: 35-40 % less acid");

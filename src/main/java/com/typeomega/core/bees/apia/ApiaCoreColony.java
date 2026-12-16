@@ -89,9 +89,9 @@ public final class ApiaCoreColony {
     }
 
     public boolean symbiosis() {
-        Set<BeeEcoGroups.Group> groups = new HashSet<>();
+        Set<com.typeomega.core.data.TypeOmegaBeeSpecies.BeeEcoGroup> groups = new HashSet<>();
         for (var key : bees.keySet()) groups.add(BeeEcoGroups.of(key.species()));
-        return groups.size() == BeeEcoGroups.Group.values().length;
+        return groups.size() == com.typeomega.core.data.TypeOmegaBeeSpecies.BeeEcoGroup.values().length;
     }
 
     /** Production bonus from biodiversity and symbiosis, 0 to 0.55. */

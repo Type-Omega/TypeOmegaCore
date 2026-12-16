@@ -121,39 +121,17 @@ public final class ApiaCoreRecipes {
         var entity = new CompoundTag();
         entity.putString("type", "productivebees:" + s.id());
         tag.put("EntityTag", entity);
-        // EN: In the Mixer, not the Chemical Reactor: GT's lookup sorts inputs by frequency, so the base comb + acid
-        // recipe would be a prefix of this one and block it.
-        // PT: No Mixer, não no Chemical Reactor: a busca do GT ordena as entradas por frequência, então a receita base
-        // favo + ácido seria prefixo desta e a bloquearia.
-        // ZH: 放在搅拌机而非化学反应釜：GT 的配方查找按输入频率排序，基础的蜂巢 + 酸配方会成为本配方的前缀并将其阻挡。
-        var b = GTRecipeTypes.MIXER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/apia/comb_ore_assisted_" + s.id()))
+        // EN: Assisted leaching in the Chemical Reactor (Circuit 2): 100 mB of biosurfactant cuts acid by 38 %
+        // EN: and time by 25 %; Circuit 1 stays on the base recipe so they never shadow each other.
+        // PT: Lixiviação assistida no Reator Químico (Circuito 2): 100 mB de biossurfactante cortam 38 % do ácido
+        // PT: e 25 % do tempo; o Circuito 1 fica na receita base para não haver sombreamento.
+        // ZH: 化学反应釜辅助浸出（2号电路）：100 mB 生物表面活性剂减少 38% 酸用量与 25% 时间；1号电路保留在基础配方上。
+        var b = GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/apia/comb_ore_assisted_" + s.id()))
+                .circuitMeta(2)
                 .inputItems(PartialNBTIngredient.of(combStack.getItem(), tag), 4)
                 .inputFluids(ApiaCoreItems.APIARY_BIOSURFACTANT.getFluid(100))
                 .outputItems(TagPrefix.crushedPurified, s.ore(), 4);
-        int duration = switch (s.tier()) {
-            case GTValues.LV -> {
-                b.inputFluids(GTMaterials.HydrochloricAcid.getFluid(acid(384)))
-                        .outputFluids(GTMaterials.DilutedHydrochloricAcid.getFluid(acid(384)));
-                yield 96;
-            }
-            case GTValues.MV -> {
-                b.inputFluids(GTMaterials.SulfuricAcid.getFluid(acid(768)))
-                        .outputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(acid(768)));
-                yield 128;
-            }
-            case GTValues.HV -> {
-                b.inputFluids(GTMaterials.HydrofluoricAcid.getFluid(acid(1152)));
-                yield 160;
-            }
-            default -> {
-                b.inputFluids(GTMaterials.DilutedSulfuricAcid.getFluid(acid(1000)));
-                yield 192;
-            }
-        };
+        int duration = TypeOmegaBeeRecipes.leachFluid(b, s.tier(), ASSISTED_ACID);
         b.duration((int) Math.round(duration * ASSISTED_TIME)).EUt(GTValues.VA[s.tier()]).save(provider);
-    }
-
-    private static int acid(int base) {
-        return (int) Math.round(base * ASSISTED_ACID);
     }
 }
