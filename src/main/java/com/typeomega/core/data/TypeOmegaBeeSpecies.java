@@ -37,8 +37,7 @@ public final class TypeOmegaBeeSpecies {
         if (s.extract() != null) return BeeEcoGroup.FLUID_EXO;
         return switch (s.id()) {
             case "clay", "sticky_resin", "royal", "coal", "sulfur" -> BeeEcoGroup.ORGANIC;
-            case "stone", "redstone", "lapis", "diamond", "glowing", "fluix", "salty",
-                    "netherrack", "soul_sand", "ruby", "sapphire", "emerald" -> BeeEcoGroup.MINERAL;
+            case "stone", "redstone", "lapis", "diamond", "glowing", "fluix", "salty", "netherrack", "soul_sand", "ruby", "sapphire", "emerald" -> BeeEcoGroup.MINERAL;
             default -> BeeEcoGroup.METAL;
         };
     }
