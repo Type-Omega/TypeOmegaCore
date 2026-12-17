@@ -22,7 +22,7 @@ A circular particle accelerator governed by magnetic rigidity and beam luminosit
 
 <Latex expr="p = 0.3 \, B \, \rho, \qquad \mathcal{L} = \frac{f_{\text{rev}} \, n_b \, N^2}{4 \pi \sigma^2}" />
 
-Discover Standard Model particles at **5σ** statistical significance while keeping liquid helium cryo-cooling above quench thresholds. Electron mode (`e+e-`) hits the **100 GeV** synchrotron radiation wall ($E^4$).
+Discover Standard Model particles at **5σ** statistical significance while keeping liquid helium cryo-cooling above quench thresholds. Electron mode (`e+e-`) hits the **100 GeV** synchrotron radiation wall (E⁴).
 
 <MultiblockScene machine="gtna:antimatter_collider_ring" />
 

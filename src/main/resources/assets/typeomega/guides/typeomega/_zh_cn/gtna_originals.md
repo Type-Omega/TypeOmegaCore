@@ -22,7 +22,7 @@ navigation:
 
 <Latex expr="p = 0.3 \, B \, \rho, \qquad \mathcal{L} = \frac{f_{\text{rev}} \, n_b \, N^2}{4 \pi \sigma^2}" />
 
-在液氦低温冷却不发生失超的前提下，以 **5σ** 统计显著性发现标准模型粒子。电子模式（`e+e-`）受限于 **100 GeV** 同步辐射壁垒（$E^4$）。
+在液氦低温冷却不发生失超的前提下，以 **5σ** 统计显著性发现标准模型粒子。电子模式（`e+e-`）受限于 **100 GeV** 同步辐射壁垒（E⁴）。
 
 <MultiblockScene machine="gtna:antimatter_collider_ring" />
 

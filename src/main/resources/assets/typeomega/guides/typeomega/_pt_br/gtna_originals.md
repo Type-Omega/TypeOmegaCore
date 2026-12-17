@@ -22,7 +22,7 @@ Acelerador circular regido por rigidez magnética e luminosidade do feixe:
 
 <Latex expr="p = 0.3 \, B \, \rho, \qquad \mathcal{L} = \frac{f_{\text{rev}} \, n_b \, N^2}{4 \pi \sigma^2}" />
 
-Descubra partículas do Modelo Padrão a **5σ** mantendo o hélio líquido acima do limite de *quench*. Feixes de elétrons (`e+e-`) batem na parede síncrotron de **100 GeV** ($E^4$).
+Descubra partículas do Modelo Padrão a **5σ** mantendo o hélio líquido acima do limite de *quench*. Feixes de elétrons (`e+e-`) batem na parede síncrotron de **100 GeV** (E⁴).
 
 <MultiblockScene machine="gtna:antimatter_collider_ring" />
 
