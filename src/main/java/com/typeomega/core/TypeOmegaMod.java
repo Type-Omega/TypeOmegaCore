@@ -47,6 +47,7 @@ public final class TypeOmegaMod {
         com.typeomega.core.organ.TypeOmegaOrgans.init();
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.balance.ExtraRegeneration::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onChangedDimension);
+        MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.integration.EffectResync::onChangedDimension);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onClone);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onTravel);
         MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.route.NetherGate::onPortalSpawn);
