@@ -1,0 +1,10 @@
+{
+  "parent": "gtceu:block/machine/template/part/hatch_machine",
+  "textures": {
+    "bottom": "gtceu:block/casings/voltage/hv/bottom",
+    "overlay": "typeomega:block/overlay/machine/overlay_kardashev_boost_t0",
+    "particle": "gtceu:block/casings/voltage/hv/side",
+    "side": "gtceu:block/casings/voltage/hv/side",
+    "top": "gtceu:block/casings/voltage/hv/top"
+  }
+}

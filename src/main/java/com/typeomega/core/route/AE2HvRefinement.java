@@ -10,6 +10,8 @@ import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import com.typeomega.core.chem.FluorineAndFuelMaterials;
+
 import java.util.function.Consumer;
 
 import static com.typeomega.core.route.AE2Gates.assembler;
@@ -41,9 +43,11 @@ final class AE2HvRefinement {
                 .save(provider);
         assembler(provider, "quantum_link", HV, item("ae2:quantum_link", 1))
                 .inputItems(item("ae2:fluix_pearl", 4)).inputItems(item("ae2:quartz_glass", 4))
+                .inputItems(TagPrefix.plate, FluorineAndFuelMaterials.OPTICAL_SILICA, 2)
                 .inputItems(GTItems.EMITTER_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS).save(provider);
         assembler(provider, "spatial_pylon", HV, item("ae2:spatial_pylon", 1))
                 .inputItems(item("ae2:quartz_glass", 4)).inputItems(item("ae2:fluix_glass_cable", 2))
+                .inputItems(TagPrefix.plate, FluorineAndFuelMaterials.OPTICAL_SILICA, 1)
                 .inputItems(item("ae2:fluix_crystal", 1)).inputItems(CustomTags.HV_CIRCUITS).save(provider);
         assembler(provider, "spatial_io_port", HV, item("ae2:spatial_io_port", 1))
                 .inputItems(item("ae2:io_port", 1)).inputItems(item("ae2:engineering_processor", 1))
@@ -70,9 +74,11 @@ final class AE2HvRefinement {
     static void extendedAE(Consumer<FinishedRecipe> provider) {
         assembler(provider, "wireless_connect", HV, item("expatternprovider:wireless_connect", 2))
                 .inputItems(item("ae2:wireless_receiver", 2)).inputItems(item("ae2:engineering_processor", 1))
+                .inputItems(TagPrefix.plate, FluorineAndFuelMaterials.OPTICAL_SILICA, 2)
                 .inputItems(GTItems.EMITTER_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS).save(provider);
         assembler(provider, "wireless_hub", HV, item("expatternprovider:wireless_hub", 1))
                 .inputItems(item("expatternprovider:wireless_connect", 1)).inputItems(item("ae2:quantum_link", 1))
+                .inputItems(TagPrefix.plate, FluorineAndFuelMaterials.OPTICAL_SILICA, 4)
                 .inputItems(item("ae2:engineering_processor", 3)).inputItems(CustomTags.HV_CIRCUITS).save(provider);
         assembler(provider, "infinity_cell", HV, item("expatternprovider:infinity_cell", 1))
                 .inputItems(item("ae2:cell_component_16k", 1)).inputItems(item("ae2:quartz_glass", 2))
@@ -81,16 +87,19 @@ final class AE2HvRefinement {
         assembler(provider, "ex_drive", HV, item("expatternprovider:ex_drive", 1))
                 .inputItems(item("ae2:drive", 1)).inputItems(item("ae2:capacity_card", 1))
                 .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 4).inputItems(CustomTags.HV_CIRCUITS)
-                .save(provider);
+                .inputFluids(GTMaterials.Polyethylene.getFluid(288)).save(provider);
         assembler(provider, "ex_io_port", HV, item("expatternprovider:ex_io_port", 1))
                 .inputItems(item("ae2:io_port", 1)).inputItems(item("ae2:speed_card", 4))
-                .inputItems(item("ae2:engineering_processor", 2)).inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(item("ae2:engineering_processor", 2)).inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polyethylene.getFluid(144)).save(provider);
         assembler(provider, "ex_molecular_assembler", HV, item("expatternprovider:ex_molecular_assembler", 1))
                 .inputItems(item("ae2:molecular_assembler", 4)).inputItems(GTItems.ROBOT_ARM_HV.asStack())
-                .inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polyethylene.getFluid(288)).save(provider);
         assembler(provider, "oversize_interface", HV, item("expatternprovider:oversize_interface", 1))
                 .inputItems(item("expatternprovider:ex_interface", 1))
                 .inputItems(item("expatternprovider:ingredient_buffer", 1))
-                .inputItems(GTItems.CONVEYOR_MODULE_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(GTItems.CONVEYOR_MODULE_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polyethylene.getFluid(288)).save(provider);
     }
 }

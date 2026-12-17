@@ -31,6 +31,11 @@ public final class TypeOmegaMaterialIconSets {
      */
     public static final MaterialIconSet PHASE_CRYSTAL = new MaterialIconSet("phase_crystal", MaterialIconSet.CERTUS);
 
+    public static final MaterialIconSet ASTRALIUM = new MaterialIconSet("astralium", MaterialIconSet.SHINY);
+
+    public static final MaterialIconSet AETHERIUM_QUIRAL = new MaterialIconSet("aetherium_quiral",
+            MaterialIconSet.SHINY);
+
     private TypeOmegaMaterialIconSets() {}
 
     public static void init() {}

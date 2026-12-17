@@ -89,6 +89,17 @@ public final class TypeOmegaRecipeTypes {
             .setSound(GTSoundEntries.SCIENCE);
 
     /**
+     * // EN: Cryo-Fissile Reactor (EV-IV): stackable-cell nuclear fission + isotope breeding.
+     * // PT: Reator Criofíssil (EV-IV): fissão nuclear com células empilháveis + irradiação de isótopos.
+     * // ZH: 低温裂变反应堆（EV-IV）：可堆叠冷却单元核裂变与同位素增殖。
+     */
+    public static final GTRecipeType FISSION_CRYO = register("fission_cryo", GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(3, 3, 1, 2)
+            .setEUIO(IO.OUT)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_FUSION, LEFT_TO_RIGHT)
+            .setSound(GTSoundEntries.TURBINE);
+
+    /**
      * // EN: Negentropy Harvest (D-535): quasar lensing recipes displaying QSO's conversion into ordered matter.
      * // PT: Colheita de Negentropia (D-535): receitas do feixe de quasar que mostram a conversão no QSO.
      * // ZH: 负熵采集（D-535）：类星体湮灭炮光束将秩序物质凝结为结晶的配方。

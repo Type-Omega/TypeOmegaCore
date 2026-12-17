@@ -74,6 +74,18 @@ public final class TypeOmegaItems {
     public static final ItemEntry<Item> SPENT_METABOLIC_BEE_FRAME = simpleItem("spent_metabolic_bee_frame",
             "Spent Metabolic Bee Frame");
 
+    // EN: Block 2 catalysis & planetary survey items.
+    // PT: Itens de catálise e dados planetários do Bloco 2.
+    // ZH: 第二阶段催化与行星勘测物品。
+    public static final ItemEntry<Item> PT_RE_CATALYST = simpleItem("pt_re_catalyst", "Pt-Re Reforming Catalyst");
+    public static final ItemEntry<Item> SPENT_PT_RE_CATALYST = simpleItem("spent_pt_re_catalyst",
+            "Spent Pt-Re Catalyst");
+    public static final ItemEntry<Item> ASTRALIUM_CATALYST = simpleItem("astralium_catalyst",
+            "Astralium Super-Catalyst");
+    public static final ItemEntry<Item> SPENT_ASTRALIUM_CATALYST = simpleItem("spent_astralium_catalyst",
+            "Spent Astralium Catalyst");
+    public static final ItemEntry<Item> VENUS_SURVEY_DATA = simpleItem("venus_survey_data", "Venus Survey Data");
+
     private static ItemEntry<Item> simpleItem(String id, String lang) {
         return TypeOmegaMod.REGISTRATE.item(id, Item::new)
                 .lang(lang)

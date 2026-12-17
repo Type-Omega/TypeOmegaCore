@@ -36,8 +36,9 @@ public final class TypeOmegaBeeSpecies {
     public static BeeEcoGroup ecoGroup(Species s) {
         if (s.extract() != null) return BeeEcoGroup.FLUID_EXO;
         return switch (s.id()) {
-            case "clay", "sticky_resin", "royal", "coal", "sulfur" -> BeeEcoGroup.ORGANIC;
-            case "stone", "redstone", "lapis", "diamond", "glowing", "fluix", "salty", "netherrack", "soul_sand", "ruby", "sapphire", "emerald" -> BeeEcoGroup.MINERAL;
+            case "clay", "sticky_resin", "royal", "coal", "sulfur", "bio_polymer" -> BeeEcoGroup.ORGANIC;
+            case "stone", "redstone", "lapis", "diamond", "glowing", "fluix", "salty", "netherrack", "soul_sand", "ruby",
+                    "sapphire", "emerald", "fluorite", "borax", "spodumene", "monazite_rare" -> BeeEcoGroup.MINERAL;
             default -> BeeEcoGroup.METAL;
         };
     }
@@ -57,7 +58,7 @@ public final class TypeOmegaBeeSpecies {
         }
     }
 
-    private static final int LV = GTValues.LV, MV = GTValues.MV, HV = GTValues.HV, EV = GTValues.EV;
+    private static final int LV = GTValues.LV, MV = GTValues.MV, HV = GTValues.HV, EV = GTValues.EV, IV = GTValues.IV;
 
     private TypeOmegaBeeSpecies() {}
 
@@ -150,10 +151,40 @@ public final class TypeOmegaBeeSpecies {
                 bee("titanium", EV, "iron", "aluminum", Titanium, Ilmenite, of(TagPrefix.dustSmall, Titanium, 10000)),
                 bee("tungsten", EV, "titanium", "tin", Tungsten, Tungstate, of(TagPrefix.dustSmall, Tungsten, 10000)),
                 bee("molybdenum", EV, "copper", "lead", Molybdenum, Molybdenum,
-                        of(TagPrefix.dustSmall, Molybdenum, 10000)));
+                        of(TagPrefix.dustSmall, Molybdenum, 10000)),
+                // HV (Block 3)
+                bee("fluorite", HV, "lapis", "stone",
+                        com.typeomega.core.chem.FluorineAndFuelMaterials.FLUORITE,
+                        com.typeomega.core.chem.FluorineAndFuelMaterials.FLUORITE,
+                        dust(com.typeomega.core.chem.FluorineAndFuelMaterials.FLUORITE, 7000)),
+                bee("borax", HV, "salty", "clay", Borax, Borax, dust(Borax, 7000)),
+                bee("spodumene", HV, "aluminum", "salty", Spodumene, Spodumene, dust(Spodumene, 7000)),
+                // EV Exo-Bees (Block 3)
+                bee("lunar_zircon", EV, "titanium", "diamond",
+                        com.typeomega.core.chem.ExoMetallurgyMaterials.LUNAR_ZIRCON,
+                        com.typeomega.core.chem.ExoMetallurgyMaterials.LUNAR_ZIRCON,
+                        dust(com.typeomega.core.chem.ExoMetallurgyMaterials.LUNAR_ZIRCON, 6000)),
+                bee("martian_rhenium", EV, "molybdenum", "tungsten",
+                        com.typeomega.core.chem.ExoMetallurgyMaterials.MARTIAN_MOLYBDENITE,
+                        com.typeomega.core.chem.ExoMetallurgyMaterials.MARTIAN_MOLYBDENITE,
+                        dust(com.typeomega.core.chem.ExoMetallurgyMaterials.MARTIAN_MOLYBDENITE, 6000)),
+                bee("monazite_rare", EV, "emerald", "redstone", Monazite, Monazite, dust(Monazite, 6000)),
+                fluid("radon_exo", EV, "glowing", "titanium",
+                        ChemicalHelper.get(TagPrefix.dust, Thorium, 4), null, Radon.getFluid(50)),
+                // IV (Block 3 — chemical sludge only, never raw Platinum)
+                bee("platinum_sludge", IV, "tungsten", "gold", Platinum, null,
+                        dust(PlatinumGroupSludge, 5000)),
+                bee("venusian_germanium", IV, "lunar_zircon", "martian_rhenium",
+                        TypeOmegaItems.VENUS_SURVEY_DATA.asStack(),
+                        com.typeomega.core.chem.ExoMetallurgyMaterials.GERMANITE,
+                        dust(com.typeomega.core.chem.ExoMetallurgyMaterials.GERMANITE, 5000),
+                        dust(com.typeomega.core.chem.ExoMetallurgyMaterials.SCANDITE, 4000)),
+                bee("bio_polymer", IV, "royal", "oily", Rubber, null,
+                        of(GTItems.STICKY_RESIN.asStack(2), 8000), dust(Carbon, 5000)));
     }
 
-    /** The six species Type Omega adds to Productive Bees (data/productivebees/productivebees/typeomega/). */
+    /** The sixteen species Type Omega adds to Productive Bees (data/productivebees/productivebees/typeomega/). */
     public static final List<String> NEW_SPECIES = List.of("clay", "stone", "netherrack", "soul_sand",
-            "stainless_steel", "royal");
+            "stainless_steel", "royal", "fluorite", "borax", "spodumene", "lunar_zircon", "martian_rhenium",
+            "monazite_rare", "radon_exo", "platinum_sludge", "venusian_germanium", "bio_polymer");
 }

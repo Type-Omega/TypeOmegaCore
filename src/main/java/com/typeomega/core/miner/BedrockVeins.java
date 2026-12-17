@@ -6,12 +6,15 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreVeinSavedDat
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 import com.typeomega.core.TypeOmegaMod;
+import com.typeomega.core.chem.ExoMetallurgyMaterials;
+import com.typeomega.core.chem.FluorineAndFuelMaterials;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -43,6 +46,21 @@ public final class BedrockVeins {
         vein("sulfur", 30, nether, Sulfur, 3, Pyrite, 2, Sphalerite, 1);
         vein("pitchblende", 20, end, Pitchblende, 2, Uraninite, 1);
         vein("scheelite", 20, end, Scheelite, 2, Tungstate, 1, Lithium, 1);
+
+        // EN: Option 3 planetary & fluorine bedrock veins.
+        // PT: Veios de bedrock planetários e de fluorita da Opção 3.
+        // ZH: 方案 3 行星与萤石基岩矿脉。
+        Set<ResourceKey<Level>> moon = Set.of(ResourceKey.create(Registries.DIMENSION,
+                new ResourceLocation("ad_astra", "moon")));
+        Set<ResourceKey<Level>> mars = Set.of(ResourceKey.create(Registries.DIMENSION,
+                new ResourceLocation("ad_astra", "mars")));
+        Set<ResourceKey<Level>> venus = Set.of(ResourceKey.create(Registries.DIMENSION,
+                new ResourceLocation("ad_astra", "venus")));
+        vein("fluorite", 25, overworld, FluorineAndFuelMaterials.FLUORITE, 3, Calcite, 2, Quartzite, 1);
+        vein("lunar_zircon", 35, moon, ExoMetallurgyMaterials.LUNAR_ZIRCON, 3, Ilmenite, 2, Bauxite, 1);
+        vein("martian_rhenium", 35, mars, ExoMetallurgyMaterials.MARTIAN_MOLYBDENITE, 3, Molybdenum, 2, Tungsten, 1);
+        vein("venusian_ge_sc", 35, venus, ExoMetallurgyMaterials.GERMANITE, 3, ExoMetallurgyMaterials.SCANDITE, 2,
+                Chalcopyrite, 1);
     }
 
     /** {@code materials}: material, weight, material, weight... */

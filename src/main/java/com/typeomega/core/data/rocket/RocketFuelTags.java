@@ -30,7 +30,8 @@ public final class RocketFuelTags {
     private static final Map<ResourceLocation, ResourceLocation> TAGS = Map.of(
             new ResourceLocation("ad_astra", "fuel"), ROCKET_FUEL,
             new ResourceLocation("ad_astra", "tier_1_rocket_fuel"), ROCKET_FUEL,
-            new ResourceLocation("ad_astra", "tier_2_rocket_fuel"), TypeOmegaMod.id("zip_d_rocket_fuel"));
+            new ResourceLocation("ad_astra", "tier_2_rocket_fuel"), TypeOmegaMod.id("zip_d_rocket_fuel"),
+            new ResourceLocation("ad_astra", "tier_3_rocket_fuel"), TypeOmegaMod.id("hypergolic_fuel"));
 
     private RocketFuelTags() {}
 

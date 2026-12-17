@@ -41,6 +41,10 @@ public final class AdAstraRecipeFilter {
                 "netherite_space_helmet", "netherite_space_suit", "netherite_space_pants", "netherite_space_boots",
                 // Shortcut machines and what they make
                 "fuel_refinery", "compressor", "etrionic_blast_furnace", "coal_generator",
+                "solar_panel", "water_pump", "cryo_freezer", "energizer",
+                "etrionic_capacitor", "etrionic_core", "steel_cable", "desh_cable",
+                "desh_fluid_pipe", "ostrum_fluid_pipe", "cable_duct", "fluid_pipe_duct",
+                "nasa_workbench", "wrench", "hammer",
                 "refining/fuel_from_refining_oil", "alloying/steel_ingot_from_alloying_iron_ingot_and_coals",
                 "nasa_workbench/tier_1_rocket_from_nasa_workbench", "nasa_workbench/tier_2_rocket_from_nasa_workbench",
                 "nasa_workbench/tier_3_rocket_from_nasa_workbench",
@@ -51,9 +55,14 @@ public final class AdAstraRecipeFilter {
         }
         ids.add("compressing/iron_plate_from_compressing_iron_ingot");
         ids.add("compressing/iron_plate_from_compressing_iron_block");
-        for (String furnace : new String[] { "smelting", "blasting" })
+        for (String furnace : new String[] { "smelting", "blasting" }) {
             for (String source : new String[] { "raw_desh", "moon_desh_ore", "deepslate_desh_ore" })
                 ids.add(furnace + "/desh_ingot_from_" + furnace + "_" + source);
+            for (String source : new String[] { "raw_ostrum", "mars_ostrum_ore", "deepslate_ostrum_ore" })
+                ids.add(furnace + "/ostrum_ingot_from_" + furnace + "_" + source);
+            for (String source : new String[] { "raw_calorite", "venus_calorite_ore", "deepslate_calorite_ore" })
+                ids.add(furnace + "/calorite_ingot_from_" + furnace + "_" + source);
+        }
         return Set.copyOf(ids.stream().map(id -> new ResourceLocation("ad_astra", id)).toList());
     }
 

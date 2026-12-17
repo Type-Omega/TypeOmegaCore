@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "typeomega:item/sige_optical_wafer"
+  }
+}

@@ -36,6 +36,8 @@ public final class TypeOmegaMod {
         com.typeomega.core.mega.common.MegaLang.init();
         com.typeomega.core.balance.TypeOmegaBalance.apply();
         TypeOmegaItems.init();
+        com.typeomega.core.route.PhotonicCircuitItems.init();
+        com.typeomega.core.machine.fission.NuclearItems.init();
         com.typeomega.core.bees.apia.ApiaCoreLang.init();
         com.typeomega.core.bees.apia.ApiaCoreItems.init();
         com.typeomega.core.route.FamilyHulls.init();
@@ -160,6 +162,8 @@ public final class TypeOmegaMod {
         com.typeomega.core.route.RouteMaterials.register();
         com.typeomega.core.chem.ZipDMaterials.register();
         com.typeomega.core.chem.Type0LineMaterials.register();
+        com.typeomega.core.chem.FluorineAndFuelMaterials.register();
+        com.typeomega.core.chem.ExoMetallurgyMaterials.register();
         com.typeomega.core.data.rocket.SpaceMaterials.register();
         com.typeomega.core.mega.typezero.TypeZeroMaterials.register();
         com.typeomega.core.mega.MegaMaterials.register();
@@ -174,6 +178,8 @@ public final class TypeOmegaMod {
         TypeOmegaBeeMachines.init();
         com.typeomega.core.bees.apia.ApiaCoreStructure.init();
         com.typeomega.core.chem.ReactionFurnace.init();
+        com.typeomega.core.machine.boost.KardashevBoostHatches.init();
+        com.typeomega.core.machine.fission.CryoFissileReactor.init();
         com.typeomega.core.miner.TypeOmegaMiners.init();
         com.typeomega.core.miner.FragmentCollectors.init();
         com.typeomega.core.processing.TypeOmegaProcessing.init();

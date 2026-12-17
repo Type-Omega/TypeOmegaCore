@@ -232,11 +232,11 @@ public final class AE2Gates {
                 .inputItems(item("ae2:terminal", 1)).inputItems(GTItems.EMITTER_HV.asStack())
                 .inputItems(item("ae2:dense_energy_cell", 1))
                 .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 2).inputItems(CustomTags.HV_CIRCUITS)
-                .save(provider);
+                .inputFluids(GTMaterials.Polyethylene.getFluid(144)).save(provider);
         assembler(provider, "me_p2p_tunnel", HV, item("ae2:me_p2p_tunnel", 1))
                 .inputItems(item("ae2:engineering_processor", 1)).inputItems(item("ae2:fluix_crystal", 4))
                 .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 2).inputItems(CustomTags.HV_CIRCUITS)
-                .save(provider);
+                .inputFluids(GTMaterials.Polyethylene.getFluid(144)).save(provider);
     }
 
     private static void storage(Consumer<FinishedRecipe> provider) {
@@ -258,35 +258,44 @@ public final class AE2Gates {
         // ZH: 4k 以上属于 HV 精炼（合成 CPU 的存储也用这些组件制作）。
         assembler(provider, "cell_component_16k", HV, item("ae2:cell_component_16k", 1))
                 .inputItems(item("ae2:cell_component_4k", 3)).inputItems(item("ae2:calculation_processor", 2))
-                .inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polyethylene.getFluid(144)).save(provider);
         assembler(provider, "cell_component_64k", HV, item("ae2:cell_component_64k", 1))
                 .inputItems(item("ae2:cell_component_16k", 3)).inputItems(item("ae2:calculation_processor", 2))
-                .inputItems(CustomTags.HV_CIRCUITS, 2).save(provider);
+                .inputItems(CustomTags.HV_CIRCUITS, 2)
+                .inputFluids(GTMaterials.Polyethylene.getFluid(288)).save(provider);
         assembler(provider, "cell_component_256k", EV, item("ae2:cell_component_256k", 1))
                 .inputItems(item("ae2:cell_component_64k", 3)).inputItems(item("ae2:calculation_processor", 4))
-                .inputItems(CustomTags.EV_CIRCUITS).save(provider);
+                .inputItems(CustomTags.EV_CIRCUITS)
+                .inputFluids(GTMaterials.Epoxy.getFluid(288)).save(provider);
     }
 
     private static void extendedAE(Consumer<FinishedRecipe> provider) {
         assembler(provider, "assembler_matrix_frame", HV, item("expatternprovider:assembler_matrix_frame", 4))
                 .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 4).inputItems(item("ae2:quartz_glass", 1))
-                .inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polytetrafluoroethylene.getFluid(144)).save(provider);
         assembler(provider, "assembler_matrix_crafter", HV, item("expatternprovider:assembler_matrix_crafter", 1))
                 .inputItems(item("expatternprovider:assembler_matrix_frame", 1))
                 .inputItems(item("ae2:molecular_assembler", 4)).inputItems(GTItems.ROBOT_ARM_HV.asStack())
-                .inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polytetrafluoroethylene.getFluid(144)).save(provider);
         assembler(provider, "assembler_matrix_pattern", HV, item("expatternprovider:assembler_matrix_pattern", 1))
                 .inputItems(item("expatternprovider:assembler_matrix_frame", 1))
-                .inputItems(item("ae2:pattern_provider", 2)).inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(item("ae2:pattern_provider", 2)).inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polytetrafluoroethylene.getFluid(144)).save(provider);
         assembler(provider, "assembler_matrix_speed", HV, item("expatternprovider:assembler_matrix_speed", 1))
                 .inputItems(item("expatternprovider:assembler_matrix_frame", 1))
-                .inputItems(item("ae2:crafting_unit", 2)).inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(item("ae2:crafting_unit", 2)).inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polytetrafluoroethylene.getFluid(144)).save(provider);
         assembler(provider, "ex_pattern_provider", HV, item("expatternprovider:ex_pattern_provider", 1))
                 .inputItems(item("ae2:pattern_provider", 2)).inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 4)
-                .inputItems(GTItems.ROBOT_ARM_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(GTItems.ROBOT_ARM_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polyethylene.getFluid(288)).save(provider);
         assembler(provider, "ex_interface", HV, item("expatternprovider:ex_interface", 1))
                 .inputItems(item("ae2:interface", 2)).inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 4)
-                .inputItems(GTItems.CONVEYOR_MODULE_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS).save(provider);
+                .inputItems(GTItems.CONVEYOR_MODULE_HV.asStack()).inputItems(CustomTags.HV_CIRCUITS)
+                .inputFluids(GTMaterials.Polyethylene.getFluid(288)).save(provider);
     }
 
     static GTRecipeBuilder assembler(Consumer<FinishedRecipe> provider, String name, int eu, ItemStack out) {

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "typeomega:kardashev_boost_t0",
+  "variants": {
+    "": {
+      "model": "typeomega:block/machines/kardashev_boost_t0"
+    }
+  }
+}

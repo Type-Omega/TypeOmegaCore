@@ -7,6 +7,15 @@ public final class TypeOmegaLang {
     private TypeOmegaLang() {}
 
     public static void init() {
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.kardashev_boost.tooltip.main",
+                "Scales real product outputs by Era multiplier.");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.kardashev_boost.tooltip.mult",
+                "Output: %s | Energy Cost: %s EU/t");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.kardashev_boost.tooltip.limit",
+                "Max 1 per multiblock. Loop reagents keep 5% loss (<=99%).");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.cryo_fissile.temp",
+                "Core Temp: %d K | Redstone: %d");
+        TypeOmegaMod.REGISTRATE.addRawLang("gtceu.fission_cryo", "Cryo-Fissile Reactor");
         TypeOmegaOrganLang.init();
         com.typeomega.core.data.rocket.AdAstraNames.registerLang();
         com.typeomega.core.miner.TypeOmegaMinerLang.init();

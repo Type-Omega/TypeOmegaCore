@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "typeomega:block/machine/kardashev_boost_t_omega",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "typeomega:block/machine/kardashev_boost_t_omega",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "typeomega:block/machine/kardashev_boost_t_omega"
+    },
+    "facing=south": {
+      "model": "typeomega:block/machine/kardashev_boost_t_omega",
+      "y": 180
+    },
+    "facing=up": {
+      "gtceu:z": 180,
+      "model": "typeomega:block/machine/kardashev_boost_t_omega",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "typeomega:block/machine/kardashev_boost_t_omega",
+      "y": 270
+    }
+  }
+}

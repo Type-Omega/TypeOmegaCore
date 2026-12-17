@@ -47,5 +47,19 @@ public final class TypeOmegaOverworldVeins {
                                 .layer(l -> l.weight(1).mat(GTMaterials.Stibnite).size(1, 1))
                                 .build()))
                 .surfaceIndicatorGenerator(indicator -> indicator.surfaceRock(GTMaterials.Sphalerite)));
+        GTOres.create(TypeOmegaMod.id("fluorite_vein_ow"), vein -> vein
+                .clusterSize(UniformInt.of(26, 32)).density(0.3f).weight(25)
+                .layer(WorldGenLayers.STONE)
+                .heightRangeUniform(0, 50)
+                .biomes(BiomeTags.IS_OVERWORLD)
+                .layeredVeinGenerator(generator -> generator
+                        .withLayerPattern(() -> GTLayerPattern.builder(GTOres.OVERWORLD_RULES)
+                                .layer(l -> l.weight(3).mat(com.typeomega.core.chem.FluorineAndFuelMaterials.FLUORITE)
+                                        .size(2, 4))
+                                .layer(l -> l.weight(2).mat(GTMaterials.Calcite).size(1, 2))
+                                .layer(l -> l.weight(1).mat(GTMaterials.Quartzite).size(1, 1))
+                                .build()))
+                .surfaceIndicatorGenerator(indicator -> indicator
+                        .surfaceRock(com.typeomega.core.chem.FluorineAndFuelMaterials.FLUORITE)));
     }
 }

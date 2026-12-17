@@ -42,6 +42,11 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.data.rocket.SpaceGearRecipes.addRecipes(provider);
         com.typeomega.core.chem.ZipDRecipes.addRecipes(provider);
         com.typeomega.core.chem.Type0LineRecipes.addRecipes(provider);
+        com.typeomega.core.chem.FluorineAndFuelRecipes.addRecipes(provider);
+        com.typeomega.core.chem.ExoMetallurgyRecipes.addRecipes(provider);
+        com.typeomega.core.chem.PgeAndPolymerRecipes.addRecipes(provider);
+        com.typeomega.core.machine.boost.KardashevBoostHatches.addRecipes(provider);
+        com.typeomega.core.machine.fission.CryoFissileRecipes.addRecipes(provider);
         com.typeomega.core.chem.ReactionFurnaceRecipes.addRecipes(provider);
         com.typeomega.core.data.TypeOmegaNexusRecipes.addRecipes(provider);
         com.typeomega.core.route.SophisticatedTankGates.addRecipes(provider);
@@ -56,6 +61,7 @@ public final class TypeOmegaAddon implements IGTAddon {
         com.typeomega.core.route.AE2Gates.addRecipes(provider);
         com.typeomega.core.integration.ae.TypeOmegaAe.addRecipes(provider);
         com.typeomega.core.route.NanoCircuits.addRecipes(provider);
+        com.typeomega.core.route.PhotonicCircuitRecipes.addRecipes(provider);
         com.typeomega.core.miner.TypeOmegaMiners.addRecipes(provider);
         com.typeomega.core.processing.OrePlantRecipes.add(provider);
         com.typeomega.core.processing.ProcessingRecipes.add(provider);
