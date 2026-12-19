@@ -19,6 +19,7 @@ import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.client.render.mesh.SculptedObjMesh;
 import com.typeomega.core.mega.common.MegaFxSource;
+import com.typeomega.core.mega.common.model.MegaExoskeletonData;
 import com.typeomega.core.mega.lifter.StarLifterMachine;
 import com.typeomega.lib.client.render.RenderStateGuard;
 import com.typeomega.lib.client.render.ShaderPackBridge;
@@ -86,6 +87,10 @@ final class StarLifterCoreRenderer extends RenderType {
 
     static boolean draw(MegaFxSource source, MegaFxRenderer.Placement place, Matrix4f projection, double seconds) {
         if (!StarLifterMachine.SHAPE.equals(source.shapeName())) return false;
+        // EN: The TOM2 refit uses its own grid-aligned streams and photosphere from fx.json.
+        // PT: A revisão TOM2 usa os fluxos e a fotosfera de fx.json, alinhados à sua grade.
+        // ZH: TOM2 改造版使用 fx.json 中与方块网格对齐的流线和光球。
+        if (MegaExoskeletonData.get(source.shapeName()) != null) return false;
         if (shader == null || meshShader == null || ShaderPackBridge.shadowPass()) return false;
         // EN: The placement supplies the shape's pivot and its oriented grid; world calls are already deferred by MegaRenderer.
         // PT: O posicionamento fornece o pivô da forma e a grade orientada; MegaRenderer já adia as chamadas do mundo.

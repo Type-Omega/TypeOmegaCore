@@ -45,7 +45,7 @@ final class MegaFxCosmic {
                 if (e.points().length < 2) return;
                 set(sh, 13, e.colourA(), e.colourB(), new float[] { pr[0] * level, pr[1] > 0 ? pr[1] : 6,
                         pr[2] > 0 ? pr[2] : 0.25f, pr[3] }, null, null);
-                var mesh = MegaFxCurves.stream(m.shapeName() + "/" + e.name(), e.points(), e.r0(), e.r1());
+                var mesh = MegaFxCurves.stream(m.shapeName() + "/" + e.name(), e.points(), e.r0(), e.r1(), e.count());
                 draw(mesh, at(p, e, e.points()[0], new float[3], 1, 1, 1), proj, sh);
             }
             case ARCS -> {

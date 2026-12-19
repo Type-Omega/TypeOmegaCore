@@ -25,9 +25,10 @@ final class MegaFxCurves {
      * A tube through {@code points} (relative to the first), its radius going from {@code r0} to {@code r1} (fast at
      * first, so a stream leaves its nozzle as a drop and thins out).
      */
-    static VertexBuffer stream(String key, float[][] points, float r0, float r1) {
+    static VertexBuffer stream(String key, float[][] points, float r0, float r1, int samplesPerSpan) {
         return CACHE.computeIfAbsent("stream/" + key, k -> {
-            List<Vector3f> path = catmullRom(points);
+            int samples = samplesPerSpan <= 0 ? PER_SPAN : Math.min(samplesPerSpan, PER_SPAN);
+            List<Vector3f> path = catmullRom(points, samples);
             float[] radius = new float[path.size()];
             for (int i = 0; i < radius.length; i++) {
                 float s = (float) i / (radius.length - 1);
@@ -107,8 +108,8 @@ final class MegaFxCurves {
 
     // ------------------------------------------------------------------ building
 
-    /** Uniform Catmull-Rom through the points (relative to the first), PER_SPAN samples a span. */
-    static List<Vector3f> catmullRom(float[][] pts) {
+    /** Uniform Catmull-Rom through the points, relative to the first. */
+    private static List<Vector3f> catmullRom(float[][] pts, int samplesPerSpan) {
         int n = pts.length;
         List<Vector3f> p = new ArrayList<>();
         for (float[] q : pts) p.add(new Vector3f(q[0] - pts[0][0], q[1] - pts[0][1], q[2] - pts[0][2]));
@@ -124,7 +125,7 @@ final class MegaFxCurves {
         for (int s = 0; s < n - 1; s++) {
             Vector3f a = s == 0 ? first : p.get(s - 1), b = p.get(s), c = p.get(s + 1),
                     d = s + 2 < n ? p.get(s + 2) : last;
-            for (int i = 0; i < PER_SPAN; i++) out.add(point(a, b, c, d, (float) i / PER_SPAN));
+            for (int i = 0; i < samplesPerSpan; i++) out.add(point(a, b, c, d, (float) i / samplesPerSpan));
         }
         out.add(new Vector3f(p.get(n - 1)));
         return out;

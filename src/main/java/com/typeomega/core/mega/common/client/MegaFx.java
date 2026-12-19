@@ -43,7 +43,7 @@ public final class MegaFx {
      * normal of disks and torus fields; {@code r0}/{@code r1} the radii (jets: start and end, disks: inner and outer,
      * torus fields: major and minor); {@code temp} the star temperature (K); {@code colours} and {@code params} as the
      * shader mode takes them; {@code colourC} the middle colour of a disk (alpha 0: none); {@code points} the control
-     * points of a stream (grid cells).
+     * points of a stream (grid cells). For streams, a positive {@code count} sets samples per span.
      */
     public record Effect(String name, Type type, int phase, boolean active, @Nullable String track, float[] a,
                          float[] b, float[] axis, float r0, float r1, float temp, int count, String shape,
