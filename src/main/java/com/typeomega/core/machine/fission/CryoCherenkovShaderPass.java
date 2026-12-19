@@ -87,8 +87,11 @@ public final class CryoCherenkovShaderPass extends RenderType {
                 TypeOmegaMod.id("cryo_mesh"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), s -> meshShader = s);
     }
 
-    public static void render(CryoFissileReactorMachine machine, float partialTicks, PoseStack poseStack) {
-        if (shader == null || ShaderPackBridge.shadowPass()) return;
+    public static void render(CryoFissileReactorMachine machine, float partialTicks, PoseStack poseStack,
+                              boolean drawMesh, boolean drawField) {
+        if ((drawField && shader == null) && !drawMesh) return;
+        if (shader == null && meshShader == null) return;
+        if (ShaderPackBridge.shadowPass()) return;
         Direction front = machine.getFrontFacing();
         double backX = -front.getStepX() * 18.0 + 0.5;
         double backZ = -front.getStepZ() * 18.0 + 0.5;
@@ -107,7 +110,7 @@ public final class CryoCherenkovShaderPass extends RenderType {
             // PT: Prévias (EMI/GuideME) nunca ligam isActive(); exibe o núcleo animado com visibilidade total.
             // ZH: 预览场景（EMI/GuideME）不会置位 isActive()；以完整可见度展示动态核心。
             float seconds = (float) ((System.nanoTime() / 1_000_000_000.0) % 1000.0);
-            drawNow(fieldView, projection, seconds, 1.0F, 0.75F);
+            drawNow(fieldView, projection, seconds, 1.0F, 0.75F, drawMesh, drawField);
             return;
         }
         if (!machine.isActive()) STARTS.remove(machine);
@@ -116,14 +119,19 @@ public final class CryoCherenkovShaderPass extends RenderType {
         float visibility = Math.min(1, seconds / 6);
         float load = Math.max(0.25F, Math.min(1.0F, (machine.getCoreTemp() - 300.0F) / 900.0F));
         if (ShaderPackBridge.inUse()) {
-            ShaderPackBridge.defer(() -> drawNow(fieldView, projection, seconds, visibility, load));
+            // EN: Shader pack deferral runs after translucent blocks, so emit both passes together when deferred.
+            // PT: Com shader pack, o adiamento roda após blocos translúcidos; emite os dois passes juntos uma vez.
+            // ZH: 启用光影包时延迟渲染在半透明方块后执行，因此仅在 drawField 阶段合并绘制两个通道。
+            if (drawField) {
+                ShaderPackBridge.defer(() -> drawNow(fieldView, projection, seconds, visibility, load, true, true));
+            }
         } else {
-            drawNow(fieldView, projection, seconds, visibility, load);
+            drawNow(fieldView, projection, seconds, visibility, load, drawMesh, drawField);
         }
     }
 
     private static void drawNow(Matrix4f fieldView, Matrix4f projection, float seconds, float visibility,
-                                float load) {
+                                float load, boolean drawMesh, boolean drawField) {
         Matrix4f inverse = new Matrix4f(fieldView).invert();
         Vector3f eye = inverse.transformPosition(new Vector3f());
         Vector3f right = inverse.transformDirection(new Vector3f(1, 0, 0)).normalize();
@@ -131,7 +139,7 @@ public final class CryoCherenkovShaderPass extends RenderType {
         boolean ortho = Math.abs(projection.m33()) > 0.5F;
 
         try (var guard = RenderStateGuard.capture()) {
-            if (meshShader != null) {
+            if (drawMesh && meshShader != null) {
                 meshShader.safeGetUniform("FieldViewMat").set(fieldView);
                 meshShader.safeGetUniform("NormalMat").set(new Matrix3f(fieldView).invert().transpose());
                 meshShader.safeGetUniform("PhaseTime").set(seconds);
@@ -146,7 +154,7 @@ public final class CryoCherenkovShaderPass extends RenderType {
                     SculptedObjMesh.get(RING).draw(ring, new Matrix3f(ring), MESH_PASS);
                 }
             }
-            if (visibility <= 0) return;
+            if (!drawField || shader == null || visibility <= 0) return;
             shader.safeGetUniform("FieldViewMat").set(fieldView);
             shader.safeGetUniform("InverseFieldViewMat").set(inverse);
             shader.safeGetUniform("LocalEye").set(eye);

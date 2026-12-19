@@ -22,12 +22,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * // EN: DynamicRender hook for the Cryo-Fissile Reactor's 3D Cryo-Cherenkov core.
- * // In-world rendering runs from RenderLevelStageEvent (no BlockEntity frustum culling when climbing above Y=-44).
- * // Preview rendering (EMI/GuideME) runs from DynamicRender.render() at full visibility.
+ * // In-world opaque meshes (vessel, rods, rings) run at AFTER_BLOCK_ENTITIES so tempered glass never occludes the rods;
+ * // the translucent Cherenkov volume/particles run at AFTER_TRANSLUCENT_BLOCKS (both skip BlockEntity frustum culling).
+ * // Preview rendering (EMI/GuideME) runs both passes from DynamicRender.render() at full visibility.
  * // PT: Hook DynamicRender do núcleo 3D Crio-Cherenkov do Reator Criofíssil.
- * // No mundo, desenha pelo RenderLevelStageEvent (sem culling de BlockEntity ao subir acima de Y=-44).
- * // Na prévia (EMI/GuideME), desenha pelo DynamicRender.render() com visibilidade total.
- * // ZH: 低温裂变反应堆 3D 切伦科夫核心渲染钩子。世界内由 RenderLevelStageEvent 绘制以防视锥裁剪，预览（EMI/GuideME）由 DynamicRender 绘制。
+ * // Malhas opacas (vaso, hastes, anéis) rodam em AFTER_BLOCK_ENTITIES para o vidro temperado não ocultar as hastes;
+ * // o volume/partículas translúcidos rodam em AFTER_TRANSLUCENT_BLOCKS (sem culling de BlockEntity).
+ * // Prévias (EMI/GuideME) desenham ambos os passes em DynamicRender.render() com visibilidade total.
+ * // ZH: 低温裂变反应堆 3D 切伦科夫核心渲染钩子。不透明网格（容器、控制棒、磁环）在 AFTER_BLOCK_ENTITIES 阶段绘制以避免钢化玻璃遮挡控制棒；
+ * // 半透明切伦科夫体积/粒子在 AFTER_TRANSLUCENT_BLOCKS 阶段绘制（均避免视锥裁剪）。预览（EMI/GuideME）在 DynamicRender 中完整绘制。
  */
 public final class CryoCherenkovRenderer extends DynamicRender<CryoFissileReactorMachine, CryoCherenkovRenderer> {
 
@@ -49,7 +52,10 @@ public final class CryoCherenkovRenderer extends DynamicRender<CryoFissileReacto
     }
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || TRACKED.isEmpty()) {
+        var stage = event.getStage();
+        boolean drawMesh = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
+        boolean drawField = stage == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
+        if ((!drawMesh && !drawField) || TRACKED.isEmpty()) {
             return;
         }
         var mc = Minecraft.getInstance();
@@ -74,7 +80,7 @@ public final class CryoCherenkovRenderer extends DynamicRender<CryoFissileReacto
             }
             poseStack.pushPose();
             poseStack.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
-            CryoCherenkovShaderPass.render(machine, partialTicks, poseStack);
+            CryoCherenkovShaderPass.render(machine, partialTicks, poseStack, drawMesh, drawField);
             poseStack.popPose();
         }
     }
@@ -118,6 +124,6 @@ public final class CryoCherenkovRenderer extends DynamicRender<CryoFissileReacto
             // In-world rendering is drawn from onRenderLevelStage to avoid BlockEntity frustum culling.
             return;
         }
-        CryoCherenkovShaderPass.render(machine, partialTicks, poseStack);
+        CryoCherenkovShaderPass.render(machine, partialTicks, poseStack, true, true);
     }
 }
