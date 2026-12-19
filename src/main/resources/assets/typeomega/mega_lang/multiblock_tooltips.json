@@ -1,4 +1,39 @@
 {
+ "typeomega.machine.cryo_fissile_reactor.tooltip.purpose": [
+  "Generates EU from nuclear fission and irradiates targets.",
+  "Gera EU por fissão nuclear e irradia alvos.",
+  "通过核裂变发电并辐照靶材。"
+ ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.fuel": [
+  "Supply fuel rods and the coolant cells listed in the recipe.",
+  "Insira varetas de combustível e as células de refrigeração da receita.",
+  "放入配方所需的燃料棒和冷却液单元。"
+ ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.dynamos": [
+  "For U-235, use two %s dynamo hatches and service the maintenance hatch.",
+  "Para U-235, use dois dínamos %s e faça a manutenção.",
+  "使用铀-235 时，请安装两个 %s 动力仓并完成维护。"
+ ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.coolant": [
+  "Cool heated cells in a Vacuum Freezer for reuse.",
+  "Resfrie as células aquecidas no Vacuum Freezer para reutilizá-las.",
+  "使用真空冷冻机冷却升温的单元以便再次使用。"
+ ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.recycle": [
+  "Reprocess depleted rods through PUREX.",
+  "Reprocesse as varetas esgotadas por PUREX.",
+  "通过 PUREX 工艺后处理乏燃料棒。"
+ ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.chamber": [
+  "Keep the control rod chamber clear.",
+  "Mantenha livre a câmara das barras de controle.",
+  "请保持控制棒腔室畅通。"
+ ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.humor": [
+  "Blue light means the night shift can read again.",
+  "O turno da noite já pode ler à luz azul.",
+  "蓝光一亮，夜班又能看书了。"
+ ],
  "typeomega.tooltip.sec.operation": [
   "Operation",
   "Operação",

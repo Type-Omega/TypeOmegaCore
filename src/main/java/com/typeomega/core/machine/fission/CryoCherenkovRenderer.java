@@ -48,7 +48,7 @@ public final class CryoCherenkovRenderer extends DynamicRender<CryoFissileReacto
 
     @Override
     public AABB getRenderBoundingBox(CryoFissileReactorMachine machine) {
-        return new AABB(machine.getPos()).inflate(28);
+        return new AABB(machine.getPos()).inflate(48);
     }
 
     @Override

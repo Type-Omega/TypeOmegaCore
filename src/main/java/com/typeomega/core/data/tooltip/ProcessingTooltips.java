@@ -35,6 +35,7 @@ public final class ProcessingTooltips {
     private ProcessingTooltips() {}
 
     public static void register() {
+        TypeOmegaTooltips.register("cryo_fissile_reactor", TooltipTheme.ELECTRIC, ProcessingTooltips::cryoReactor);
         TypeOmegaTooltips.register("large_furnace", TooltipTheme.THERMAL, ProcessingTooltips::largeFurnace);
         TypeOmegaTooltips.register("ore_processing_plant", TooltipTheme.ELECTRIC, ProcessingTooltips::orePlant);
         for (String id : List.of("processing_plus", "assembling_plus", "separating_plus", "mixing_plus")) {
@@ -55,6 +56,19 @@ public final class ProcessingTooltips {
         return b.line(shared("parallels_items"), emphasis(shared("not")))
                 .line(shared("overclock"))
                 .line(shared("overclock.rule"), overclock("x2"), eu("x4"));
+    }
+
+    private static List<Component> cryoReactor() {
+        String id = "cryo_fissile_reactor";
+        var b = start("generator")
+                .line(own(id, "purpose"))
+                .section(TooltipIcon.HEAT, shared("sec.operation"))
+                .line(own(id, "fuel"))
+                .line(own(id, "dynamos"), tier(GTValues.IV))
+                .line(own(id, "coolant"))
+                .line(own(id, "recycle"))
+                .line(own(id, "chamber"));
+        return finish(b, id);
     }
 
     private static List<Component> largeFurnace() {

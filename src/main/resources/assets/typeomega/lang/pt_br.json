@@ -1967,5 +1967,12 @@
   "item.typeomega.photonic_supercomputer.tier": "Circuito de Tier LuV",
   "item.typeomega.photonic_mainframe.tooltip": "Mainframe fotônico de dispersão zero",
   "item.typeomega.photonic_mainframe.tier": "Circuito de Tier ZPM",
-  "typeomega.kardashev_boost.tooltip.conservation": "Reagentes de ciclo fechado preservam perda líquida de 5% (máx. <=99% de retorno)."
+  "typeomega.kardashev_boost.tooltip.conservation": "Reagentes de ciclo fechado preservam perda líquida de 5% (máx. <=99% de retorno).",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.purpose": "Gera EU por fissão nuclear e irradia alvos.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.fuel": "Insira varetas de combustível e as células de refrigeração da receita.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.dynamos": "Para U-235, use dois dínamos %s e faça a manutenção.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.coolant": "Resfrie as células aquecidas no Vacuum Freezer para reutilizá-las.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.recycle": "Reprocesse as varetas esgotadas por PUREX.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.chamber": "Mantenha livre a câmara das barras de controle.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.humor": "O turno da noite já pode ler à luz azul."
 }

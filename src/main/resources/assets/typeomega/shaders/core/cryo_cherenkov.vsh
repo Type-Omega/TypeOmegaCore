@@ -17,7 +17,7 @@ void main() {
     vertexColor = Color;
     fieldUV = UV0;
     localPosition = Position;
-    volumeHalfSize = vec3(2.35, 6.2, 2.35);
+    volumeHalfSize = vec3(4.9, 9.5, 4.9);
     vec4 viewPos = FieldViewMat * vec4(Position, 1.0);
     viewPosition = viewPos.xyz;
     gl_Position = ProjMat * viewPos;

@@ -436,6 +436,13 @@ typeomega.machine.cosmodrome.tooltip.humor
 typeomega.machine.cosmodrome.tooltip.link
 typeomega.machine.cosmodrome.tooltip.no_survey
 typeomega.machine.cosmodrome.tooltip.purpose
+typeomega.machine.cryo_fissile_reactor.tooltip.chamber
+typeomega.machine.cryo_fissile_reactor.tooltip.coolant
+typeomega.machine.cryo_fissile_reactor.tooltip.dynamos
+typeomega.machine.cryo_fissile_reactor.tooltip.fuel
+typeomega.machine.cryo_fissile_reactor.tooltip.humor
+typeomega.machine.cryo_fissile_reactor.tooltip.purpose
+typeomega.machine.cryo_fissile_reactor.tooltip.recycle
 typeomega.machine.dimensional_tearer.tooltip.detail
 typeomega.machine.dimensional_tearer.tooltip.humor
 typeomega.machine.dimensional_tearer.tooltip.mount
