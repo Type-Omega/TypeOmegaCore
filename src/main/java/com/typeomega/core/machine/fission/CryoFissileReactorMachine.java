@@ -36,6 +36,30 @@ public class CryoFissileReactorMachine extends WorkableElectricMultiblockMachine
     }
 
     @Override
+    public void onStructureFormed() {
+        super.onStructureFormed();
+        if (isRemote()) CryoCherenkovRenderer.track(this);
+    }
+
+    @Override
+    public void onStructureInvalid() {
+        super.onStructureInvalid();
+        if (isRemote()) CryoCherenkovRenderer.untrack(this);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (isRemote() && isFormed()) CryoCherenkovRenderer.track(this);
+    }
+
+    @Override
+    public void onUnload() {
+        super.onUnload();
+        if (isRemote()) CryoCherenkovRenderer.untrack(this);
+    }
+
+    @Override
     public boolean onWorking() {
         if (coreTemp < 1200) {
             coreTemp = Math.min(1200, coreTemp + 2);

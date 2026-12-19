@@ -4,6 +4,16 @@
   "Gera EU por fissão nuclear e irradia alvos.",
   "通过核裂变发电并辐照靶材。"
  ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.size": [
+  "Structure footprint: %s (Titanium casings, frostproof core, tempered glass).",
+  "Tamanho da estrutura: %s (cascos de titânio, núcleo frostproof, vidro temperado).",
+  "结构尺寸：%s（钛外壳、防冻核心、钢化玻璃）。"
+ ],
+ "typeomega.machine.cryo_fissile_reactor.tooltip.temp": [
+  "Core temperature range: %s, mapped to Redstone signal %s.",
+  "Faixa térmica do núcleo: %s, mapeada em sinal de Redstone %s.",
+  "堆芯温度范围：%s，对应红石信号 %s。"
+ ],
  "typeomega.machine.cryo_fissile_reactor.tooltip.fuel": [
   "Supply fuel rods and the coolant cells listed in the recipe.",
   "Insira varetas de combustível e as células de refrigeração da receita.",

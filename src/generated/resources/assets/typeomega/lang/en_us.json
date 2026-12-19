@@ -957,6 +957,8 @@
   "typeomega.machine.cryo_fissile_reactor.tooltip.fuel": "Supply fuel rods and the coolant cells listed in the recipe.",
   "typeomega.machine.cryo_fissile_reactor.tooltip.humor": "Blue light means the night shift can read again.",
   "typeomega.machine.cryo_fissile_reactor.tooltip.purpose": "Generates EU from nuclear fission and irradiates targets.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.size": "Structure footprint: %s (Titanium casings, frostproof core, tempered glass).",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.temp": "Core temperature range: %s, mapped to Redstone signal %s.",
   "typeomega.machine.cryo_fissile_reactor.tooltip.recycle": "Reprocess depleted rods through PUREX.",
   "typeomega.machine.dimensional_tearer.tooltip.detail": "Synthesizes Plasma Forge catalysts; phase 3 cuts EU by 50%% and phase 4 doubles speed, up to %s parallel",
   "typeomega.machine.dimensional_tearer.tooltip.humor": "Mind the gap. All of them",

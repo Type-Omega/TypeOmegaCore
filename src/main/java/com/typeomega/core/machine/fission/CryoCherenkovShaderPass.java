@@ -99,15 +99,23 @@ public final class CryoCherenkovShaderPass extends RenderType {
         poseStack.popPose();
         if (Math.abs(fieldView.determinant()) < 1e-12F) return;
 
+        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
         long tick = machine.getLevel().getGameTime();
+        boolean inWorld = machine.getLevel() == Minecraft.getInstance().level;
+        if (!inWorld) {
+            // EN: Preview scenes (EMI/GuideME) never set isActive(); show the live core at full visibility.
+            // PT: Prévias (EMI/GuideME) nunca ligam isActive(); exibe o núcleo animado com visibilidade total.
+            // ZH: 预览场景（EMI/GuideME）不会置位 isActive()；以完整可见度展示动态核心。
+            float seconds = (float) ((System.nanoTime() / 1_000_000_000.0) % 1000.0);
+            drawNow(fieldView, projection, seconds, 1.0F, 0.75F);
+            return;
+        }
         if (!machine.isActive()) STARTS.remove(machine);
         long elapsed = machine.isActive() ? tick - STARTS.computeIfAbsent(machine, key -> tick) : 0;
         float seconds = machine.isActive() ? (elapsed + partialTicks) / 20F : 0;
         float visibility = Math.min(1, seconds / 6);
         float load = Math.max(0.25F, Math.min(1.0F, (machine.getCoreTemp() - 300.0F) / 900.0F));
-        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
-        boolean inWorld = machine.getLevel() == Minecraft.getInstance().level;
-        if (inWorld && ShaderPackBridge.inUse()) {
+        if (ShaderPackBridge.inUse()) {
             ShaderPackBridge.defer(() -> drawNow(fieldView, projection, seconds, visibility, load));
         } else {
             drawNow(fieldView, projection, seconds, visibility, load);

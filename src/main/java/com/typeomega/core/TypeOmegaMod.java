@@ -125,6 +125,8 @@ public final class TypeOmegaMod {
                     com.typeomega.core.mega.title.TitleMenuOverlay::onScreenInitPost);
             MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
                     com.typeomega.core.mega.title.TitleMenuOverlay::onScreenRenderPre);
+            MinecraftForge.EVENT_BUS.addListener(
+                    com.typeomega.core.machine.fission.CryoCherenkovRenderer::onRenderLevelStage);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.tips.LoadingTips::onRender);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.title.TitleScene::onScroll);
             if (com.typeomega.core.mega.TypeOmegaMegastructures.available()) {

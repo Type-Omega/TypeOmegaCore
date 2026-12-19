@@ -62,9 +62,12 @@ public final class ProcessingTooltips {
         String id = "cryo_fissile_reactor";
         var b = start("generator")
                 .line(own(id, "purpose"))
+                .line(own(id, "size"), com.typeomega.lib.tooltip.TooltipArg.value("41 × 49 × 42"))
                 .section(TooltipIcon.HEAT, shared("sec.operation"))
                 .line(own(id, "fuel"))
                 .line(own(id, "dynamos"), tier(GTValues.IV))
+                .line(own(id, "temp"), com.typeomega.lib.tooltip.TooltipArg.value("300–1200 K"),
+                        com.typeomega.lib.tooltip.TooltipArg.value("0–15"))
                 .line(own(id, "coolant"))
                 .line(own(id, "recycle"))
                 .line(own(id, "chamber"));

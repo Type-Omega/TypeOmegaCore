@@ -1969,6 +1969,8 @@
   "item.typeomega.photonic_mainframe.tier": "Circuito de Tier ZPM",
   "typeomega.kardashev_boost.tooltip.conservation": "Reagentes de ciclo fechado preservam perda líquida de 5% (máx. <=99% de retorno).",
   "typeomega.machine.cryo_fissile_reactor.tooltip.purpose": "Gera EU por fissão nuclear e irradia alvos.",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.size": "Tamanho da estrutura: %s (cascos de titânio, núcleo frostproof, vidro temperado).",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.temp": "Faixa térmica do núcleo: %s, mapeada em sinal de Redstone %s.",
   "typeomega.machine.cryo_fissile_reactor.tooltip.fuel": "Insira varetas de combustível e as células de refrigeração da receita.",
   "typeomega.machine.cryo_fissile_reactor.tooltip.dynamos": "Para U-235, use dois dínamos %s e faça a manutenção.",
   "typeomega.machine.cryo_fissile_reactor.tooltip.coolant": "Resfrie as células aquecidas no Vacuum Freezer para reutilizá-las.",

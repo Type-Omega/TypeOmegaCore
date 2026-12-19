@@ -1969,6 +1969,8 @@
   "item.typeomega.photonic_mainframe.tier": "ZPM 级电路",
   "typeomega.kardashev_boost.tooltip.conservation": "闭环试剂保留 5% 净损耗（返还上限 <=99%）。",
   "typeomega.machine.cryo_fissile_reactor.tooltip.purpose": "通过核裂变发电并辐照靶材。",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.size": "结构尺寸：%s（钛外壳、防冻核心、钢化玻璃）。",
+  "typeomega.machine.cryo_fissile_reactor.tooltip.temp": "堆芯温度范围：%s，对应红石信号 %s。",
   "typeomega.machine.cryo_fissile_reactor.tooltip.fuel": "放入配方所需的燃料棒和冷却液单元。",
   "typeomega.machine.cryo_fissile_reactor.tooltip.dynamos": "使用铀-235 时，请安装两个 %s 动力仓并完成维护。",
   "typeomega.machine.cryo_fissile_reactor.tooltip.coolant": "使用真空冷冻机冷却升温的单元以便再次使用。",
