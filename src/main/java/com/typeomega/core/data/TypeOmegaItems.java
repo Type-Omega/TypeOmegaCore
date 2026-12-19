@@ -117,7 +117,7 @@ public final class TypeOmegaItems {
                 .item(tier.id(), props -> new com.typeomega.core.chronos.ChronosBottleItem(tier, props))
                 .lang(tier.displayName())
                 .model((context, provider) -> provider.generated(context,
-                        net.minecraft.resources.ResourceLocation.tryBuild("minecraft", "item/experience_bottle")))
+                        TypeOmegaMod.id("item/" + tier.id())))
                 .register();
     }
 
