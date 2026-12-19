@@ -17,8 +17,8 @@ import net.minecraftforge.registries.RegistryObject;
 import com.typeomega.core.TypeOmegaMod;
 
 /**
- * Shaped crafting recipe that carries {@code StoredTime} and {@code StoredEU} forward from any
- * input {@link ChronosBottleItem} to the upgraded result, clamped to the new tier's capacities.
+ * Shaped crafting recipe serializer that carries {@code StoredTime} forward from any input
+ * {@link ChronosBottleItem} to the upgraded result. Kept registered for custom/pack recipes.
  */
 public class ChronosUpgradeRecipe extends ShapedRecipe {
 
@@ -41,24 +41,18 @@ public class ChronosUpgradeRecipe extends ShapedRecipe {
     @Override
     public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         ItemStack result = super.assemble(container, registryAccess);
-        if (!(result.getItem() instanceof ChronosBottleItem targetBottle)) {
+        if (!(result.getItem() instanceof ChronosBottleItem)) {
             return result;
         }
         long carriedTime = 0L;
-        long carriedEu = 0L;
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack slot = container.getItem(i);
             if (slot.getItem() instanceof ChronosBottleItem) {
                 carriedTime = Math.max(carriedTime, ChronosBottleItem.getStoredTime(slot));
-                carriedEu = Math.max(carriedEu, ChronosBottleItem.getStoredEu(slot));
             }
         }
-        ChronosTier targetTier = targetBottle.getTier();
         if (carriedTime > 0L) {
-            ChronosBottleItem.setStoredTime(result, Math.min(carriedTime, targetTier.maxStoredTicks()));
-        }
-        if (carriedEu > 0L && targetTier.usesEnergy()) {
-            ChronosBottleItem.setStoredEu(result, Math.min(carriedEu, targetTier.maxEnergy()));
+            ChronosBottleItem.setStoredTime(result, carriedTime);
         }
         return result;
     }

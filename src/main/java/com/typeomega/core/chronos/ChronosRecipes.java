@@ -1,30 +1,26 @@
 package com.typeomega.core.chronos;
 
-import com.google.gson.JsonObject;
-
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
 import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeSerializer;
 
 import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.data.TypeOmegaItems;
-
-import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
 /**
  * Recipes for the three Chronos Bottle tiers:
  * - Steam Chronos Vial: mid-Steam crafting table recipe so players enjoy it early.
- * - Chronos Bottle Mk.I: MV upgrade preserving StoredTime and StoredEU via {@link ChronosUpgradeRecipe}.
- * - Chronos Bottle Mk.Ω: IV+ endgame upgrade preserving StoredTime and StoredEU.
+ * - Chronos Bottle Mk.I: MV Assembler.
+ * - Chronos Bottle Mk.Ω: IV Assembly Line (scanned from Mk.I).
  */
 public final class ChronosRecipes {
 
@@ -39,65 +35,39 @@ public final class ChronosRecipes {
                 "RPR",
                 'G', Items.GLASS,
                 'C', Items.CLOCK,
-                'P', new com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry(
-                        TagPrefix.plate, GTMaterials.Bronze),
+                'P', new MaterialEntry(TagPrefix.plate, GTMaterials.Bronze),
                 'B', Items.GLASS_BOTTLE,
-                'R', new com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry(
-                        TagPrefix.gear, GTMaterials.Bronze));
+                'R', new MaterialEntry(TagPrefix.gear, GTMaterials.Bronze));
 
-        Consumer<FinishedRecipe> upgradeWrapper = recipe -> provider.accept(new UpgradeFinishedRecipe(recipe));
+        GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("chronos_bottle_mk1"))
+                .inputItems(TypeOmegaItems.STEAM_CHRONOS_VIAL.asStack())
+                .inputItems(CustomTags.MV_CIRCUITS, 2)
+                .inputItems(TagPrefix.plate, GTMaterials.Aluminium, 4)
+                .inputItems(TagPrefix.wireFine, GTMaterials.Electrum, 8)
+                .inputItems(com.gregtechceu.gtceu.common.data.GTItems.EMITTER_MV, 1)
+                .inputItems(com.gregtechceu.gtceu.common.data.GTItems.SENSOR_MV, 1)
+                .inputFluids(GTMaterials.SolderingAlloy.getFluid(288))
+                .outputItems(TypeOmegaItems.CHRONOS_BOTTLE_MK1.asStack())
+                .duration(400)
+                .EUt(GTValues.VA[GTValues.MV])
+                .save(provider);
 
-        VanillaRecipeHelper.addShapedRecipe(upgradeWrapper, true,
-                TypeOmegaMod.id("chronos_bottle_mk1"),
-                TypeOmegaItems.CHRONOS_BOTTLE_MK1.asStack(),
-                "CEC",
-                "SBS",
-                "PSP",
-                'C', GTCraftingComponents.CIRCUIT.get(GTValues.MV),
-                'E', GTCraftingComponents.EMITTER.get(GTValues.MV),
-                'S', GTCraftingComponents.SENSOR.get(GTValues.MV),
-                'B', TypeOmegaItems.STEAM_CHRONOS_VIAL.asStack(),
-                'P', GTCraftingComponents.PLATE.get(GTValues.MV));
-
-        VanillaRecipeHelper.addShapedRecipe(upgradeWrapper, true,
-                TypeOmegaMod.id("chronos_bottle_omega"),
-                TypeOmegaItems.CHRONOS_BOTTLE_OMEGA.asStack(),
-                "CFC",
-                "EBE",
-                "PXP",
-                'C', GTCraftingComponents.CIRCUIT.get(GTValues.IV),
-                'F', GTCraftingComponents.FIELD_GENERATOR.get(GTValues.IV),
-                'E', GTCraftingComponents.EMITTER.get(GTValues.IV),
-                'B', TypeOmegaItems.CHRONOS_BOTTLE_MK1.asStack(),
-                'P', GTCraftingComponents.PLATE.get(GTValues.IV),
-                'X', Items.NETHER_STAR);
-    }
-
-    private record UpgradeFinishedRecipe(FinishedRecipe delegate) implements FinishedRecipe {
-
-        @Override
-        public void serializeRecipeData(JsonObject json) {
-            delegate.serializeRecipeData(json);
-        }
-
-        @Override
-        public ResourceLocation getId() {
-            return delegate.getId();
-        }
-
-        @Override
-        public RecipeSerializer<?> getType() {
-            return ChronosUpgradeRecipe.SERIALIZER.get();
-        }
-
-        @Override
-        public @Nullable JsonObject serializeAdvancement() {
-            return delegate.serializeAdvancement();
-        }
-
-        @Override
-        public @Nullable ResourceLocation getAdvancementId() {
-            return delegate.getAdvancementId();
-        }
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("chronos_bottle_omega"))
+                .inputItems(TypeOmegaItems.CHRONOS_BOTTLE_MK1.asStack())
+                .inputItems(CustomTags.IV_CIRCUITS, 4)
+                .inputItems(com.gregtechceu.gtceu.common.data.GTItems.FIELD_GENERATOR_IV, 2)
+                .inputItems(com.gregtechceu.gtceu.common.data.GTItems.EMITTER_IV, 2)
+                .inputItems(com.gregtechceu.gtceu.common.data.GTItems.SENSOR_IV, 2)
+                .inputItems(TagPrefix.plateDouble, GTMaterials.TungstenSteel, 4)
+                .inputItems(Items.NETHER_STAR, 1)
+                .inputFluids(GTMaterials.SolderingAlloy.getFluid(1152))
+                .inputFluids(GTMaterials.Lubricant.getFluid(500))
+                .outputItems(TypeOmegaItems.CHRONOS_BOTTLE_OMEGA.asStack())
+                .scannerResearch(b -> b.researchStack(TypeOmegaItems.CHRONOS_BOTTLE_MK1.asStack())
+                        .duration(1200)
+                        .EUt(GTValues.VA[GTValues.IV]))
+                .duration(800)
+                .EUt(GTValues.VA[GTValues.IV])
+                .save(provider);
     }
 }

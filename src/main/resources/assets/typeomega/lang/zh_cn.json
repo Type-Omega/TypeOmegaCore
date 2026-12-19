@@ -1980,13 +1980,10 @@
   "item.typeomega.chronos_bottle_omega": "时空瓶 Mk.Ω",
   "item.typeomega.chronos.tooltip.tiers": "适用等级：%s",
   "item.typeomega.chronos.tooltip.speed": "最高速度：%sx（每级持续 30 秒）",
-  "item.typeomega.chronos.tooltip.time": "储存时间：%s / %s",
-  "item.typeomega.chronos.tooltip.eu": "储存 EU：%s / %s",
-  "item.typeomega.chronos.tooltip.no_eu": "无 EU 消耗（仅消耗时间）",
+  "item.typeomega.chronos.tooltip.time": "储存时间：%s",
   "item.typeomega.chronos.tooltip.use": "右键机器以加速（每点击一次翻倍）",
   "item.typeomega.chronos.msg.no_generator": "无法加速发电机与锅炉",
   "item.typeomega.chronos.msg.wrong_tier": "机器等级 %s 超出该瓶范围（%s）",
   "item.typeomega.chronos.msg.no_time": "储存时间不足（需要 %s）",
-  "item.typeomega.chronos.msg.no_eu": "储存 EU 不足（需要 %s EU）",
   "item.typeomega.chronos.msg.boosted": "已加速至 %sx，持续 %s 秒"
 }

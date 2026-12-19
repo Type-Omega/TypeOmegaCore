@@ -1980,13 +1980,10 @@
   "item.typeomega.chronos_bottle_omega": "Garrafa Chronos Mk.Ω",
   "item.typeomega.chronos.tooltip.tiers": "Tiers alvo: %s",
   "item.typeomega.chronos.tooltip.speed": "Velocidade máx.: %sx (30s por nível)",
-  "item.typeomega.chronos.tooltip.time": "Tempo guardado: %s / %s",
-  "item.typeomega.chronos.tooltip.eu": "EU guardado: %s / %s",
-  "item.typeomega.chronos.tooltip.no_eu": "Sem custo de EU (só tempo)",
+  "item.typeomega.chronos.tooltip.time": "Tempo guardado: %s",
   "item.typeomega.chronos.tooltip.use": "Clique direito numa máquina para acelerar (dobra x2)",
   "item.typeomega.chronos.msg.no_generator": "Geradores e caldeiras não podem ser acelerados",
   "item.typeomega.chronos.msg.wrong_tier": "O tier %s está fora do alcance desta garrafa (%s)",
   "item.typeomega.chronos.msg.no_time": "Tempo guardado insuficiente (precisa %s)",
-  "item.typeomega.chronos.msg.no_eu": "EU guardado insuficiente (precisa %s EU)",
   "item.typeomega.chronos.msg.boosted": "Acelerado para %sx por %ss"
 }
