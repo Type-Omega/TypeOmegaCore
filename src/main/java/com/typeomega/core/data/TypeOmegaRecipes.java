@@ -2,6 +2,8 @@ package com.typeomega.core.data;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
@@ -9,6 +11,7 @@ import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 import com.typeomega.core.TypeOmegaMod;
 
@@ -65,5 +68,33 @@ public final class TypeOmegaRecipes {
                     'W', GTCraftingComponents.CABLE.get(tier),
                     'P', GTCraftingComponents.PUMP.get(tier));
         }
+
+        // EN: Hand-craftable ULV buses and hatches so primitive/steam multiblocks (e.g. Brick Kiln) work before LV Assembler.
+        // PT: Barramentos e escotilhas ULV craftáveis na mão para multiblocos primitivos/a vapor (ex.: Brick Kiln) funcionarem antes do Assembler LV.
+        // ZH: 可手搓的 ULV 输入/输出总线与仓室，使早期多方块（如砖窑）在 LV 组装机之前即可使用。
+        VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("ulv_input_bus"),
+                GTMachines.ITEM_IMPORT_BUS[GTValues.ULV].asStack(),
+                " A ", "hBw", " C ",
+                'A', Blocks.CHEST,
+                'B', GTItems.STICKY_RESIN.asStack(),
+                'C', GTMachines.HULL[GTValues.ULV].asStack());
+        VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("ulv_output_bus"),
+                GTMachines.ITEM_EXPORT_BUS[GTValues.ULV].asStack(),
+                " A ", "hBw", " C ",
+                'A', GTMachines.HULL[GTValues.ULV].asStack(),
+                'B', GTItems.STICKY_RESIN.asStack(),
+                'C', Blocks.CHEST);
+        VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("ulv_input_hatch"),
+                GTMachines.FLUID_IMPORT_HATCH[GTValues.ULV].asStack(),
+                " A ", "hBw", " C ",
+                'A', Blocks.GLASS,
+                'B', GTItems.STICKY_RESIN.asStack(),
+                'C', GTMachines.HULL[GTValues.ULV].asStack());
+        VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("ulv_output_hatch"),
+                GTMachines.FLUID_EXPORT_HATCH[GTValues.ULV].asStack(),
+                " A ", "hBw", " C ",
+                'A', GTMachines.HULL[GTValues.ULV].asStack(),
+                'B', GTItems.STICKY_RESIN.asStack(),
+                'C', Blocks.GLASS);
     }
 }

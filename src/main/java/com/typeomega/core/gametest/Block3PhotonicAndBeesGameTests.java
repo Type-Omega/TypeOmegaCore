@@ -38,9 +38,12 @@ public final class Block3PhotonicAndBeesGameTests {
                 "typeomega:assembler/exo_smd/capacitor",
                 "typeomega:assembler/exo_smd/transistor",
                 "typeomega:chemical_reactor/photonic/board",
+                "typeomega:electric_blast_furnace/photonic/sige_boule",
+                "typeomega:cutter/photonic/sige_wafer",
                 "typeomega:laser_engraver/photonic/waveguide_cpu",
                 "typeomega:circuit_assembler/photonic/processor",
-                "typeomega:circuit_assembler/photonic/mainframe"
+                "typeomega:assembly_line/photonic/supercomputer",
+                "typeomega:assembly_line/photonic/mainframe"
         }) {
             h.assertTrue(rm.byKey(new ResourceLocation(id)).isPresent(), id + " must exist");
         }

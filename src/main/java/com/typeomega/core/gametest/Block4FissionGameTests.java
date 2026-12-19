@@ -58,19 +58,23 @@ public final class Block4FissionGameTests {
     @GameTest(template = "qa_empty_24", batch = "block4")
     public static void cryoFissileReactorPositiveAndNegativeFormation(GameTestHelper h) {
         BlockState casing = GTBlocks.CASING_TITANIUM_STABLE.get().defaultBlockState();
+        BlockState vent = GTBlocks.CASING_ENGINE_INTAKE.get().defaultBlockState();
+        BlockState heatVent = GTBlocks.CASING_GRATE.get().defaultBlockState();
         BlockState frost = GTBlocks.CASING_ALUMINIUM_FROSTPROOF.get().defaultBlockState();
-        BlockState glass = GTBlocks.CASING_LAMINATED_GLASS.get().defaultBlockState();
+        BlockState steel = GTBlocks.CASING_STEEL_SOLID.get().defaultBlockState();
+        BlockState glass = GTBlocks.CASING_TEMPERED_GLASS.get().defaultBlockState();
         BlockState pipe = GTBlocks.CASING_TITANIUM_PIPE.get().defaultBlockState();
         BlockState lamp = GTBlocks.LAMPS.get(DyeColor.CYAN).get().defaultBlockState();
-        BlockState stripes = GTBlocks.YELLOW_STRIPES_BLOCK_A.get().defaultBlockState();
-        BlockState frame = ChemicalHelper.getBlock(TagPrefix.frameGt, ExoMetallurgyMaterials.ZIRCALOY).defaultBlockState();
+        BlockState whiteLamp = GTBlocks.LAMPS.get(DyeColor.WHITE).get().defaultBlockState();
+        BlockState frame = ChemicalHelper.getBlock(TagPrefix.frameGt, ExoMetallurgyMaterials.ZIRCALOY)
+                .defaultBlockState();
 
-        int yOff = 2;
+        int yOff = 1;
         BlockPos ctrlPos = null;
         for (int y = 0; y < CryoFissileReactor.LAYERS.length; y++) {
-            for (int z = 0; z < 9; z++) {
+            for (int z = 0; z < 15; z++) {
                 String row = CryoFissileReactor.LAYERS[y][z];
-                for (int x = 0; x < 9; x++) {
+                for (int x = 0; x < 15; x++) {
                     char ch = row.charAt(x);
                     if (ch == '.') continue;
                     BlockPos pos = new BlockPos(x, yOff + y, z);
@@ -79,25 +83,29 @@ public final class Block4FissionGameTests {
                             ctrlPos = pos;
                             yield CryoFissileReactor.CRYO_FISSILE_REACTOR.getBlock().defaultBlockState();
                         }
-                        case 'T' -> casing;
+                        case 'R' -> casing;
+                        case 'V' -> vent;
+                        case 'H' -> heatVent;
                         case 'C' -> frost;
+                        case 'S' -> steel;
                         case 'G' -> glass;
                         case 'F' -> frame;
                         case 'P' -> pipe;
                         case 'L' -> lamp;
-                        case 'Y' -> stripes;
+                        case 'W' -> whiteLamp;
                         default -> Blocks.AIR.defaultBlockState();
                     };
                     h.setBlock(pos, state);
                 }
             }
         }
-        // Replace 5 base 'T' blocks with required hatches
-        h.setBlock(new BlockPos(2, yOff, 0), GTMachines.ENERGY_OUTPUT_HATCH[GTValues.EV].getBlock().defaultBlockState());
-        h.setBlock(new BlockPos(3, yOff, 0), GTMachines.ITEM_IMPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
-        h.setBlock(new BlockPos(4, yOff, 0), GTMachines.FLUID_EXPORT_HATCH[GTValues.EV].getBlock().defaultBlockState());
-        h.setBlock(new BlockPos(5, yOff, 0), GTMachines.ITEM_EXPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
-        h.setBlock(new BlockPos(6, yOff, 0), GTMachines.MAINTENANCE_HATCH.getBlock().defaultBlockState());
+        // Replace 5 base 'R' blocks on the z=0 octagonal edge with required hatches
+        h.setBlock(new BlockPos(5, yOff, 0),
+                GTMachines.ENERGY_OUTPUT_HATCH[GTValues.EV].getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(6, yOff, 0), GTMachines.ITEM_IMPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(7, yOff, 0), GTMachines.FLUID_EXPORT_HATCH[GTValues.EV].getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(8, yOff, 0), GTMachines.ITEM_EXPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(9, yOff, 0), GTMachines.MAINTENANCE_HATCH.getBlock().defaultBlockState());
 
         var be = h.getBlockEntity(ctrlPos);
         h.assertTrue(be instanceof IMachineBlockEntity mbe && mbe.getMetaMachine() instanceof CryoFissileReactorMachine,
@@ -111,8 +119,8 @@ public final class Block4FissionGameTests {
                         (machine.getMultiblockState().error != null ?
                                 machine.getMultiblockState().error.getErrorInfo() : "unknown"));
 
-        // Negative test: remove center pipe at (4, yOff + 3, 4)
-        h.setBlock(new BlockPos(4, yOff + 3, 4), Blocks.AIR.defaultBlockState());
+        // Negative test: remove center core lamp at (7, yOff + 5, 7)
+        h.setBlock(new BlockPos(7, yOff + 5, 7), Blocks.AIR.defaultBlockState());
         h.assertTrue(!machine.checkPatternWithLock(),
                 "Cryo-Fissile Reactor must NOT form when center pipe is missing");
 

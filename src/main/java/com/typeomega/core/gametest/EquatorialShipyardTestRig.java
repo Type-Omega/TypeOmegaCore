@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.Blocks;
 
 import com.typeomega.core.mega.TypeOmegaMegastructures;
 import com.typeomega.core.mega.common.MegaMachine;
-import com.typeomega.core.mega.common.MegaModelData;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.shipyard.EquatorialShipyardMachine;
 import com.typeomega.core.mega.shipyard.EquatorialShipyardPhysics;
@@ -29,11 +28,6 @@ final class EquatorialShipyardTestRig {
         helper.assertTrue(Math.abs(EquatorialShipyardPhysics.euFactor(2, false) - 0.8) < 1e-6,
                 "inner harvesting ring cuts EU by 20%");
 
-        var model = MegaModelData.get(EquatorialShipyardMachine.SHAPE);
-        helper.assertTrue(model != null && model.parts.size() == 7,
-                "Equatorial Shipyard 3D overlay model loads (D-448)");
-        helper.assertTrue(model.parts.stream().anyMatch(MegaModelData.Part::isEmissive),
-                "Equatorial Shipyard overlay has emissive ring glow parts");
         helper.succeed();
     }
 

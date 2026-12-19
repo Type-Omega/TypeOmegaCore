@@ -1,0 +1,27 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "one",
+        "dstrgb": "1-srcalpha",
+        "srcalpha": "one",
+        "dstalpha": "1-srcalpha"
+    },
+    "vertex": "typeomega:cryo_cherenkov",
+    "fragment": "typeomega:cryo_cherenkov",
+    "attributes": [
+        "Position",
+        "Color",
+        "UV0"
+    ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "FieldViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "InverseFieldViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "LocalEye", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "PhaseTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Visibility", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "ThermalLoad", "type": "float", "count": 1, "values": [ 0.25 ] },
+        { "name": "Kind", "type": "int", "count": 1, "values": [ 0 ] }
+    ]
+}

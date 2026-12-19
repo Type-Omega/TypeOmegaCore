@@ -55,6 +55,7 @@ final class MegaFxRenderer {
     }
 
     static void draw(MegaFxSource m, MegaFx fx, Placement place, Matrix4f projection, double seconds) {
+        boolean sculptedCore = StarLifterCoreRenderer.draw(m, place, projection, seconds);
         var opaque = MegaFxShaders.fx;
         var glow = MegaFxShaders.fxAdd;
         if (opaque == null || glow == null) return;
@@ -68,7 +69,7 @@ final class MegaFxRenderer {
         // ZH: 使用光影包时，辉光叠加在光影包已完成色调映射的最终画面上；全强度下环绕镜头的护盾会让屏幕发白。0.3 使其接近无光影包时的效果。
         opaque.safeGetUniform("Gain").set(1.0f);
         glow.safeGetUniform("Gain").set(!preview && MegaShaderPacks.inUse() ? 0.3f : 1.0f);
-        try {
+        try (var guard = com.typeomega.lib.client.render.RenderStateGuard.capture()) {
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
             RenderSystem.disableBlend();
@@ -80,30 +81,23 @@ final class MegaFxRenderer {
             // transparente e ele saía preto. Os brilhos continuam sem gravar alfa, só somando luz.
             // ZH: 在界面视图中，不透明天体写入 alpha：否则界面会把恒星圆盘当作透明粘贴，显示为黑色。辉光仍不写入 alpha，只叠加光。
             if (preview) RenderSystem.colorMask(true, true, true, true);
-            for (var e : fx.effects) if (shown(m, e)) bodies(m, e, place, projection, opaque, fx);
+            for (var e : fx.effects) {
+                if ((!sculptedCore || e.type() != MegaFx.Type.STAR) && shown(m, e)) {
+                    bodies(m, e, place, projection, opaque, fx);
+                }
+            }
             if (preview) RenderSystem.colorMask(true, true, true, false);
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);
-            for (var e : fx.effects) if (shown(m, e)) light(m, e, place, projection, glow, fx, time);
+            for (var e : fx.effects) {
+                if ((!sculptedCore || e.type() != MegaFx.Type.STAR) && shown(m, e)) {
+                    light(m, e, place, projection, glow, fx, time);
+                }
+            }
             if (hidden(32768) && !preview) trace(m, fx, place);
         } finally {
             VertexBuffer.unbind();
-            // EN: The additive shader applies its own blend mode, which vanilla caches (BlendMode.lastApplied);
-            // switching blend off behind its back left that cache wrong, and the rest of the frame went black in
-            // the full pack (NVIDIA, Embeddium). Applying the opaque shader puts the cache and GL back in step.
-            // PT: O shader aditivo aplica o próprio modo de mistura, que o vanilla guarda em cache
-            // (BlendMode.lastApplied); desligar a mistura por fora deixava esse cache errado, e o resto do quadro
-            // ficava preto no pack completo (NVIDIA, Embeddium). Aplicar o shader opaco volta cache e GL ao normal.
-            // ZH:
-            // 加性着色器会应用自己的混合模式，原版会缓存它（BlendMode.lastApplied）；绕过缓存直接关闭混合会使缓存失真，在完整整合包（NVIDIA、Embeddium）中导致其余画面全黑。应用不透明着色器可让缓存与
-            // GL 状态重新一致。
-            opaque.apply();
-            opaque.clear();
-            RenderSystem.depthMask(true);
-            RenderSystem.disableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.enableCull();
         }
     }
 

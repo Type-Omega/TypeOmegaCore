@@ -26,6 +26,8 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.serialization.Codec;
 import com.typeomega.core.TypeOmegaMod;
+import com.typeomega.core.client.render.conduit.StructureConduitData;
+import com.typeomega.core.client.render.conduit.StructureConduitRenderer;
 import com.typeomega.core.mega.common.MegaCapture;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaShape;
@@ -134,23 +136,46 @@ public final class MegaRenderer {
                 // 从控制器处向上或侧看时，恒星和环会消失。
                 if (!event.getFrustum().isVisible(reach(shape, baked.pivot))) continue;
                 var fx = MegaFx.get(m.shapeName());
+                var conduits = StructureConduitData.get(MegaShape.dir(m.shapeName()) + "conduits.json");
+                var exo = com.typeomega.core.mega.common.model.MegaExoskeletonData.get(m.shapeName());
                 var b = baked;
                 Runnable drawFx;
-                if (fx == null) drawFx = () -> {};
+                if (fx == null && conduits == null && exo == null) drawFx = () -> {};
                 else if (packOn) {
-                    // EN: Under a shader pack the effects wait until the pack has written its picture; the pose is
-                    // copied because the level keeps changing the stack.
-                    // PT: Com shader pack os efeitos esperam o pack escrever a imagem; a pose é copiada porque o
-                    // render do mundo continua mexendo na pilha.
-                    // ZH: 使用光影包时，特效会等光影包输出画面后再绘制；位姿需复制，因为世界渲染会继续修改矩阵栈。
                     var snap = new PoseStack();
                     snap.last().pose().set(event.getPoseStack().last().pose());
                     snap.last().normal().set(event.getPoseStack().last().normal());
                     var place = placement(shape, b, motion, snap, cam, seconds);
                     var proj = new Matrix4f(projection);
-                    drawFx = () -> MegaShaderPacks.defer(() -> MegaFxRenderer.draw(m, fx, place, proj, seconds), proj);
-                } else drawFx = () -> MegaFxRenderer.draw(m, fx,
-                        placement(shape, b, motion, event.getPoseStack(), cam, seconds), projection, seconds);
+                    var conduitView = new Matrix4f(snap.last().pose())
+                            .translate((float) (b.pivot.x - cam.x), (float) (b.pivot.y - cam.y),
+                                    (float) (b.pivot.z - cam.z))
+                            .mul(new Matrix4f().set(b.axes));
+                    double dist = b.pivot.distanceTo(cam);
+                    float exposure = com.typeomega.lib.client.render.ShaderPackBridge.skyExposure(
+                            (net.minecraft.client.multiplayer.ClientLevel) level, event.getPartialTick());
+                    drawFx = () -> MegaShaderPacks.defer(() -> {
+                        MegaExoskeletonRenderer.draw(m, b.pivot, b.axes, motion, snap, cam, proj,
+                                event.getFrustum(), seconds, exposure);
+                        if (fx != null) MegaFxRenderer.draw(m, fx, place, proj, seconds);
+                        if (conduits != null) StructureConduitRenderer.draw(conduits, conduitView, proj, seconds, dist,
+                                m.phases(), m.isRunning(), m.isRunning() ? 1.0f : 0.35f, false);
+                    }, proj);
+                } else {
+                    var conduitView = new Matrix4f(event.getPoseStack().last().pose())
+                            .translate((float) (b.pivot.x - cam.x), (float) (b.pivot.y - cam.y),
+                                    (float) (b.pivot.z - cam.z))
+                            .mul(new Matrix4f().set(b.axes));
+                    double dist = b.pivot.distanceTo(cam);
+                    drawFx = () -> {
+                        MegaExoskeletonRenderer.draw(m, b.pivot, b.axes, motion, event.getPoseStack(), cam,
+                                projection, event.getFrustum(), seconds, 1.0f);
+                        if (fx != null) MegaFxRenderer.draw(m, fx,
+                                placement(shape, b, motion, event.getPoseStack(), cam, seconds), projection, seconds);
+                        if (conduits != null) StructureConduitRenderer.draw(conduits, conduitView, projection, seconds,
+                                dist, m.phases(), m.isRunning(), m.isRunning() ? 1.0f : 0.35f, false);
+                    };
+                }
                 // EN: D-481: no 3D model over the structure any more; the turning parts are the structure's own blocks.
                 // PT: D-481: sem modelo 3D por cima da estrutura; as peças que giram são os próprios blocos dela.
                 // ZH: D-481：结构上方不再叠加 3D 模型；旋转部件就是结构本身的方块。
@@ -269,6 +294,8 @@ public final class MegaRenderer {
     public static void clearMeshes() {
         PART_MESHES.values().forEach(VertexBuffer::close);
         PART_MESHES.clear();
+        MegaExoskeletonRenderer.closeAll();
+        StarLifterCoreRenderer.clearCircuits();
     }
 
     /**

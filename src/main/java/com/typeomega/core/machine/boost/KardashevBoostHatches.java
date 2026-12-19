@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -95,12 +96,19 @@ public final class KardashevBoostHatches {
                         builder.partialState().setModel(model);
                     })
                     .tooltips(
-                            Component.translatable("typeomega.kardashev_boost.tooltip.main"),
+                            Component.translatable("typeomega.kardashev_boost.tooltip.main")
+                                    .withStyle(ChatFormatting.AQUA),
                             Component.translatable("typeomega.kardashev_boost.tooltip.mult",
                                     String.format(Locale.ROOT, "%.1fx", mult),
-                                    String.format(Locale.ROOT, "%.2fx", mult * 1.15)),
-                            Component.translatable("typeomega.kardashev_boost.tooltip.limit"))
+                                    String.format(Locale.ROOT, "%.2fx", mult * 1.15))
+                                    .withStyle(ChatFormatting.GREEN),
+                            Component.translatable("typeomega.kardashev_boost.tooltip.conservation")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            Component.translatable("typeomega.kardashev_boost.tooltip.limit")
+                                    .withStyle(ChatFormatting.GRAY))
                     .register();
+            com.typeomega.lib.tooltip.TooltipBorders.register(TypeOmegaMod.id(IDS[i]),
+                    com.typeomega.lib.tooltip.TooltipTheme.forTier(tier));
         }
     }
 

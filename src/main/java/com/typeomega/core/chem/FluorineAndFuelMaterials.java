@@ -52,12 +52,14 @@ public final class FluorineAndFuelMaterials {
                 .buildAndRegister();
 
         OMEGA_CBD = new Material.Builder(TypeOmegaMod.id("omega_cbd"))
+                .langValue("Omega Cetane-Boosted Diesel")
                 .fluid()
                 .color(0xD9962B)
                 .formula("CBD-Ω")
                 .buildAndRegister();
 
         OMEGA_HOG = new Material.Builder(TypeOmegaMod.id("omega_hog"))
+                .langValue("Omega High-Octane Gasoline")
                 .fluid()
                 .color(0xE56A2C)
                 .formula("HOG-Ω")

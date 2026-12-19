@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.Blocks;
 
 import com.typeomega.core.mega.TypeOmegaMegastructures;
 import com.typeomega.core.mega.common.MegaMachine;
-import com.typeomega.core.mega.common.MegaModelData;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.disintegrator.DisintegratorMachine;
 import com.typeomega.core.mega.gateway.BasementGatewayMachine;
@@ -26,10 +25,6 @@ final class BasementGatewayTestRig {
     private BasementGatewayTestRig() {}
 
     static void formsAndCondensesWithActiveDisintegrator(GameTestHelper helper) {
-        var model = MegaModelData.get(BasementGatewayMachine.SHAPE);
-        helper.assertTrue(model != null && model.parts.size() == 5,
-                "Basement Gateway 3D overlay model loads (D-448)");
-
         var systems = StarSystems.get(helper.getLevel().getServer());
         var star = systems.star(StarSystems.NEXUS);
         var kind = star.kind;

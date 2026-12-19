@@ -9,6 +9,7 @@
     "TagLoaderMixin",
     "adastra.AdAstraModUtilsMixin",
     "ae.ExtendedIOPortMixin",
+    "ae.CraftingUnitTypeMixin",
     "ae.IOBusPartMixin",
     "ae.IOPortBlockEntityMixin",
     "ae.PatternEncodingTermMenuMixin",
@@ -18,7 +19,9 @@
     "kardashev.NotifiableEnergyContainerMixin",
     "kardashev.SteamBoilerMachineMixin",
     "kardashev.SteamNetworkDataMixin",
-    "mega.BlockStateHiddenMixin"
+    "mega.BlockStateHiddenMixin",
+    "mega.ExoskeletonBlockCollisionMixin",
+    "mega.ExoskeletonRadiumCollisionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -27,7 +30,8 @@
     "ae.EmiEncodePatternHandlerMixin",
     "ae.GtPatternTerminalHandlerMixin",
     "ae.WcwtScreenSearchKeyMixin",
-    "client.GameRendererShaderPackMixin",
+    "client.ForgeLoadingOverlayMixin",
+    "client.LoadingOverlayMixin",
     "client.ItemStackModNameMixin",
     "client.MinecraftTitleMixin",
     "client.PanoramaRendererMixin",

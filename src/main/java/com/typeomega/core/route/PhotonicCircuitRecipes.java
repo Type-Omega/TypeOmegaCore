@@ -89,11 +89,18 @@ public final class PhotonicCircuitRecipes {
                 .outputItems(PHOTONIC_PRINTED_CIRCUIT_BOARD.asStack())
                 .cleanroom(CleanroomType.CLEANROOM).duration(240).EUt(EV).save(provider);
 
-        GTRecipeTypes.LASER_ENGRAVER_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/sige_wafer"))
-                .inputItems(TagPrefix.ingot, ExoMetallurgyMaterials.SILICON_GERMANIUM, 1)
-                .inputItems(TagPrefix.dust, GTMaterials.Neodymium, 1)
-                .outputItems(SIGE_OPTICAL_WAFER.asStack(4))
-                .cleanroom(CleanroomType.CLEANROOM).duration(300).EUt(EV).save(provider);
+        GTRecipeTypes.BLAST_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/sige_boule"))
+                .inputItems(TagPrefix.dust, ExoMetallurgyMaterials.SILICON_GERMANIUM, 32)
+                .inputItems(TagPrefix.dust, GTMaterials.Neodymium, 4)
+                .inputFluids(GTMaterials.Argon.getFluid(2000))
+                .outputItems(SIGE_OPTICAL_BOULE.asStack())
+                .blastFurnaceTemp(3600).duration(1200).EUt(EV).save(provider);
+
+        GTRecipeTypes.CUTTER_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/sige_wafer"))
+                .inputItems(SIGE_OPTICAL_BOULE.asStack())
+                .inputFluids(GTMaterials.Lubricant.getFluid(250))
+                .outputItems(SIGE_OPTICAL_WAFER.asStack(32))
+                .cleanroom(CleanroomType.CLEANROOM).duration(400).EUt(EV).save(provider);
 
         GTRecipeTypes.LASER_ENGRAVER_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/waveguide_cpu"))
                 .inputItems(SIGE_OPTICAL_WAFER.asStack())
@@ -123,24 +130,30 @@ public final class PhotonicCircuitRecipes {
                 .outputItems(PHOTONIC_ASSEMBLY.asStack(2)).solderMultiplier(2)
                 .cleanroom(CleanroomType.CLEANROOM).duration(300).EUt(IV).save(provider);
 
-        GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/supercomputer"))
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/supercomputer"))
                 .inputItems(PHOTONIC_PRINTED_CIRCUIT_BOARD.asStack())
                 .inputItems(PHOTONIC_ASSEMBLY.asStack(2))
-                .inputItems(EXO_SMD_DIODE.asStack(4))
-                .inputItems(GTItems.NOR_MEMORY_CHIP, 4)
-                .inputItems(GTItems.RANDOM_ACCESS_MEMORY, 8)
-                .inputItems(TagPrefix.wireFine, ExoMetallurgyMaterials.SILICON_GERMANIUM, 8)
-                .outputItems(PHOTONIC_SUPERCOMPUTER.asStack()).solderMultiplier(2)
-                .cleanroom(CleanroomType.CLEANROOM).duration(400).EUt(LuV).save(provider);
+                .inputItems(EXO_SMD_DIODE.asStack(8))
+                .inputItems(GTItems.NOR_MEMORY_CHIP, 16)
+                .inputItems(GTItems.RANDOM_ACCESS_MEMORY, 32)
+                .inputItems(TagPrefix.wireFine, ExoMetallurgyMaterials.SILICON_GERMANIUM, 16)
+                .inputItems(TagPrefix.plate, ExoMetallurgyMaterials.ZIRCALOY, 4)
+                .inputFluids(GTMaterials.SolderingAlloy.getFluid(576))
+                .outputItems(PHOTONIC_SUPERCOMPUTER.asStack())
+                .scannerResearch(b -> b.researchStack(PHOTONIC_ASSEMBLY.asStack()).EUt(IV).duration(1200))
+                .duration(400).EUt(LuV).save(provider);
 
-        GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/mainframe"))
+        GTRecipeTypes.ASSEMBLY_LINE_RECIPES.recipeBuilder(TypeOmegaMod.id("photonic/mainframe"))
                 .inputItems(TagPrefix.frameGt, ExoMetallurgyMaterials.ALUMINIUM_SCANDIUM, 2)
                 .inputItems(PHOTONIC_SUPERCOMPUTER.asStack(2))
-                .inputItems(EXO_SMD_INDUCTOR.asStack(8))
-                .inputItems(EXO_SMD_CAPACITOR.asStack(16))
-                .inputItems(GTItems.RANDOM_ACCESS_MEMORY, 8)
-                .inputItems(TagPrefix.wireFine, ExoMetallurgyMaterials.RHENIUM_TUNGSTENSTEEL, 16)
-                .outputItems(PHOTONIC_MAINFRAME.asStack()).solderMultiplier(4)
-                .cleanroom(CleanroomType.CLEANROOM).duration(600).EUt(ZPM).save(provider);
+                .inputItems(EXO_SMD_INDUCTOR.asStack(16))
+                .inputItems(EXO_SMD_CAPACITOR.asStack(32))
+                .inputItems(EXO_SMD_TRANSISTOR.asStack(16))
+                .inputItems(GTItems.RANDOM_ACCESS_MEMORY, 32)
+                .inputItems(TagPrefix.wireFine, ExoMetallurgyMaterials.RHENIUM_TUNGSTENSTEEL, 32)
+                .inputFluids(GTMaterials.SolderingAlloy.getFluid(1152))
+                .outputItems(PHOTONIC_MAINFRAME.asStack())
+                .scannerResearch(b -> b.researchStack(PHOTONIC_SUPERCOMPUTER.asStack()).EUt(LuV).duration(2400))
+                .duration(600).EUt(ZPM).save(provider);
     }
 }

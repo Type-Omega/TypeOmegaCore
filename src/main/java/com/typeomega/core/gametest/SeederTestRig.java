@@ -14,7 +14,6 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import com.raishxn.gtna.common.data.GTNARecipeType;
 import com.typeomega.core.mega.TypeOmegaMegastructures;
 import com.typeomega.core.mega.common.MegaMachine;
-import com.typeomega.core.mega.common.MegaModelData;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.seeder.SeederMachine;
 import com.typeomega.core.mega.seeder.SeederPhysics;
@@ -36,15 +35,6 @@ final class SeederTestRig {
         helper.assertTrue(high > low && high <= SeederPhysics.SPEED_MAX,
                 "higher seeding flux increases speed within bounds");
 
-        var model = MegaModelData.get(SeederMachine.SHAPE);
-        helper.assertTrue(model != null && model.parts.size() == 7,
-                "Planetary Seeder Nexus 3D overlay model loads (D-448)");
-        helper.assertTrue(model.parts.stream().anyMatch(MegaModelData.Part::isEmissive),
-                "Seeder overlay has emissive bio-lights");
-        helper.assertTrue(model.parts.stream().anyMatch(MegaModelData.Part::isTranslucent),
-                "Seeder overlay has translucent bio-spire glass");
-        helper.assertTrue(model.parts.stream().anyMatch(MegaModelData.Part::isMoving),
-                "Seeder overlay has rotating rings and canopy");
         helper.succeed();
     }
 

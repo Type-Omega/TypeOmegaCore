@@ -65,7 +65,8 @@ public final class FluorineAndFuelRecipes {
         if (ModList.get().isLoaded("ae2")) {
             var qGlass = ForgeRegistries.ITEMS.getValue(new ResourceLocation("ae2", "quartz_glass"));
             if (qGlass != null) {
-                GTRecipeTypes.ALLOY_SMELTER_RECIPES.recipeBuilder(TypeOmegaMod.id("fluorine/optical_silica_to_quartz_glass"))
+                GTRecipeTypes.ALLOY_SMELTER_RECIPES
+                        .recipeBuilder(TypeOmegaMod.id("fluorine/optical_silica_to_quartz_glass"))
                         .inputItems(TagPrefix.dust, OPTICAL_SILICA)
                         .inputItems(TagPrefix.dust, GTMaterials.Glass, 2)
                         .outputItems(new ItemStack(qGlass, 4))
@@ -95,7 +96,7 @@ public final class FluorineAndFuelRecipes {
 
         GTRecipeTypes.COMBUSTION_GENERATOR_FUELS.recipeBuilder(TypeOmegaMod.id("fuel/burn_omega_cbd"))
                 .inputFluids(OMEGA_CBD.getFluid(1))
-                .duration(33).EUt(-32).save(provider);
+                .duration(6).EUt(-GTValues.V[GTValues.HV]).save(provider);
 
         GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("fuel/omega_hog"))
                 .inputFluids(GTMaterials.Gasoline.getFluid(4000), GTMaterials.Toluene.getFluid(1000),
@@ -105,7 +106,7 @@ public final class FluorineAndFuelRecipes {
 
         GTRecipeTypes.COMBUSTION_GENERATOR_FUELS.recipeBuilder(TypeOmegaMod.id("fuel/burn_omega_hog"))
                 .inputFluids(OMEGA_HOG.getFluid(1))
-                .duration(75).EUt(-32).save(provider);
+                .duration(4).EUt(-GTValues.V[GTValues.EV]).save(provider);
 
         GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("fuel/hydrazine"))
                 .inputFluids(GTMaterials.Ammonia.getFluid(2000), GTMaterials.HypochlorousAcid.getFluid(1000))

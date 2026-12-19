@@ -8,14 +8,16 @@ public final class TypeOmegaLang {
 
     public static void init() {
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.kardashev_boost.tooltip.main",
-                "Scales real product outputs by Era multiplier.");
+                "Amplifies real product outputs by the Era multiplier.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.kardashev_boost.tooltip.mult",
-                "Output: %s | Energy Cost: %s EU/t");
+                "Output Multiplier: %s | Energy Overhead: %s EU/t");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.kardashev_boost.tooltip.conservation",
+                "Closed-loop reagents preserve 5% net loss (capped at <=99% return).");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.kardashev_boost.tooltip.limit",
-                "Max 1 per multiblock. Loop reagents keep 5% loss (<=99%).");
+                "Max 1 per multiblock. Acts as Item & Fluid Export Hatch.");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.cryo_fissile.temp",
                 "Core Temp: %d K | Redstone: %d");
-        TypeOmegaMod.REGISTRATE.addRawLang("gtceu.fission_cryo", "Cryo-Fissile Reactor");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.fission_cryo", "Cryo-Fissile Reactor");
         TypeOmegaOrganLang.init();
         com.typeomega.core.data.rocket.AdAstraNames.registerLang();
         com.typeomega.core.miner.TypeOmegaMinerLang.init();
@@ -97,5 +99,9 @@ public final class TypeOmegaLang {
                 "4 upgrade slots: Productivity I-IV (+25/50/100/200% combs, x1.4/1.8/2.5/4 energy) and Time (-20% time, x1.5 energy, up to 2).");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.apiary.upgrade_slot",
                 "Apiary upgrade: Productivity I-IV or Time");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.config.structure_conduit_quality",
+                "Structure 3D Conduit Quality");
+        TypeOmegaMod.REGISTRATE.addRawLang("typeomega.config.structure_conduit_distance",
+                "Structure 3D Conduit Max Distance");
     }
 }

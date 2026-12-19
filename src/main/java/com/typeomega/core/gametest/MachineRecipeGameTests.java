@@ -55,4 +55,18 @@ public final class MachineRecipeGameTests {
         h.assertTrue(missing.isEmpty(), "no recipe makes: " + missing);
         h.succeed();
     }
+
+    @GameTest(template = "qa_empty_5x5", batch = "machine_recipes", timeoutTicks = 20)
+    public static void ulvBusesAndHatchesHaveHandCraftRecipes(GameTestHelper h) {
+        var rm = h.getLevel().getRecipeManager();
+        for (String id : new String[] {
+                "typeomega:shaped/ulv_input_bus",
+                "typeomega:shaped/ulv_output_bus",
+                "typeomega:shaped/ulv_input_hatch",
+                "typeomega:shaped/ulv_output_hatch"
+        }) {
+            h.assertTrue(rm.byKey(new ResourceLocation(id)).isPresent(), id + " must exist");
+        }
+        h.succeed();
+    }
 }

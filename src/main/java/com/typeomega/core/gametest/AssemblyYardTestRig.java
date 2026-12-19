@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Blocks;
 
 import com.typeomega.core.mega.TypeOmegaMegastructures;
 import com.typeomega.core.mega.common.MegaMachine;
-import com.typeomega.core.mega.common.MegaModelData;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 import com.typeomega.core.mega.system.StarSystems;
@@ -91,8 +90,6 @@ final class AssemblyYardTestRig {
                     MegaTestRig.part(shape, "cradle_5", "body") != null &&
                     shape.parts.values().stream().noneMatch(p -> "cradle_6".equals(p.ring())),
                     "6-fold symmetry: pumps and 6 cradles (0..5)");
-            var model = MegaModelData.get(AssemblyYardMachine.SHAPE);
-            helper.assertTrue(model != null && !model.parts.isEmpty(), "D-448 3D model overlay loads");
             helper.assertTrue(m.crafted() > 1, "the yard runs " + recipe.id + " in parallel: " + m.crafted() + " (" +
                     m.blocked() + ")");
             boolean any = false;

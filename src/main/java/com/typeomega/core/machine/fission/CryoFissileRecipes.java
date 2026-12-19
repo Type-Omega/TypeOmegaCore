@@ -92,18 +92,26 @@ public final class CryoFissileRecipes {
         GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("nuclear/lithium6_target"))
                 .inputItems(TagPrefix.dust, GTMaterials.Lithium, 4)
                 .inputItems(TagPrefix.plate, ExoMetallurgyMaterials.ZIRCALOY, 2)
+                .inputItems(TagPrefix.foil, ExoMetallurgyMaterials.ZIRCALOY, 2)
+                .inputItems(TagPrefix.dust, GTMaterials.Boron, 2)
+                .inputFluids(GTMaterials.Argon.getFluid(250))
                 .outputItems(LITHIUM6_TARGET.asStack())
                 .duration(160).EUt(EV).save(provider);
 
         GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("nuclear/bismuth_target"))
                 .inputItems(TagPrefix.dust, GTMaterials.Bismuth, 4)
                 .inputItems(TagPrefix.plate, ExoMetallurgyMaterials.ZIRCALOY, 2)
+                .inputItems(TagPrefix.foil, ExoMetallurgyMaterials.ZIRCALOY, 2)
+                .inputItems(TagPrefix.dust, GTMaterials.Graphite, 2)
+                .inputFluids(GTMaterials.Argon.getFluid(250))
                 .outputItems(BISMUTH_TARGET.asStack())
                 .duration(160).EUt(EV).save(provider);
 
         GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("nuclear/plutonium_target"))
                 .inputItems(TagPrefix.dust, GTMaterials.Plutonium239, 2)
-                .inputItems(TagPrefix.plate, ExoMetallurgyMaterials.ZIRCALOY, 2)
+                .inputItems(TagPrefix.plate, ExoMetallurgyMaterials.HAFNIUM_CARBIDE, 2)
+                .inputItems(TagPrefix.foil, ExoMetallurgyMaterials.ZIRCALOY, 2)
+                .inputFluids(GTMaterials.Argon.getFluid(500))
                 .outputItems(PLUTONIUM_TARGET.asStack())
                 .duration(200).EUt(IV).save(provider);
     }

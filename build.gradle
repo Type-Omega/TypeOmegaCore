@@ -270,6 +270,8 @@ dependencies {
 
     // Unit tests (e.g. megastructure model format loader)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'com.google.code.gson:gson:2.10.1'
+    testRuntimeOnly 'it.unimi.dsi:fastutil:8.5.9'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
 }

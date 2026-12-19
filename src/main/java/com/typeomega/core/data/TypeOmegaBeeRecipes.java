@@ -308,6 +308,8 @@ public final class TypeOmegaBeeRecipes {
                     .inputItems(ItemTags.PLANKS, 4)
                     .inputItems(wax.copyWithCount(4))
                     .inputItems(TagPrefix.plate, GTMaterials.Steel, 2)
+                    .inputItems(Items.STRING, 4)
+                    .inputFluids(GTMaterials.SeedOil.getFluid(100))
                     .outputItems(TypeOmegaItems.WAXED_BEE_FRAME.asStack(2))
                     .duration(200).EUt(GTValues.VA[LV]).save(provider);
 
@@ -328,6 +330,8 @@ public final class TypeOmegaBeeRecipes {
                 .inputItems(TypeOmegaItems.WAXED_BEE_FRAME.asStack())
                 .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 2)
                 .inputItems(TagPrefix.dust, GTMaterials.Redstone, 4)
+                .inputItems(TagPrefix.wireFine, GTMaterials.Gold, 4)
+                .inputItems(com.gregtechceu.gtceu.data.recipe.CustomTags.MV_CIRCUITS, 1)
                 .inputFluids(TypeOmegaAlloys.HONEY_SOLUTION.getFluid(250))
                 .outputItems(TypeOmegaItems.METABOLIC_BEE_FRAME.asStack())
                 .duration(300).EUt(GTValues.VA[HV]).save(provider);

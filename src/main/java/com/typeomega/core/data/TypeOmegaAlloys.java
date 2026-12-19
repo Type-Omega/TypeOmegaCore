@@ -2,7 +2,6 @@ package com.typeomega.core.data;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -34,7 +33,7 @@ public final class TypeOmegaAlloys {
                 .ingot()
                 .liquid(new FluidBuilder().customStill().disableColor())
                 .color(0x6AE26E)
-                .iconSet(MaterialIconSet.METALLIC)
+                .iconSet(TypeOmegaMaterialIconSets.PULSATING_ALLOY)
                 .flags(DISABLE_DECOMPOSITION, GENERATE_PLATE, GENERATE_FRAME, GENERATE_ROD)
                 .buildAndRegister();
 
@@ -42,7 +41,7 @@ public final class TypeOmegaAlloys {
                 .ingot()
                 .liquid(new FluidBuilder().customStill().disableColor())
                 .color(0xF7B29B)
-                .iconSet(MaterialIconSet.METALLIC)
+                .iconSet(TypeOmegaMaterialIconSets.CONDUCTIVE_ALLOY)
                 .cableProperties(GTValues.V[GTValues.ULV], 4, 0, true)
                 .flags(DISABLE_DECOMPOSITION, GENERATE_PLATE, GENERATE_FRAME)
                 .buildAndRegister();

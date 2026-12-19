@@ -1,0 +1,26 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "srcalpha",
+        "dstrgb": "1",
+        "srcalpha": "0",
+        "dstalpha": "1"
+    },
+    "vertex": "typeomega:structure_conduit",
+    "fragment": "typeomega:structure_conduit",
+    "attributes": [
+        "Position",
+        "Color",
+        "UV0"
+    ],
+    "samplers": [],
+    "uniforms": [
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "FieldViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "PhaseTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Load", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "Kind", "type": "int", "count": 1, "values": [ 0 ] },
+        { "name": "Detail", "type": "int", "count": 1, "values": [ 1 ] },
+        { "name": "Gain", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

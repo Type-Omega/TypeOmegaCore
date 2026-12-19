@@ -53,8 +53,10 @@ public final class ExoMetallurgyMaterials {
         PHOSPHORUS_OXYCHLORIDE = new Material.Builder(TypeOmegaMod.id("phosphorus_oxychloride"))
                 .fluid().color(0xE6E2B8).formula("POCl3").buildAndRegister();
         TBP_SOLVENT = new Material.Builder(TypeOmegaMod.id("tbp_solvent"))
+                .langValue("Tributyl Phosphate Solvent")
                 .fluid().color(0xD4C27A).formula("(C4H9O)3PO").buildAndRegister();
         DMAC_SOLVENT = new Material.Builder(TypeOmegaMod.id("dmac_solvent"))
+                .langValue("Dimethylacetamide Solvent")
                 .fluid().color(0x9CC8E0).formula("CH3CON(CH3)2").buildAndRegister();
 
         LUNAR_ZIRCON = new Material.Builder(TypeOmegaMod.id("lunar_zircon"))
@@ -108,10 +110,13 @@ public final class ExoMetallurgyMaterials {
                 .formula("Al3Sc").buildAndRegister();
 
         PGE_CHLORIDE_MELT = new Material.Builder(TypeOmegaMod.id("pge_chloride_melt"))
+                .langValue("Platinum Group Chloride Melt")
                 .fluid().color(0xC47F38).formula("PtPdClx").buildAndRegister();
         PGE_REFRACTORY_RESIDUE = new Material.Builder(TypeOmegaMod.id("pge_refractory_residue"))
+                .langValue("Platinum Group Refractory Residue")
                 .dust().color(0x5C534E).iconSet(MaterialIconSet.DULL).formula("RhRuOsIr").buildAndRegister();
         PGE_TETROXIDE_VAPOR = new Material.Builder(TypeOmegaMod.id("pge_tetroxide_vapor"))
+                .langValue("Platinum Group Tetroxide Vapor")
                 .fluid().color(0x9E7BB5).formula("OsRuO4").buildAndRegister();
 
         ASTRALIUM = new Material.Builder(TypeOmegaMod.id("astralium"))

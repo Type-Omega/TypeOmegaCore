@@ -112,15 +112,22 @@ public final class TypeOmegaMod {
                 (net.minecraftforge.event.server.ServerStartedEvent e) -> com.typeomega.core.mega.system.StarSystems
                         .get(e.getServer()));
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            // EN: Register Cryo-Fissile Reactor's DynamicRenderType before machine models bake.
+            // PT: Registra o DynamicRenderType do Reator Criofíssil antes de assar os modelos de máquina.
+            // ZH: 在机器模型烘焙前注册低温裂变反应堆的 DynamicRenderType。
+            var ignoredCryo = com.typeomega.core.machine.fission.CryoCherenkovRenderer.TYPE;
             net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                     net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
                     com.typeomega.core.mega.common.client.MegaRenderConfig.SPEC, "typeomega-mega-client.toml");
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.title.TitleScene::onDrag);
+            MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
+                    com.typeomega.core.mega.title.TitleMenuOverlay::onScreenInitPost);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.tips.LoadingTips::onRender);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.title.TitleScene::onScroll);
             if (com.typeomega.core.mega.TypeOmegaMegastructures.available()) {
                 // The dynamic render type has to exist before the machine models load.
                 var ignored = com.typeomega.core.mega.common.client.MegaRenderer.Render.TYPE;
+                com.typeomega.core.mega.common.client.MegaPreview.registerHook();
                 MinecraftForge.EVENT_BUS.addListener(
                         com.typeomega.core.mega.common.client.MegaRenderer::onRenderLevelStage);
                 MinecraftForge.EVENT_BUS.addListener(

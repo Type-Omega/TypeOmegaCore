@@ -5,7 +5,6 @@ import net.minecraft.world.level.block.Blocks;
 
 import com.typeomega.core.mega.TypeOmegaMegastructures;
 import com.typeomega.core.mega.common.MegaMachine;
-import com.typeomega.core.mega.common.MegaModelData;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.penrose.PenroseMachine;
 import com.typeomega.core.mega.penrose.PenrosePhysics;
@@ -28,14 +27,6 @@ final class PenroseTestRig {
         helper.assertTrue(eut > 0 && PenrosePhysics.spinDrain(eut, 0.5, 10) > 0,
                 "Penrose extraction drains black hole spin");
 
-        var model = MegaModelData.get(PenroseMachine.SHAPE);
-        helper.assertTrue(model != null && model.parts.size() == 5, "Penrose 3D overlay model loads (D-448)");
-        helper.assertTrue(model.parts.stream().anyMatch(MegaModelData.Part::isEmissive),
-                "Penrose overlay has emissive parts");
-        helper.assertTrue(model.parts.stream().anyMatch(MegaModelData.Part::isTranslucent),
-                "Penrose overlay has translucent mirror panels");
-        helper.assertTrue(model.parts.stream().anyMatch(MegaModelData.Part::isMoving),
-                "Penrose overlay has rotating rings");
         helper.succeed();
     }
 

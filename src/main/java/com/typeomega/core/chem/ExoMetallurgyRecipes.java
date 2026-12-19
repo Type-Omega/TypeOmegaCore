@@ -109,6 +109,8 @@ public final class ExoMetallurgyRecipes {
                 .inputItems(TagPrefix.dust, AMMONIUM_PERRHENATE, 1)
                 .inputItems(TagPrefix.dust, GTMaterials.Platinum, 1)
                 .inputItems(TagPrefix.dust, TypeOmegaAlloys.ALUMINA, 2)
+                .inputItems(TagPrefix.foil, ZIRCALOY, 4)
+                .inputFluids(GTMaterials.HydrochloricAcid.getFluid(250))
                 .outputItems(TypeOmegaItems.PT_RE_CATALYST.asStack(2))
                 .duration(200).EUt(EV).save(provider);
 

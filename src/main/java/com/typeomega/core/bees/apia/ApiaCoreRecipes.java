@@ -60,7 +60,10 @@ public final class ApiaCoreRecipes {
         if (wax != null) {
             GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/apia/bioactive_bee_frame"))
                     .inputItems(TagPrefix.frameGt, GTMaterials.Titanium).inputItems(wax.copyWithCount(4))
-                    .inputFluids(biosurfactant.getFluid(250))
+                    .inputItems(com.typeomega.core.data.TypeOmegaItems.METABOLIC_BEE_FRAME.asStack(2))
+                    .inputItems(TagPrefix.wireFine, GTMaterials.Electrum, 4)
+                    .inputItems(CustomTags.HV_CIRCUITS, 2)
+                    .inputFluids(biosurfactant.getFluid(500))
                     .outputItems(frame.copyWithCount(8))
                     .duration(200).EUt(GTValues.VA[EV]).save(provider);
         }
@@ -76,6 +79,9 @@ public final class ApiaCoreRecipes {
         GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/apia/colony_data_stick"))
                 .inputItems(GTItems.TOOL_DATA_STICK.asStack()).inputItems(CustomTags.EV_CIRCUITS, 2)
                 .inputItems(new ItemStack(Items.HONEYCOMB, 4))
+                .inputItems(com.typeomega.core.data.TypeOmegaItems.METABOLIC_BEE_FRAME.asStack(2))
+                .inputItems(GTItems.SENSOR_EV.asStack(2))
+                .inputFluids(ApiaCoreItems.ENZYMATIC_NUTRIENT.getFluid(250))
                 .outputItems(ApiaCoreItems.COLONY_DATA_STICK.asStack())
                 .duration(200).EUt(GTValues.VA[EV]).save(provider);
         GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder(TypeOmegaMod.id("bees/apia/apia_core"))

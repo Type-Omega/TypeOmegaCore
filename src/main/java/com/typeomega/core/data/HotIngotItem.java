@@ -2,9 +2,9 @@ package com.typeomega.core.data;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -16,8 +16,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * A hot ingot: held in a hand it burns the holder, half a heart a second, as in GTNH. Kept in the inventory it does
- * nothing, so it can still be carried to the crafting grid.
+ * A hot ingot: burns the holder while carried anywhere in the inventory (excluding Creative/Spectator), half a heart
+ * a second.
  */
 public class HotIngotItem extends Item {
 
@@ -30,14 +30,15 @@ public class HotIngotItem extends Item {
     }
 
     public static void registerLang() {
-        TypeOmegaMod.REGISTRATE.addRawLang(TOOLTIP, "Hot! Burns the hand that holds it.");
+        TypeOmegaMod.REGISTRATE.addRawLang(TOOLTIP, "Hot! Burns you while carried in your inventory.");
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide || !(entity instanceof LivingEntity holder)) return;
+        if (holder instanceof Player player && (player.isCreative() || player.isSpectator())) return;
         if (holder.tickCount % PERIOD_TICKS != 0) return;
-        if (selected || holder.getItemInHand(InteractionHand.OFF_HAND) == stack) burn(holder);
+        burn(holder);
     }
 
     /** Burns the holder once; public so a GameTest can check it without waiting for the tick. */

@@ -36,6 +36,12 @@ public final class TypeOmegaMaterialIconSets {
     public static final MaterialIconSet AETHERIUM_QUIRAL = new MaterialIconSet("aetherium_quiral",
             MaterialIconSet.SHINY);
 
+    public static final MaterialIconSet PULSATING_ALLOY = new MaterialIconSet("pulsating_alloy",
+            MaterialIconSet.METALLIC);
+
+    public static final MaterialIconSet CONDUCTIVE_ALLOY = new MaterialIconSet("conductive_alloy",
+            MaterialIconSet.METALLIC);
+
     private TypeOmegaMaterialIconSets() {}
 
     public static void init() {}

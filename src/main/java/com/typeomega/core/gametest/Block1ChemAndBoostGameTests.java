@@ -67,7 +67,8 @@ public final class Block1ChemAndBoostGameTests {
 
         GTRecipe boosted = KardashevBoostHatchMachine.applyBoost(sim, 1.5);
         var euContent = boosted.tickInputs.get(EURecipeCapability.CAP).get(0).content;
-        long eu = euContent instanceof com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack es ? es.voltage() : (Long) euContent;
+        long eu = euContent instanceof com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack es ? es.voltage() :
+                (Long) euContent;
         h.assertTrue(eu == Math.ceil(480 * 1.5 * 1.15), "EU/t must scale by 1.5 * 1.15, got " + eu);
 
         var itemOut = (net.minecraft.world.item.crafting.Ingredient) boosted.outputs.get(ItemRecipeCapability.CAP)

@@ -1,0 +1,15 @@
+{
+  "blend": {"func": "add", "srcrgb": "one", "dstrgb": "zero"},
+  "vertex": "typeomega:star_lifter_mesh",
+  "fragment": "typeomega:star_lifter_mesh",
+  "attributes": ["Position", "UV0", "Color", "Normal"],
+  "uniforms": [
+    {"name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "FieldViewMat", "type": "matrix4x4", "count": 16, "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]},
+    {"name": "Time", "type": "float", "count": 1, "values": [0]},
+    {"name": "Load", "type": "float", "count": 1, "values": [1]},
+    {"name": "NormalMat", "type": "matrix3x3", "count": 9, "values": [1, 0, 0, 0, 1, 0, 0, 0, 1]},
+    {"name": "StarView", "type": "float", "count": 3, "values": [0, 0, 0]},
+    {"name": "Accent", "type": "float", "count": 3, "values": [1, 1, 1]}
+  ]
+}

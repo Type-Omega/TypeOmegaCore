@@ -1,5 +1,10 @@
 {
   "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "typeomega:cryo_fissile_reactor/render"
+    }
+  ],
   "loader": "gtceu:machine",
   "machine": "typeomega:cryo_fissile_reactor",
   "texture_overrides": {

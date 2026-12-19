@@ -70,7 +70,7 @@ public final class TypeOmegaItems {
     private record ConsumablePair(ItemEntry<Item> fresh, ItemEntry<Item> spent) {}
 
     private static ConsumablePair consumablePair(
-            String freshId, String freshLang, String spentId, String spentLang) {
+                                                 String freshId, String freshLang, String spentId, String spentLang) {
         return new ConsumablePair(simpleItem(freshId, freshLang), simpleItem(spentId, spentLang));
     }
 

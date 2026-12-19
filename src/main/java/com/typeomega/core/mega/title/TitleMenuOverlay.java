@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.event.ScreenEvent;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.typeomega.core.TypeOmegaMod;
@@ -83,6 +84,27 @@ public final class TitleMenuOverlay {
                 }, DISCORD_URL, true)));
         discord.setTooltip(Tooltip.create(Component.translatable("typeomega.menu.discord")));
         addRenderableWidget.accept(discord);
+    }
+
+    // EN: Hides third-party mod widgets added during ScreenEvent.Init.Post so they don't float over the 3D title scene.
+    // PT: Oculta widgets de mods terceiros adicionados no ScreenEvent.Init.Post para não flutuarem sobre a cena 3D.
+    // ZH: 隐藏在 ScreenEvent.Init.Post 阶段添加的第三方模组控件，防止其悬浮在 3D 标题场景上方。
+    public static void onScreenInitPost(ScreenEvent.Init.Post event) {
+        if (!(event.getScreen() instanceof TitleScreen screen) || !TitleScene.active()) return;
+        for (var listener : screen.children()) {
+            if (listener instanceof AbstractWidget widget && !(widget instanceof PlainTextButton) &&
+                    !(widget instanceof OmegaButton) && !(widget instanceof DiscordButton)) {
+                widget.visible = false;
+                widget.active = false;
+            }
+        }
+        for (var listener : event.getListenersList()) {
+            if (listener instanceof AbstractWidget widget && !(widget instanceof PlainTextButton) &&
+                    !(widget instanceof OmegaButton) && !(widget instanceof DiscordButton)) {
+                widget.visible = false;
+                widget.active = false;
+            }
+        }
     }
 
     /** Draws the left-side dark cosmic vignette and Type Omega emblem in place of the vanilla Minecraft logo. */

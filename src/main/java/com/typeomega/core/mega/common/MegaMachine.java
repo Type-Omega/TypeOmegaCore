@@ -150,6 +150,7 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
     public void onStructureFormed() {
         boolean firstForm = !started;
         super.onStructureFormed();
+        com.typeomega.core.mega.common.collision.ExoskeletonCollisionRegistry.update(this);
         started = true;
         recount = true;
         if (firstForm && getLevel() instanceof ServerLevel sl && sl.getGameTime() > 40) {
@@ -186,22 +187,28 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
             playMegaSound(sl, TypeOmegaMegaSounds.STOP.get(), 4.0f);
         }
         super.onStructureInvalid();
+        com.typeomega.core.mega.common.collision.ExoskeletonCollisionRegistry.remove(this);
     }
 
     @Override
     public void onMachineRemoved() {
         release();
+        com.typeomega.core.mega.common.collision.ExoskeletonCollisionRegistry.remove(this);
     }
 
     @Override
     public void onLoad() {
         super.onLoad();
         MegaInstallations.loaded(this);
+        if (isFormed()) {
+            com.typeomega.core.mega.common.collision.ExoskeletonCollisionRegistry.update(this);
+        }
     }
 
     @Override
     public void onUnload() {
         super.onUnload();
+        com.typeomega.core.mega.common.collision.ExoskeletonCollisionRegistry.remove(this);
         MegaInstallations.unloaded(this);
         MegaHidden.set(this, 0);
     }

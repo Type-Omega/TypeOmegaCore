@@ -8,8 +8,17 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class MegaRenderConfig {
 
+    public enum ConduitQuality {
+        OFF,
+        LOW,
+        MEDIUM,
+        HIGH
+    }
+
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.BooleanValue MODEL_OVERLAY;
+    private static final ForgeConfigSpec.EnumValue<ConduitQuality> STRUCTURE_CONDUIT_QUALITY;
+    private static final ForgeConfigSpec.IntValue STRUCTURE_CONDUIT_DISTANCE;
     private static final ForgeConfigSpec.BooleanValue MEGA_SOUNDS_ENABLED;
     private static final ForgeConfigSpec.DoubleValue MEGA_LOOP_VOLUME;
     private static final ForgeConfigSpec.BooleanValue SKY_EVENTS_ENABLED;
@@ -54,6 +63,14 @@ public final class MegaRenderConfig {
                 .comment("Light title scene for low-end devices: no Dyson swarm and no planets.")
                 .translation("typeomega.config.title_lite")
                 .define("titleLite", false);
+        STRUCTURE_CONDUIT_QUALITY = builder
+                .comment("Quality of structure-bound 3D optical conduits and pulse ribbons (D-567).")
+                .translation("typeomega.config.structure_conduit_quality")
+                .defineEnum("structureConduitQuality", ConduitQuality.HIGH);
+        STRUCTURE_CONDUIT_DISTANCE = builder
+                .comment("Maximum render distance (blocks) for structure-bound 3D optical conduits.")
+                .translation("typeomega.config.structure_conduit_distance")
+                .defineInRange("structureConduitDistance", 320, 96, 384);
         SPEC = builder.build();
     }
 
@@ -125,6 +142,22 @@ public final class MegaRenderConfig {
             return TITLE_LITE.get();
         } catch (IllegalStateException notLoaded) {
             return false;
+        }
+    }
+
+    public static ConduitQuality conduitQuality() {
+        try {
+            return STRUCTURE_CONDUIT_QUALITY.get();
+        } catch (IllegalStateException notLoaded) {
+            return ConduitQuality.HIGH;
+        }
+    }
+
+    public static int conduitDistance() {
+        try {
+            return STRUCTURE_CONDUIT_DISTANCE.get();
+        } catch (IllegalStateException notLoaded) {
+            return 320;
         }
     }
 }

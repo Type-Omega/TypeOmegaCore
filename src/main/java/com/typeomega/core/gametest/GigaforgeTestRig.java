@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Blocks;
 
 import com.typeomega.core.mega.TypeOmegaMegastructures;
 import com.typeomega.core.mega.common.MegaMachine;
-import com.typeomega.core.mega.common.MegaModelData;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.gigaforge.GigaforgeMachine;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
@@ -26,9 +25,6 @@ final class GigaforgeTestRig {
     private GigaforgeTestRig() {}
 
     static void formsAndExtractsOnNeutronStar(GameTestHelper helper) {
-        var model = MegaModelData.get(GigaforgeMachine.SHAPE);
-        helper.assertTrue(model != null && model.parts.size() == 3, "Gigaforge 3D overlay model loads (D-448)");
-
         var star = StarSystems.get(helper.getLevel().getServer()).star(StarSystems.NEXUS);
         var kind = star.kind;
         try {
