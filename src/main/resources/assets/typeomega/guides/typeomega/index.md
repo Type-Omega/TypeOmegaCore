@@ -18,6 +18,7 @@ navigation:
 ## Type 0 — Pre-Planetary Industry (HV)
 
 - [Type 0 Megastructures (Dispatch, Cosmodrome, Tokamak)](type_zero_megas.md)
+- [Cryo-Fissile Reactor](cryo_fissile_reactor.md)
 
 ## Type I — Planetary & Stellar-Adjacent (EV–LuV)
 

@@ -46,7 +46,7 @@ public final class CryoCherenkovShaderPass extends RenderType {
                     .setShaderState(new RenderStateShard.ShaderStateShard(() -> meshShader))
                     .setTransparencyState(NO_TRANSPARENCY)
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
-                    .setCullState(CULL)
+                    .setCullState(NO_CULL)
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
 
@@ -97,7 +97,7 @@ public final class CryoCherenkovShaderPass extends RenderType {
         poseStack.translate(backX, 20.0, backZ);
         Matrix4f fieldView = new Matrix4f(poseStack.last().pose());
         poseStack.popPose();
-        if (Math.abs(fieldView.determinant()) < 1e-7F) return;
+        if (Math.abs(fieldView.determinant()) < 1e-12F) return;
 
         long tick = machine.getLevel().getGameTime();
         if (!machine.isActive()) STARTS.remove(machine);

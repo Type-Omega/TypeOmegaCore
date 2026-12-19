@@ -79,6 +79,7 @@ public final class CryoFissileReactor {
                     GTCEu.id("block/casings/solid/machine_casing_stable_titanium"),
                     GTCEu.id("block/multiblock/fusion_reactor"))
                     .andThen(builder -> builder.addDynamicRenderer(CryoCherenkovRenderer::new)))
+            .tooltipBuilder(com.typeomega.core.data.TypeOmegaTooltips.lazy("cryo_fissile_reactor"))
             .register();
 
     private CryoFissileReactor() {}

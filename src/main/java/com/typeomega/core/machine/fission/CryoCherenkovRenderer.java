@@ -33,7 +33,8 @@ public final class CryoCherenkovRenderer extends DynamicRender<CryoFissileReacto
 
     @Override
     public boolean shouldRender(CryoFissileReactorMachine machine, Vec3 cameraPos) {
-        return machine.isFormed();
+        boolean inWorld = machine.getLevel() == net.minecraft.client.Minecraft.getInstance().level;
+        return !inWorld || machine.isFormed();
     }
 
     @Override
@@ -43,18 +44,22 @@ public final class CryoCherenkovRenderer extends DynamicRender<CryoFissileReacto
 
     @Override
     public int getViewDistance() {
-        return 192;
+        return 256;
     }
 
     @Override
     public AABB getRenderBoundingBox(CryoFissileReactorMachine machine) {
-        return new AABB(machine.getPos()).inflate(48);
+        var front = machine.getFrontFacing();
+        var center = machine.getPos().offset(-front.getStepX() * 18, 20, -front.getStepZ() * 18);
+        return new AABB(center).inflate(64);
     }
 
     @Override
     public void render(CryoFissileReactorMachine machine, float partialTicks, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        if (FMLEnvironment.dist == Dist.CLIENT && machine.isFormed()) {
+        if (FMLEnvironment.dist != Dist.CLIENT) return;
+        boolean inWorld = machine.getLevel() == net.minecraft.client.Minecraft.getInstance().level;
+        if (!inWorld || machine.isFormed()) {
             CryoCherenkovShaderPass.render(machine, partialTicks, poseStack);
         }
     }
