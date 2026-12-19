@@ -18,6 +18,28 @@ public final class TypeOmegaLang {
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.cryo_fissile.temp",
                 "Core Temp: %d K | Redstone: %d");
         TypeOmegaMod.REGISTRATE.addRawLang("typeomega.fission_cryo", "Cryo-Fissile Reactor");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.tooltip.tiers",
+                "Target Tiers: %s");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.tooltip.speed",
+                "Max Speed: %sx (30s per step)");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.tooltip.time",
+                "Stored Time: %s / %s");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.tooltip.eu",
+                "Stored EU: %s / %s");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.tooltip.no_eu",
+                "No EU cost (time only)");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.tooltip.use",
+                "Right-click a machine to accelerate (stacks x2)");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.msg.no_generator",
+                "Generators and boilers cannot be accelerated");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.msg.wrong_tier",
+                "Machine tier %s is outside this bottle's range (%s)");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.msg.no_time",
+                "Not enough stored time (need %s)");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.msg.no_eu",
+                "Not enough stored EU (need %s EU)");
+        TypeOmegaMod.REGISTRATE.addRawLang("item.typeomega.chronos.msg.boosted",
+                "Accelerated to %sx for %ss");
         TypeOmegaOrganLang.init();
         com.typeomega.core.data.rocket.AdAstraNames.registerLang();
         com.typeomega.core.miner.TypeOmegaMinerLang.init();

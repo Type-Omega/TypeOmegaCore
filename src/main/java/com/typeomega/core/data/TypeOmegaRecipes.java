@@ -22,6 +22,7 @@ public final class TypeOmegaRecipes {
     private TypeOmegaRecipes() {}
 
     public static void addRecipes(Consumer<FinishedRecipe> provider) {
+        com.typeomega.core.chronos.ChronosRecipes.addRecipes(provider);
         GTRecipeTypes.ALLOY_SMELTER_RECIPES.recipeBuilder(TypeOmegaMod.id("pulsating_alloy_from_ender_pearl"))
                 .inputItems(TagPrefix.ingot, GTMaterials.Iron)
                 .inputItems(Items.ENDER_PEARL)

@@ -66,6 +66,9 @@ public final class TypeOmegaTooltips {
                 item instanceof com.typeomega.core.organ.OrganModifierItem) {
             return TooltipTheme.BIO;
         }
+        if (item instanceof com.typeomega.core.chronos.ChronosBottleItem chronos) {
+            return chronos.getTier().tooltipTheme();
+        }
         if (item instanceof com.typeomega.core.miner.VeinCardItem ||
                 item instanceof com.typeomega.core.integration.ae.cards.AccelerationCardItem ||
                 item instanceof com.typeomega.core.integration.ae.interfaces.TieredInterfaceBlockItem ||

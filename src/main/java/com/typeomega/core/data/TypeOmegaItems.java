@@ -101,6 +101,26 @@ public final class TypeOmegaItems {
 
     public static final ItemEntry<Item> VENUS_SURVEY_DATA = simpleItem("venus_survey_data", "Venus Survey Data");
 
+    // EN: Tiered Time in a Bottle (Chronos Bottles) exclusive to Type Omega.
+    // PT: Time in a Bottle em tiers (Chronos Bottles) exclusivo do Type Omega.
+    // ZH: Type Omega 专属分级时间之瓶（时空之瓶）。
+    public static final ItemEntry<com.typeomega.core.chronos.ChronosBottleItem> STEAM_CHRONOS_VIAL = chronosBottle(
+            com.typeomega.core.chronos.ChronosTier.STEAM);
+    public static final ItemEntry<com.typeomega.core.chronos.ChronosBottleItem> CHRONOS_BOTTLE_MK1 = chronosBottle(
+            com.typeomega.core.chronos.ChronosTier.MK1);
+    public static final ItemEntry<com.typeomega.core.chronos.ChronosBottleItem> CHRONOS_BOTTLE_OMEGA = chronosBottle(
+            com.typeomega.core.chronos.ChronosTier.OMEGA);
+
+    private static ItemEntry<com.typeomega.core.chronos.ChronosBottleItem> chronosBottle(
+            com.typeomega.core.chronos.ChronosTier tier) {
+        return TypeOmegaMod.REGISTRATE
+                .item(tier.id(), props -> new com.typeomega.core.chronos.ChronosBottleItem(tier, props))
+                .lang(tier.displayName())
+                .model((context, provider) -> provider.generated(context,
+                        net.minecraft.resources.ResourceLocation.tryBuild("minecraft", "item/experience_bottle")))
+                .register();
+    }
+
     private static ItemEntry<Item> simpleItem(String id, String lang) {
         return TypeOmegaMod.REGISTRATE.item(id, Item::new)
                 .lang(lang)
