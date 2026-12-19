@@ -607,7 +607,7 @@
   "typeomega.nidavellir.ui.manual_title": "现场手册 - 尼达维勒超级熔炉",
   "typeomega.nidavellir.ui.manual.0": "#简并压机",
   "typeomega.nidavellir.ui.manual.1": "中子星物质密度约为 4 × 10¹⁷ kg/m³：锤下薄薄一层中子素粉即可一次压制整批。",
-  "typeomega.nidavellir.ui.manual.2": "=并行 = 256 × 2^c；每批中子素 = 2^c（压缩 c 为 0 至 4）",
+  "typeomega.nidavellir.ui.manual.2": "=并行 = 256 × 2^c；每批中子素 = 2^c（c 从 0 开始）",
   "typeomega.nidavellir.ui.manual.3": "每建成一个阶段解锁一级压缩（c ≤ 阶段数 - 1）。EU 按原配方从 Nexus 网络支付。",
   "typeomega.nidavellir.ui.manual.4": "#磁层",
   "typeomega.nidavellir.ui.manual.5": "中子星磁场可达 10⁸–10¹¹ T。超导环（阶段 2）借助该磁场，使压制频率提高四倍。",

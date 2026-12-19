@@ -1409,7 +1409,7 @@
   "typeomega.nidavellir.ui.manual.1": "Neutron-star matter is packed to ~4 × 10¹⁷ kg/m³: a thin layer of neutronium dust under the hammers presses a whole batch at once.",
   "typeomega.nidavellir.ui.manual.10": "=neutronium per batch = max(1, 2^c / 2) after the pulsar vicinity",
   "typeomega.nidavellir.ui.manual.11": "Without enough dust for one batch the forge waits; it never runs a batch it cannot press.",
-  "typeomega.nidavellir.ui.manual.2": "=parallel = 256 × 2^c;  neutronium per batch = 2^c  (compression c from 0 to 4)",
+  "typeomega.nidavellir.ui.manual.2": "=parallel = 256 × 2^c;  neutronium per batch = 2^c  (c starts at 0)",
   "typeomega.nidavellir.ui.manual.3": "Each built phase opens one more step of compression (c ≤ phases - 1). EU is paid from the Nexus network as in the base recipe.",
   "typeomega.nidavellir.ui.manual.4": "#Magnetosphere",
   "typeomega.nidavellir.ui.manual.5": "A neutron star's field reaches 10⁸–10¹¹ T. The superconducting ring (phase 2) rides it, and the press strikes four times as often.",

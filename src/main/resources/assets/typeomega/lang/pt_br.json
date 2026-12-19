@@ -607,7 +607,7 @@
   "typeomega.nidavellir.ui.manual_title": "Manual de campo - Hiperforja Nidavellir",
   "typeomega.nidavellir.ui.manual.0": "#Prensa degenerada",
   "typeomega.nidavellir.ui.manual.1": "A matéria de estrela de nêutrons chega a ~4 × 10¹⁷ kg/m³: uma camada fina de pó de neutrônio sob os martelos prensa um lote inteiro de uma vez.",
-  "typeomega.nidavellir.ui.manual.2": "=paralelo = 256 × 2^c;  neutrônio por lote = 2^c  (compressão c de 0 a 4)",
+  "typeomega.nidavellir.ui.manual.2": "=paralelo = 256 × 2^c;  neutrônio por lote = 2^c  (c começa em 0)",
   "typeomega.nidavellir.ui.manual.3": "Cada fase construída libera mais um passo de compressão (c ≤ fases - 1). O EU sai da rede Nexus como na receita base.",
   "typeomega.nidavellir.ui.manual.4": "#Magnetosfera",
   "typeomega.nidavellir.ui.manual.5": "O campo de uma estrela de nêutrons chega a 10⁸–10¹¹ T. O anel supercondutor (fase 2) se apoia nele, e a prensa bate quatro vezes mais.",

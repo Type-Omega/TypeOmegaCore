@@ -105,9 +105,9 @@
   "中子星物质密度约为 4 × 10¹⁷ kg/m³：锤下薄薄一层中子素粉即可一次压制整批。"
  ],
  "typeomega.nidavellir.ui.manual.2": [
-  "=parallel = 256 × 2^c;  neutronium per batch = 2^c  (compression c from 0 to 4)",
-  "=paralelo = 256 × 2^c;  neutrônio por lote = 2^c  (compressão c de 0 a 4)",
-  "=并行 = 256 × 2^c；每批中子素 = 2^c（压缩 c 为 0 至 4）"
+  "=parallel = 256 × 2^c;  neutronium per batch = 2^c  (c starts at 0)",
+  "=paralelo = 256 × 2^c;  neutrônio por lote = 2^c  (c começa em 0)",
+  "=并行 = 256 × 2^c；每批中子素 = 2^c（c 从 0 开始）"
  ],
  "typeomega.nidavellir.ui.manual.3": [
   "Each built phase opens one more step of compression (c ≤ phases - 1). EU is paid from the Nexus network as in the base recipe.",
