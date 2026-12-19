@@ -62,6 +62,34 @@ public final class ChronosBottleGameTests {
         long accepted = ((ChronosBottleItem) mk1.getItem()).addEu(mk1, 5_000L);
         helper.assertTrue(accepted == 5_000L && ChronosBottleItem.getStoredEu(mk1) == 5_000L,
                 "stored EU round-trip");
+
+        // Upgrade recipe preserves StoredTime and StoredEU
+        net.minecraft.world.item.crafting.ShapedRecipe shaped = new net.minecraft.world.item.crafting.ShapedRecipe(
+                TypeOmegaMod.id("test_chronos_upgrade"), "",
+                net.minecraft.world.item.crafting.CraftingBookCategory.MISC, 1, 1,
+                net.minecraft.core.NonNullList.of(net.minecraft.world.item.crafting.Ingredient.EMPTY,
+                        net.minecraft.world.item.crafting.Ingredient.of(TypeOmegaItems.STEAM_CHRONOS_VIAL.get())),
+                TypeOmegaItems.CHRONOS_BOTTLE_MK1.asStack());
+        com.typeomega.core.chronos.ChronosUpgradeRecipe upgrade =
+                new com.typeomega.core.chronos.ChronosUpgradeRecipe(shaped);
+        net.minecraft.world.inventory.CraftingContainer grid =
+                new net.minecraft.world.inventory.TransientCraftingContainer(
+                        new net.minecraft.world.inventory.AbstractContainerMenu(null, -1) {
+                            @Override
+                            public ItemStack quickMoveStack(net.minecraft.world.entity.player.Player p, int i) {
+                                return ItemStack.EMPTY;
+                            }
+                            @Override
+                            public boolean stillValid(net.minecraft.world.entity.player.Player p) {
+                                return true;
+                            }
+                        }, 1, 1);
+        ItemStack oldVial = TypeOmegaItems.STEAM_CHRONOS_VIAL.asStack();
+        ChronosBottleItem.setStoredTime(oldVial, 72_000L);
+        grid.setItem(0, oldVial);
+        ItemStack upgraded = upgrade.assemble(grid, net.minecraft.core.RegistryAccess.EMPTY);
+        helper.assertTrue(ChronosBottleItem.getStoredTime(upgraded) == 72_000L,
+                "upgrade recipe must carry StoredTime forward, got " + ChronosBottleItem.getStoredTime(upgraded));
         helper.succeed();
     }
 }
