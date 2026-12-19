@@ -18,6 +18,7 @@ import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.nidavellir.NidavellirMachine;
 import com.typeomega.core.mega.nidavellir.NidavellirPhysics;
+import com.typeomega.core.mega.nidavellir.NidavellirRegia;
 import com.typeomega.core.mega.system.StarPhysics.Kind;
 import com.typeomega.core.mega.system.StarSystems;
 
@@ -63,6 +64,10 @@ final class NidavellirTestRig {
             MegaTestRig.hatch(helper, m, 3, GTMachines.FLUID_EXPORT_HATCH[GTValues.LuV]);
             helper.assertTrue(m.checkPatternWithLock(), "the whole forge forms: " + MegaTestRig.error(m));
             m.onStructureFormed();
+            if (NidavellirRegia.present()) {
+                m.countPhases(helper.getLevel());
+                helper.assertTrue(m.phases() == 4 && m.maximumCompression() == 3, "completed R03 has no phase five");
+            }
             UUID owner = UUID.randomUUID();
             StellarEngineTestRig.power(helper, owner);
             var recipe = simpleAlloy(helper);
@@ -87,6 +92,12 @@ final class NidavellirTestRig {
                     "each batch takes neutronium and runs at neutron-star speed");
             if (m.shape().parts.values().stream().anyMatch(p -> p.moving() && p.phase() <= m.phases()))
                 MegaTestRig.capturesAndReleases(helper, m);
+            if (NidavellirRegia.present()) {
+                var shape = m.shape();
+                var wall = shape.world(m.getPos(), m.getFrontFacing(), shape.ck, shape.cj - 1, shape.ci);
+                helper.getLevel().setBlock(wall, Blocks.AIR.defaultBlockState(), 2 | 16);
+                helper.assertTrue(!m.checkPatternWithLock(), "the formed Régia does not survive a missing F1 block");
+            }
             helper.succeed();
         } finally {
             MegaMachine.anyDimensionForTests = false;
@@ -135,10 +146,11 @@ final class NidavellirTestRig {
                 5,
                 19);
         var shape = MegaShape.get(NidavellirMachine.SHAPE);
-        int[] c = MegaTestRig.firstCell(shape, MegaTestRig.part(shape, "ring_1_panel", "body"));
+        int[] c = NidavellirRegia.present() ? new int[] { shape.ck, shape.cj - 1, shape.ci } :
+                MegaTestRig.firstCell(shape, MegaTestRig.part(shape, "ring_1_panel", "body"));
         helper.getLevel().setBlock(shape.world(m.getPos(), MegaTestRig.FRONT, c[0], c[1], c[2]),
                 Blocks.AIR.defaultBlockState(), 2 | 16);
-        helper.assertTrue(!m.checkPatternWithLock(), "a missing phase-1 ring block keeps the forge from forming");
+        helper.assertTrue(!m.checkPatternWithLock(), "a missing required phase-1 block keeps the forge from forming");
         helper.succeed();
     }
 }

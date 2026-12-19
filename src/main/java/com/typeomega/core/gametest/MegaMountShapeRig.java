@@ -5,6 +5,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import com.typeomega.core.mega.TypeOmegaMegastructures;
 import com.typeomega.core.mega.common.MegaShape;
 import com.typeomega.core.mega.common.client.MegaMotion;
+import com.typeomega.core.mega.nidavellir.NidavellirRegia;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -46,6 +47,10 @@ final class MegaMountShapeRig {
         var shape = MegaShape.get(name);
         helper.assertTrue(shape != null, name + " has its shape files");
         helper.assertTrue(shape.letter(shape.ck, shape.cj, shape.ci) == '~', name + ": the controller cell is ~");
+        if (name.equals(TypeOmegaMegastructures.NIDAVELLIR) && NidavellirRegia.present()) {
+            NidavellirRegiaGameTests.embeddedFace(helper, shape);
+            return;
+        }
         int hatches = 0, attached = 0;
         int[][] six = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
         for (int dj = -1; dj <= 1; dj++)

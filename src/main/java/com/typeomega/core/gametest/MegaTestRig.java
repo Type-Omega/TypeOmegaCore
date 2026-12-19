@@ -35,14 +35,23 @@ final class MegaTestRig {
         BlockPos controller = helper.absolutePos(new BlockPos(2 + 400 * slot, up, 3000));
         // GTCEu's walk refuses unloaded chunks: keep the whole footprint loaded for the test.
         int reach = Math.max(shape.nx, shape.nz) + 2;
-        for (int cx = (controller.getX() - reach) >> 4; cx <= (controller.getX() + reach) >> 4; cx++)
-            for (int cz = (controller.getZ() - reach) >> 4; cz <= (controller.getZ() + reach) >> 4; cz++)
+        boolean regia = com.typeomega.core.mega.nidavellir.NidavellirMachine.SHAPE.equals(name) &&
+                com.typeomega.core.mega.nidavellir.NidavellirRegia.present();
+        var begin = regia ? shape.world(controller, FRONT, 0, 0, 0) : controller.offset(-reach, 0, -reach);
+        var end = regia ? shape.world(controller, FRONT, shape.nx - 1, 0, shape.nz - 1) :
+                controller.offset(reach, 0, reach);
+        // EN: Do not generate a square twice as wide as the Régia bounding box to build the forge test.
+        // PT: Não gere um quadrado com o dobro da largura da Régia para montar a forja de teste.
+        // ZH: 测试建造王座锻炉时，不生成其包围盒两倍宽的区块范围。
+        for (int cx = Math.min(begin.getX(), end.getX()) >> 4; cx <= Math.max(begin.getX(), end.getX()) >> 4; cx++)
+            for (int cz = Math.min(begin.getZ(), end.getZ()) >> 4; cz <= Math.max(begin.getZ(), end.getZ()) >> 4; cz++)
                 level.setChunkForced(cx, cz, true);
         // The test world is kept between runs: clear what an earlier run (or an older shape) left in the box.
         var air = Blocks.AIR.defaultBlockState();
         for (int i = 0; i < shape.nz; i++)
             for (int j = 0; j < shape.ny; j++)
                 for (int k = 0; k < shape.nx; k++) {
+                    if (regia && shape.letter(k, j, i) == ' ') continue;
                     var pos = shape.world(controller, FRONT, k, j, i);
                     if (!level.getBlockState(pos).isAir()) level.setBlock(pos, air, 2 | 16);
                 }
