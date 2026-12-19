@@ -91,20 +91,37 @@ public final class TitleMenuOverlay {
     // ZH: 隐藏在 ScreenEvent.Init.Post 阶段添加的第三方模组控件，防止其悬浮在 3D 标题场景上方。
     public static void onScreenInitPost(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof TitleScreen screen) || !TitleScene.active()) return;
-        for (var listener : screen.children()) {
-            if (listener instanceof AbstractWidget widget && !(widget instanceof PlainTextButton) &&
-                    !(widget instanceof OmegaButton) && !(widget instanceof DiscordButton)) {
-                widget.visible = false;
-                widget.active = false;
-            }
-        }
+        hideThirdPartyWidgets(screen);
         for (var listener : event.getListenersList()) {
-            if (listener instanceof AbstractWidget widget && !(widget instanceof PlainTextButton) &&
-                    !(widget instanceof OmegaButton) && !(widget instanceof DiscordButton)) {
+            if (isThirdPartyWidget(listener)) {
+                AbstractWidget widget = (AbstractWidget) listener;
                 widget.visible = false;
                 widget.active = false;
             }
         }
+    }
+
+    // EN: Also suppresses third-party widgets (such as Slate's hub button) injected or re-shown after Init.Post.
+    // PT: Também oculta widgets de terceiros (como o botão do Slate) injetados ou reexibidos após o Init.Post.
+    // ZH: 同样隐藏在 Init.Post 之后注入或重新显示的第三方控件（如 Slate 按钮）。
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        if (!(event.getScreen() instanceof TitleScreen screen) || !TitleScene.active()) return;
+        hideThirdPartyWidgets(screen);
+    }
+
+    private static void hideThirdPartyWidgets(TitleScreen screen) {
+        for (var listener : screen.children()) {
+            if (isThirdPartyWidget(listener)) {
+                AbstractWidget widget = (AbstractWidget) listener;
+                widget.visible = false;
+                widget.active = false;
+            }
+        }
+    }
+
+    private static boolean isThirdPartyWidget(Object listener) {
+        return listener instanceof AbstractWidget widget && !(widget instanceof PlainTextButton) &&
+                !(widget instanceof OmegaButton) && !(widget instanceof DiscordButton);
     }
 
     /** Draws the left-side dark cosmic vignette and Type Omega emblem in place of the vanilla Minecraft logo. */
