@@ -62,7 +62,7 @@ public final class NidavellirScreen {
                 () -> MegaScreen.tr(P, "per_batch", String.format("%.0f", v(m, 2))), () -> THEME.textDim());
         right.addWidget(MegaToolScreen.paint(6, ToolControls.PANE_TOP + 2, 191, 14, () -> (g, x, y) -> {
             text(g, MegaScreen.tr(P, "compression"), x, y, THEME.textDim(), true);
-            right(g, m.compression() + " / " + NidavellirPhysics.COMPRESSION_MAX, x + 191, y, THEME.accent());
+            right(g, m.compression() + " / " + m.maximumCompression(), x + 191, y, THEME.accent());
         }));
         right.addWidget(ToolControls.button(THEME, ToolStyle.NORMAL, 6, 38, 42, 18, Component.literal("-"),
                 c -> MegaScreen.act(m, "ease", c)));

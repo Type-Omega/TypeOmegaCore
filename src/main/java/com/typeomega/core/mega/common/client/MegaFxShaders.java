@@ -31,6 +31,7 @@ public final class MegaFxShaders {
             com.typeomega.core.client.render.conduit.StructureConduitRenderer.register(event);
             MegaExoskeletonRenderer.register(event);
             StarLifterCoreRenderer.register(event);
+            NidavellirPulsarPass.register(event);
         } catch (IOException e) {
             TypeOmegaMod.LOGGER.error("Megastructure shaders failed to load", e);
         }

@@ -15,6 +15,8 @@ import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.mega.common.MegaFxSource;
 import com.typeomega.core.mega.common.MegaMachine;
 import com.typeomega.core.mega.common.model.MegaExoskeletonData;
+import com.typeomega.core.mega.nidavellir.NidavellirRegia;
+import com.typeomega.core.mega.nidavellir.NidavellirVisualCycle;
 import com.typeomega.lib.client.render.RenderStateGuard;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -182,11 +184,25 @@ public final class MegaExoskeletonRenderer {
         if (!preview && distance > MAX_DISTANCE) return;
         boolean useLod1 = !preview && distance > LOD1_DISTANCE;
 
-        var gpu = MODELS.computeIfAbsent(m.shapeName(), k -> new GpuExoskeleton(data));
+        var gpu = MODELS.get(m.shapeName());
+        if (gpu == null) {
+            try (var guard = RenderStateGuard.capture()) {
+                gpu = new GpuExoskeleton(data);
+                MODELS.put(m.shapeName(), gpu);
+            }
+        }
         Arrays.fill(gpu.counts, 0);
 
         int phases = Math.max(1, m.phases());
-        double animSeconds = (preview || m.isRunning()) ? seconds : 0.0;
+        var regiaCycle = m instanceof NidavellirVisualCycle.Source source ?
+                source.regiaCycle(net.minecraft.client.Minecraft.getInstance().getFrameTime()) : null;
+        double animSeconds = regiaCycle != null ? regiaCycle.seconds() :
+                ((preview || m.isRunning()) ? seconds : 0.0);
+        int pulsarIndex = NidavellirRegia.PULSAR_NODE;
+        boolean special = NidavellirPulsarPass.canDraw(m.shapeName()) && data.nodes.size() == pulsarIndex + 1 &&
+                data.nodes.get(pulsarIndex).mesh() == pulsarIndex &&
+                data.nodes.get(pulsarIndex).phase() <= phases;
+        Matrix4f pulsar = null;
         var q = new Quaternionf();
         var shift = new Vector3f();
         var identity = new Matrix4f();
@@ -207,6 +223,10 @@ public final class MegaExoskeletonRenderer {
                 }
             }
             if (node.mesh() < 0 || node.mesh() >= gpu.meshes.size() || node.phase() > phases) continue;
+            if (special && i == pulsarIndex) {
+                pulsar = world;
+                continue;
+            }
             int meshIdx = node.mesh();
             gpu.batches[meshIdx][gpu.counts[meshIdx]++] = world;
         }
@@ -244,6 +264,16 @@ public final class MegaExoskeletonRenderer {
                 }
             }
             shader.clear();
+            if (pulsar != null) {
+                var pulsarView = new Matrix4f(modelView).mul(pulsar);
+                var pulsarNormal = new Matrix3f(axes).mul(new Matrix3f(pulsar).invert().transpose());
+                float time = regiaCycle == null ? (float) (animSeconds % 6.0) : (float) regiaCycle.seconds();
+                boolean active = regiaCycle == null ? preview || m.isRunning() : regiaCycle.active();
+                float load = active && !MegaFxRenderer.hidden(2048) ? 1 : 0;
+                var mesh = gpu.meshes.get(pulsarIndex);
+                NidavellirPulsarPass.draw(pulsarView, projection, pulsarNormal, exposure, time, load,
+                        () -> mesh.drawInstanced(useLod1, 1));
+            }
         }
     }
 }

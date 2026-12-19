@@ -257,7 +257,10 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
         double yield = starYield(level);
         if (yield < 1) {
             yieldCredit += yield;
-            if (yieldCredit < 1) return;
+            if (yieldCredit < 1) {
+                onDeferredWorkSecond(level);
+                return;
+            }
             yieldCredit -= 1;
         }
         running = megaSecond(level);
@@ -296,6 +299,8 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
 
     /** One second of work with the structure formed and in place; returns whether it runs (moving pieces turn). */
     protected abstract boolean megaSecond(ServerLevel level);
+
+    protected void onDeferredWorkSecond(ServerLevel level) {}
 
     /** Clears what the screen shows when it stops. */
     protected void stopped() {}
@@ -415,8 +420,12 @@ public abstract class MegaMachine extends OriginalMachine implements IMachineLif
             return;
         }
         int built = 1;
-        while (built < MegaShape.PHASES && missing[built + 1] == 0) built++;
+        while (built < maxBuiltPhase() && missing[built + 1] == 0) built++;
         phases = built;
+    }
+
+    protected int maxBuiltPhase() {
+        return MegaShape.PHASES;
     }
 
     /** Pieces of a save from before D-481 may still be out of the world: put back once. */

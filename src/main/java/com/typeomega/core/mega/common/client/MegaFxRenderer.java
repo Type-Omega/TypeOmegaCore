@@ -8,6 +8,8 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.typeomega.core.mega.common.MegaFxSource;
 import com.typeomega.core.mega.common.client.MegaFx.Effect;
 import com.typeomega.core.mega.common.client.blackhole.BlackHoleRenderer;
+import com.typeomega.core.mega.nidavellir.NidavellirRegia;
+import com.typeomega.core.mega.nidavellir.NidavellirVisualCycle;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -59,7 +61,9 @@ final class MegaFxRenderer {
         var opaque = MegaFxShaders.fx;
         var glow = MegaFxShaders.fxAdd;
         if (opaque == null || glow == null) return;
-        float time = (float) (seconds % 3600.0);
+        var regiaCycle = m instanceof NidavellirVisualCycle.Source source ?
+                source.regiaCycle(net.minecraft.client.Minecraft.getInstance().getFrameTime()) : null;
+        float time = (float) (regiaCycle == null ? seconds % 3600.0 : regiaCycle.seconds());
         for (var sh : new ShaderInstance[] { opaque, glow }) sh.safeGetUniform("Time").set(time);
         // EN: Under a shader pack the glows are added to the pack's final, already tone-mapped picture, so at full
         // strength a shield around the camera washed the screen white. 0.3 brings them back to what they look
@@ -82,7 +86,7 @@ final class MegaFxRenderer {
             // ZH: 在界面视图中，不透明天体写入 alpha：否则界面会把恒星圆盘当作透明粘贴，显示为黑色。辉光仍不写入 alpha，只叠加光。
             if (preview) RenderSystem.colorMask(true, true, true, true);
             for (var e : fx.effects) {
-                if ((!sculptedCore || e.type() != MegaFx.Type.STAR) && shown(m, e)) {
+                if ((!sculptedCore || e.type() != MegaFx.Type.STAR) && shown(m, e, regiaCycle)) {
                     bodies(m, e, place, projection, opaque, fx);
                 }
             }
@@ -91,11 +95,11 @@ final class MegaFxRenderer {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             RenderSystem.depthMask(false);
             for (var e : fx.effects) {
-                if ((!sculptedCore || e.type() != MegaFx.Type.STAR) && shown(m, e)) {
+                if ((!sculptedCore || e.type() != MegaFx.Type.STAR) && shown(m, e, regiaCycle)) {
                     light(m, e, place, projection, glow, fx, time);
                 }
             }
-            if (hidden(32768) && !preview) trace(m, fx, place);
+            if (hidden(32768) && !preview) trace(m, fx, place, regiaCycle);
         } finally {
             VertexBuffer.unbind();
         }
@@ -104,7 +108,7 @@ final class MegaFxRenderer {
     private static long lastTrace;
 
     /** Debug bit 32768: logs, once a second, each shown effect's size, the camera distance to it and GL errors. */
-    private static void trace(MegaFxSource m, MegaFx fx, Placement p) {
+    private static void trace(MegaFxSource m, MegaFx fx, Placement p, NidavellirVisualCycle.Sample regiaCycle) {
         long now = System.currentTimeMillis();
         if (now - lastTrace < 1000) return;
         lastTrace = now;
@@ -114,7 +118,7 @@ final class MegaFxRenderer {
         var log = com.typeomega.core.TypeOmegaMod.LOGGER;
         log.info("[fx trace] {} glErrors:{}", m.shapeName(), gl.length() == 0 ? " none" : gl);
         for (var e : fx.effects) {
-            if (!shown(m, e)) continue;
+            if (!shown(m, e, regiaCycle)) continue;
             var c = at(p, e, e.a(), new float[3], 1, 1, 1);
             float d = new Vector3f(c.m30(), c.m31(), c.m32()).length();
             log.info("[fx trace]   {} {} r0={} scale={} level={} camDist={}", e.name(), e.type(), e.r0(),
@@ -123,6 +127,14 @@ final class MegaFxRenderer {
     }
 
     private static boolean shown(MegaFxSource m, Effect e) {
+        return shown(m, e, null);
+    }
+
+    private static boolean shown(MegaFxSource m, Effect e, NidavellirVisualCycle.Sample regiaCycle) {
+        if (regiaCycle != null && e.type() == MegaFx.Type.STREAM) {
+            return regiaCycle.active() && e.phase() <= m.phases() &&
+                    NidavellirRegia.streamVisible(e.name(), regiaCycle.frame());
+        }
         if (e.phase() > Math.max(1, m.phases()) || e.active() && !m.isRunning()) return false;
         return m.fxLevel(e.name()) > 0;
     }

@@ -33,7 +33,7 @@ import java.util.List;
  * in huge parallel batches, each pressed under neutronium dust from the input buses; four times as fast around a
  * neutron star.
  */
-public class NidavellirMachine extends MegaMachine {
+public class NidavellirMachine extends MegaMachine implements NidavellirVisualCycle.Source {
 
     public static final String SHAPE = "nidavellir";
 
@@ -65,6 +65,10 @@ public class NidavellirMachine extends MegaMachine {
      */
     @DescSynced
     private double[] view = new double[9];
+    @DescSynced
+    private long visualEpoch = NidavellirVisualCycle.IDLE;
+    @DescSynced
+    private boolean visualWorking;
     /** Dev aid: seconds of shown work round a neutron star, for screenshots. */
     private int devShow;
     private final MegaRecipeEngine.MultiProgress progress = new MegaRecipeEngine.MultiProgress();
@@ -97,7 +101,11 @@ public class NidavellirMachine extends MegaMachine {
     }
 
     public int compression() {
-        return compression;
+        return Math.min(compression, maximumCompression());
+    }
+
+    public int maximumCompression() {
+        return NidavellirPhysics.maxCompression(maxBuiltPhase());
     }
 
     public long crafted() {
@@ -128,6 +136,51 @@ public class NidavellirMachine extends MegaMachine {
         return ChemicalHelper.get(TagPrefix.dust, GTMaterials.Neutronium, 1);
     }
 
+    @Override
+    protected int maxBuiltPhase() {
+        return NidavellirRegia.present() ? NidavellirRegia.LAST_PHASE : super.maxBuiltPhase();
+    }
+
+    @Override
+    @org.jetbrains.annotations.Nullable
+    public NidavellirVisualCycle.Sample regiaCycle(float partialTick) {
+        if (!NidavellirRegia.present()) return null;
+        var level = getLevel();
+        return NidavellirVisualCycle.sample(visualEpoch, level == null ? 0 : level.getGameTime(), partialTick,
+                visualWorking, isFormed() && isWorkingEnabled() && level != null);
+    }
+
+    @Override
+    protected void stopped() {
+        visualEpoch = NidavellirVisualCycle.IDLE;
+        visualWorking = false;
+    }
+
+    @Override
+    public void onStructureInvalid() {
+        super.onStructureInvalid();
+        stopped();
+    }
+
+    @Override
+    public void onUnload() {
+        stopped();
+        super.onUnload();
+    }
+
+    @Override
+    protected void onDeferredWorkSecond(ServerLevel level) {
+        if (NidavellirRegia.present()) observeVisualWork(level, false);
+    }
+
+    private void observeVisualWork(ServerLevel level, boolean working) {
+        // EN: Work credit, not a merely enabled controller, starts the six-second artistic cycle.
+        // PT: O trabalho real, não o controlador meramente habilitado, inicia o ciclo visual de seis segundos.
+        // ZH: 真实作业而非仅开启控制器触发六秒视觉循环。
+        visualEpoch = NidavellirVisualCycle.updateEpoch(visualEpoch, level.getGameTime(), visualWorking, working);
+        visualWorking = working;
+    }
+
     // ------------------------------------------------------------------ effects
 
     @Override
@@ -148,10 +201,11 @@ public class NidavellirMachine extends MegaMachine {
             recipe = "";
             blocked = "no_neutron_star";
             view = new double[9];
+            stopped();
             return false;
         }
         boolean wind = Region.PULSAR_VICINITY.reached(StellarEraStore.farthest(level.getServer(), networkOwner));
-        int c = Math.min(compression, NidavellirPhysics.maxCompression(phases));
+        int c = Math.min(compression(), NidavellirPhysics.maxCompression(phases));
         int perBatch = NidavellirPhysics.neutronium(c, wind);
         var dust = neutroniumDust();
         long have = count(s -> s.is(dust.getItem()));
@@ -186,13 +240,14 @@ public class NidavellirMachine extends MegaMachine {
             blocked = "";
             have = Math.max(have, 512);
         }
+        if (NidavellirRegia.present()) observeVisualWork(level, working);
         view = new double[] { parallel, speed, perBatch, have, result.crafts(), result.eu(), magnetar ? 1 : 0,
                 wind ? 1 : 0, working ? 1 : 0 };
         return working || isWorkingEnabled();
     }
 
     public void setCompression(int c) {
-        compression = Math.max(0, Math.min(NidavellirPhysics.COMPRESSION_MAX, c));
+        compression = Math.max(0, Math.min(maximumCompression(), c));
     }
 
     // ------------------------------------------------------------------ screen
@@ -206,8 +261,8 @@ public class NidavellirMachine extends MegaMachine {
     public void handleDisplayClick(String data, ClickData click) {
         if (click.isRemote) return;
         switch (data) {
-            case "press" -> setCompression(compression + 1);
-            case "ease" -> setCompression(compression - 1);
+            case "press" -> setCompression(compression() + 1);
+            case "ease" -> setCompression(compression() - 1);
             default -> {
                 if (data.equals("dev_show") && !net.minecraftforge.fml.loading.FMLEnvironment.production) devShow = 600;
                 else super.handleDisplayClick(data, click);
