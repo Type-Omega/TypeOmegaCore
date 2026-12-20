@@ -35,6 +35,8 @@ public final class ProgressionGates {
 
     static final List<String> REMOVED = List.of(
             "minecraft:ender_eye",
+            "minecraft:paper",
+            "gtceu:shaped_fluid_container/paper",
             "gtceu:chemical_bath/eye_of_ender",
             "modernspace:personal_space_portal",
             "gtceu:assembler/nexus_flux_matrix",
@@ -61,11 +63,9 @@ public final class ProgressionGates {
                 "SGS", "PBP", "PWP", 'S', new MaterialEntry(TagPrefix.screw, GTMaterials.WroughtIron),
                 'G', Tags.Items.GLASS_PANES, 'B', new ItemStack(Items.BOOK),
                 'P', new MaterialEntry(TagPrefix.plate, GTMaterials.WroughtIron), 'W', new ItemStack(Items.REDSTONE));
-        // EN: GTCEu drops vanilla paper (only the LV Chemical Bath makes it), but 0.0 and the steam resistor need it:
-        // the vanilla recipe comes back (D-460).
-        // PT: O GTCEu tira o papel vanilla (só o Banho Químico LV faz), mas o 0,0 e o resistor a vapor precisam
-        // dele: a receita vanilla volta (D-460).
-        // ZH: GTCEu 移除了原版纸（只有 LV 化学浸洗机能做），但 0.0 和蒸汽电阻需要纸：恢复原版配方（D-460）。
+        // EN: One sugar-cane paper recipe in the first chapter and the steam resistor route (D-460).
+        // PT: Uma receita de papel com cana para o primeiro capítulo e a rota do resistor a vapor (D-460).
+        // ZH: 第一章和蒸汽电阻路线统一使用甘蔗造纸配方（D-460）。
         VanillaRecipeHelper.addShapedRecipe(provider, TypeOmegaMod.id("paper_from_sugar_cane"),
                 new ItemStack(Items.PAPER, 3), "CCC", 'C', new ItemStack(Items.SUGAR_CANE));
         // EN: Wrought iron in the first chapter without a compressor: heat the iron ingot, then hammer it (D-455).
