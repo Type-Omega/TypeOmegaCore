@@ -1226,6 +1226,7 @@
   "typeomega.machine.national_dispatch_center.tooltip.humor": "全国每个无线仓都听命于这间控制室，咖啡机也一样。",
   "typeomega.machine.cosmodrome.tooltip.humor": "任务控制中心：十块屏幕，一个大红按钮，谁也别碰。",
   "typeomega.machine.tokamak_hv.tooltip.humor": "甜甜圈里的恒星。Type Omega 拥有真恒星的第一步。",
+  "typeomega.machine.tokamak_hv.stage": "结构阶段 %s/3：%s",
   "itemGroup.typeomega.machines": "Type Omega：机器",
   "itemGroup.typeomega.blocks": "Type Omega：方块",
   "typeomega.crafting_station.dump": "将合成网格中的物品移入容器",

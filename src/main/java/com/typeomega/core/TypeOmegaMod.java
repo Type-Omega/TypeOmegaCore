@@ -117,6 +117,9 @@ public final class TypeOmegaMod {
             // PT: Registra o DynamicRenderType do Reator Criofíssil antes de assar os modelos de máquina.
             // ZH: 在机器模型烘焙前注册低温裂变反应堆的 DynamicRenderType。
             var ignoredCryo = com.typeomega.core.machine.fission.CryoCherenkovRenderer.TYPE;
+            var ignoredCosmo = com.typeomega.core.mega.typezero.CosmodromeRenderer.TYPE;
+            var ignoredDispatch = com.typeomega.core.mega.typezero.NationalDispatchCenterRenderer.TYPE;
+            var ignoredTokamak = com.typeomega.core.mega.typezero.TokamakRenderer.TYPE;
             var ignoredFurnace = com.typeomega.core.processing.client.LargeFurnaceRenderer.TYPE;
             net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                     net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
@@ -128,6 +131,10 @@ public final class TypeOmegaMod {
                     com.typeomega.core.mega.title.TitleMenuOverlay::onScreenRenderPre);
             MinecraftForge.EVENT_BUS.addListener(
                     com.typeomega.core.machine.fission.CryoCherenkovRenderer::onRenderLevelStage);
+            MinecraftForge.EVENT_BUS.addListener(
+                    com.typeomega.core.mega.typezero.NationalDispatchCenterRenderer::onRenderLevelStage);
+            MinecraftForge.EVENT_BUS.addListener(
+                    com.typeomega.core.mega.typezero.TokamakRenderer::onRenderLevelStage);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.tips.LoadingTips::onRender);
             MinecraftForge.EVENT_BUS.addListener(com.typeomega.core.mega.title.TitleScene::onScroll);
             if (com.typeomega.core.mega.TypeOmegaMegastructures.available()) {

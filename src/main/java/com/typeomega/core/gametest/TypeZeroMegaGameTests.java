@@ -1,12 +1,10 @@
 package com.typeomega.core.gametest;
 
-import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
-import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
@@ -180,6 +178,7 @@ public final class TypeZeroMegaGameTests {
     public static void tokamakNeedsItsBlanket(GameTestHelper h) {
         UUID team = UUID.randomUUID();
         var placed = TypeZeroTestRig.place(h, Tokamak.DEFINITION, TypeZeroTestRig.slot(h, 5), team, null);
+        TokamakR03GameTests.loadVolume(h, placed.controller().getPos());
         var level = h.getLevel();
         // EN: Without one lithium blanket block the chamber is open: no Tokamak and nothing counted.
         // PT: Sem um bloco de manta de lítio a câmara fica aberta: nada de Tokamak e nada contado.
@@ -199,7 +198,9 @@ public final class TypeZeroMegaGameTests {
     public static void tokamakNeedsEveryDynamo(GameTestHelper h) {
         var placed = TypeZeroTestRig.place(h, Tokamak.DEFINITION, TypeZeroTestRig.slot(h, 9), UUID.randomUUID(),
                 null);
-        h.assertTrue(TypeZeroTestRig.form(placed.controller()), "the preview forms");
+        TokamakR03GameTests.loadVolume(h, placed.controller().getPos());
+        h.assertTrue(TypeZeroTestRig.form(placed.controller()),
+                "the preview forms: " + TokamakR03GameTests.formationError(placed.controller()));
         BlockPos dynamo = null;
         int count = 0;
         for (var part : placed.controller().getParts())
@@ -217,21 +218,16 @@ public final class TypeZeroMegaGameTests {
     public static void tokamakLightsAndBurnsDeuteriumTritium(GameTestHelper h) {
         var placed = TypeZeroTestRig.place(h, Tokamak.DEFINITION, TypeZeroTestRig.slot(h, 6), UUID.randomUUID(),
                 null);
+        TokamakR03GameTests.loadVolume(h, placed.controller().getPos());
         var level = h.getLevel();
-        // EN: Put the test's own hatches on the neutron shield, which takes hatches anywhere.
-        // PT: Põe os hatches do teste na blindagem de nêutrons, que aceita hatch em qualquer bloco.
-        // ZH: 在中子屏蔽层上放置测试用的仓口，屏蔽层任意位置都可安装仓口。
-        var shield = placed.find(h, TypeZeroBlocks.NEUTRON_SHIELD_CASING.get());
-        var hatches = new com.gregtechceu.gtceu.api.machine.MachineDefinition[] {
-                GTMachines.FLUID_IMPORT_HATCH[GTValues.HV], GTMachines.FLUID_IMPORT_HATCH[GTValues.HV],
-                GTMachines.FLUID_IMPORT_HATCH[GTValues.HV], GTMachines.ITEM_IMPORT_BUS[GTValues.HV],
-                GTMachines.FLUID_EXPORT_HATCH[GTValues.HV], GTMachines.FLUID_EXPORT_HATCH[GTValues.HV] };
-        BlockPos[] at = new BlockPos[hatches.length];
-        for (int i = 0; i < hatches.length; i++) {
-            at[i] = shield.get(i);
-            level.setBlock(at[i], hatches[i].getBlock().defaultBlockState(), 2 | 16);
-        }
-        h.assertTrue(TypeZeroTestRig.form(placed.controller()), "the Tokamak forms with the test's hatches");
+        // The R03 preview exposes the twelve functional ports on the front panel.
+        var k = placed.controller().getPos();
+        var right = placed.controller().getFrontFacing().getCounterClockWise();
+        int[] ports = { -6, -5, -4, -3, 5, 6 };
+        BlockPos[] at = new BlockPos[ports.length];
+        for (int i = 0; i < ports.length; i++) at[i] = k.relative(right, ports[i]);
+        h.assertTrue(TypeZeroTestRig.form(placed.controller()), "the Tokamak forms with the supplied service panel: " +
+                TokamakR03GameTests.formationError(placed.controller()));
         var tokamak = (TokamakMachine) placed.controller();
         FluidStack[] fuel = { GTMaterials.Deuterium.getFluid(4000), GTMaterials.Tritium.getFluid(4000),
                 GTMaterials.Helium.getFluid(FluidStorageKeys.LIQUID, 4000) };
@@ -267,6 +263,8 @@ public final class TypeZeroMegaGameTests {
             if (logic.isWorking() && logic.getProgress() < TypeZeroRecipes.FUSION_TICKS - 1 &&
                     dynamos.stream().mapToLong(d -> d.energyContainer.getEnergyStored()).sum() > 0)
                 euDuringCycle.set(true);
+            for (var dynamo : dynamos)
+                dynamo.energyContainer.changeEnergy(-dynamo.energyContainer.getEnergyStored());
         });
         h.succeedWhen(() -> {
             if (!tokamak.lit()) {

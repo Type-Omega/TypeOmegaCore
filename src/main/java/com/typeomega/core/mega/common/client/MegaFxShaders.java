@@ -28,6 +28,7 @@ public final class MegaFxShaders {
                     DefaultVertexFormat.POSITION_TEX), s -> lens = s);
             com.typeomega.core.mega.common.client.blackhole.BlackHoleRenderer.register(event);
             com.typeomega.core.machine.fission.CryoCherenkovShaderPass.register(event);
+            com.typeomega.core.client.render.mesh.TypeZeroScene.register(event);
             com.typeomega.core.client.render.conduit.StructureConduitRenderer.register(event);
             MegaExoskeletonRenderer.register(event);
             StarLifterCoreRenderer.register(event);

@@ -1226,6 +1226,7 @@
   "typeomega.machine.national_dispatch_center.tooltip.humor": "Toda hatch sem fio do país responde a esta sala. A cafeteira também.",
   "typeomega.machine.cosmodrome.tooltip.humor": "Controle de missão: dez telas, um grande botão vermelho, ninguém encosta.",
   "typeomega.machine.tokamak_hv.tooltip.humor": "Uma estrela num donut. O primeiro passo da Type Omega para ter uma de verdade.",
+  "typeomega.machine.tokamak_hv.stage": "Estágio da estrutura %s/3: %s",
   "itemGroup.typeomega.machines": "Type Omega: Máquinas",
   "itemGroup.typeomega.blocks": "Type Omega: Blocos",
   "typeomega.crafting_station.dump": "Mover a grade de crafting para os contêineres",

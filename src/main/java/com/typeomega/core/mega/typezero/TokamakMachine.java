@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
+import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
@@ -42,6 +43,8 @@ public class TokamakMachine extends TypeZeroMegaMachine {
     private long startCharge;
     @Persisted
     private long lastBurnTick = Long.MIN_VALUE;
+    @DescSynced
+    private int structureStage;
     private @Nullable TickableSubscription charger;
 
     public TokamakMachine(IMachineBlockEntity holder) {
@@ -60,6 +63,11 @@ public class TokamakMachine extends TypeZeroMegaMachine {
     /** Adds start-up charge directly; the GameTests use it instead of minutes of hatch input. */
     public void addStartChargeForTests(long eu) {
         startCharge = Math.min(START_EU, startCharge + eu);
+    }
+
+    /** Physical R03 stage of the last successful match. It does not modify fusion output. */
+    public int structureStage() {
+        return isFormed() ? structureStage : 0;
     }
 
     /** Whether the plasma is still lit from the last run. */
@@ -95,14 +103,27 @@ public class TokamakMachine extends TypeZeroMegaMachine {
     @Override
     public void onStructureFormed() {
         super.onStructureFormed();
+        if (isRemote()) TokamakRenderer.track(this);
+        else {
+            int mask = getMultiblockState().getMatchContext().getInt(TokamakStructure.STAGES);
+            structureStage = Integer.bitCount(mask) == 1 ? Integer.numberOfTrailingZeros(mask) + 1 : 0;
+        }
         charger = subscribeServerTick(charger, this::charge);
     }
 
     @Override
     public void onStructureInvalid() {
         super.onStructureInvalid();
+        if (isRemote()) TokamakRenderer.untrack(this);
+        else structureStage = 0;
         unsubscribe(charger);
         charger = null;
+    }
+
+    @Override
+    public void onUnload() {
+        if (isRemote()) TokamakRenderer.untrack(this);
+        super.onUnload();
     }
 
     /** A cold plasma takes the whole start-up charge to light; a lit one runs on. */
@@ -153,6 +174,14 @@ public class TokamakMachine extends TypeZeroMegaMachine {
     public void addDisplayText(List<Component> textList) {
         super.addDisplayText(textList);
         if (!isFormed()) return;
+        var material = switch (structureStage) {
+            case 1 -> com.gregtechceu.gtceu.common.data.GTMaterials.Bronze;
+            case 2 -> com.gregtechceu.gtceu.common.data.GTMaterials.StainlessSteel;
+            case 3 -> com.gregtechceu.gtceu.common.data.GTMaterials.Titanium;
+            default -> null;
+        };
+        if (material != null) textList.add(Component.translatable("typeomega.machine.tokamak_hv.stage",
+                structureStage, material.getLocalizedName()));
         textList.add(lit() ?
                 Component.translatable("typeomega.machine.tokamak_hv.lit").withStyle(ChatFormatting.GREEN) :
                 Component.translatable("typeomega.machine.tokamak_hv.charge", startCharge, START_EU)

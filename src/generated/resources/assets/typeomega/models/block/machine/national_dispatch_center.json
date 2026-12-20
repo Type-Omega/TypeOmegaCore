@@ -1,5 +1,10 @@
 {
   "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "typeomega:national_dispatch_center/render"
+    }
+  ],
   "loader": "gtceu:machine",
   "machine": "typeomega:national_dispatch_center",
   "texture_overrides": {

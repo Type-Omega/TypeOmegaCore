@@ -1252,6 +1252,7 @@
   "typeomega.machine.system_creator.tooltip.systems": "Each star becomes a system of its own (%s slots); the screen travels to its landing platform",
   "typeomega.machine.tokamak_hv.charge": "Start-up charge: %s / %s EU",
   "typeomega.machine.tokamak_hv.lit": "Plasma lit",
+  "typeomega.machine.tokamak_hv.stage": "Structure stage %s/3: %s",
   "typeomega.machine.tokamak_hv.tooltip.closes": "closes Type 0 and opens the Type I cap",
   "typeomega.machine.tokamak_hv.tooltip.coolant": "Liquid Helium cools the magnets and leaves as Helium gas",
   "typeomega.machine.tokamak_hv.tooltip.cools": "It cools after %s s without fuel",

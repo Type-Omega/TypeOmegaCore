@@ -102,7 +102,9 @@ public final class TokamakScreenGameTests {
     public static void machineTabShowsTheSamePanel(GameTestHelper h) {
         var placed = TypeZeroTestRig.place(h, Tokamak.DEFINITION, TypeZeroTestRig.slot(h, 8), UUID.randomUUID(),
                 null);
-        h.assertTrue(TypeZeroTestRig.form(placed.controller()), "the Tokamak forms");
+        TokamakR03GameTests.loadVolume(h, placed.controller().getPos());
+        h.assertTrue(TypeZeroTestRig.form(placed.controller()), "the Tokamak forms: " +
+                TokamakR03GameTests.formationError(placed.controller()));
         var tokamak = (TokamakMachine) placed.controller();
         var panel = TokamakScreen.machinePanel(tokamak);
         h.assertTrue(panel instanceof IllustratedPanel p && p.layout() == TokamakScreen.LAYOUT,

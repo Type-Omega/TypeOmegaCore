@@ -18,6 +18,7 @@ public final class TypeZeroMegas {
         lang("typeomega.machine.cosmodrome.unlinked", "No formed Rocket Assembler within %s blocks");
         lang("typeomega.machine.tokamak_hv.lit", "Plasma lit");
         lang("typeomega.machine.tokamak_hv.charge", "Start-up charge: %s / %s EU");
+        lang("typeomega.machine.tokamak_hv.stage", "Structure stage %s/3: %s");
         lang("typeomega.lunar_survey.required", "The Moon needs Lunar Survey Data from the Cosmodrome");
     }
 
