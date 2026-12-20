@@ -1,0 +1,13 @@
+{"facings": {"@": "north", "e": "south", "f": "east", "i": "east", "m": "south", "o": "west", "r": "south"},
+ "aisles": [
+  ["...........SS..", "..........AAAA.", "..........S@SS.", "........AOYAAA.", "...............", "...............", "...............", "..............."],
+  [".SS...SS...SSS.", "...............", "YAAAAAAAAAAAAAY", "Q.Q.....AAAAAAA", "h.h.........MA.", "...............", "...............", "..............."],
+  [".SS...SS....SS.", ".SSSSSSSSSSSSS.", "AAAAAAAAAAAAAAA", "Q.Q.........AAA", "h.h............", "...............", "....hhhhhh.....", "..............."],
+  ["...............", ".S.....S.....S.", "iAAAAAAAAAAAAAA", "SSSSQSSSSSQSSSS", "....hhhhhh.hhhh", ".AA.hhhhhh.....", ".AAAAAAOAA.....", "..............."],
+  ["...............", ".S.....S.....S.", "fAAAAAAAAAAAAAo", "SSSSQSSSSSQSSSS", "....hhhhhh.hhhh", ".AA.hhhhhh.....", ".AAAAAAAAA.....", "..SSSSS........"],
+  [".SS...SS....SS.", ".SSSSSSSSSSSSS.", "YAAAAAAAAAAAAAY", "SAAAQSSSSSQSSSS", ".OAA.......hhhh", ".AAA...........", ".AAA...........", ".SS............"],
+  [".SS...SS....SS.", ".SSS...S.....S.", "ASSSAAAAAAAAAAA", "TAAASAA........", "TAAASA.........", "TAAAS..........", ".AAA...........", ".SS............"],
+  [".SSS...SS..SS..", ".SSS...AAAAAA..", ".SSS...AAAAAA..", ".AAASAA........", ".AAASA.........", ".AAAS..........", ".AAA...........", ".SS............"],
+  [".......SS..SS..", ".......AeAmAr..", ".......AAAAAA..", "...............", "...............", "...............", "...............", "..............."]
+ ]
+}

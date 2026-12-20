@@ -32,44 +32,4 @@ final class ProcessingShapes {
             { "YSYSYSYSYSYSY", "R...AAA.....R", "R...A@A.....R", "R.....R.....R", "R.....R.....R", "R.....R.....R",
                     "R.....R.....R", "RRRRRRRRRRRRR", "............." },
     };
-
-    /**
-     * Plus hall: A frostproof aluminium casing (hatches), S clean stainless casing, Q family module, M MV casing,
-     * V tempered glass, T steel pipe, R aluminium frame, Y yellow stripes, O family lamp, H steel hull (feet).
-     */
-    static final String[][] PLUS_HALL = {
-            { "...............", "YSYSYSYSYSYSYSY", "..AAAAAAAAAAA..", "..AAAAAAAAAAA..", "..AAAAAAAAAAA..",
-                    "..AAAAAAAAAAA..", "..AAAAAAAAAAA..", "..AAAAAAAAAAA..", "...............", "...............",
-                    "..............." },
-            { ".H.....H.....H.", "SSSSSSSSSSSSSSS", ".AAAAAAAAAAAAA.", ".A...........A.", ".A...........A.",
-                    ".A...........A.", ".A...........A.", ".AAAAAAAAAAAAA.", "...............", "...............",
-                    "..............." },
-            { "...............", "YSSSSSSSSSSSSSY", "AAAAAAAAAAAAAAA", "A.............A", "A.............A",
-                    "A.............A", "A.............A", "AAAAAAAAAAAAAAA", "..R.R.R.R.R.R..", "...............",
-                    "..............." },
-            { "...............", "SSSSSSSSSSSSSSS", "AAAMAAAAAAAMAAA", "A..M.......M..A", "A.............A",
-                    "A.............A", "A.............A", "AAAAAAAAAAAAAAA", "..R.R.R.R.R.R..", "...............",
-                    "..............." },
-            { "...............", "YSSSSSSSSSSSSSY", "AAAAAAAQAAAAAAA", "A......Q......A", "A......Q......A",
-                    "A......Q......A", "A......Q......A", "AAAAAAAAAAAAAAA", "..R.RVVVVVR.R..", ".....VVVVV.....",
-                    "..............." },
-            { "...............", "SSSSSSSSSSSSSSS", "AAAMAAAQAAAMAAA", "A..M...Q...M..A", "A......Q......A",
-                    "A......Q......A", "A......Q......A", "AAAAAAAAAAAAAAA", "R.R.RVVVVVR.R.R", "R....VVVVV....R",
-                    "TTTTTAAAAATTTTT" },
-            { "...............", "YSSSSSSSSSSSSSY", "AAAAAAAQAAAAAAA", "A......Q......A", "A......Q......A",
-                    "A......Q......A", "A......Q......A", "AAAAAAAAAAAAAAA", "..R.RVVVVVR.R..", ".....VVVVV.....",
-                    "..............." },
-            { "...............", "SSSSSSSSSSSSSSS", "AAAMAAAAAAAMAAA", "A..M.......M..A", "A.............A",
-                    "A.............A", "A.............A", "AAAAAAAAAAAAAAA", "..R.R.R.R.R.R..", "...............",
-                    "..............." },
-            { "...............", "YSSSSSSSSSSSSSY", "AAAAAAAAAAAAAAA", "A.............A", "A.............A",
-                    "A.............A", "A.............A", "AAAAAAAAAAAAAAA", "..R.R.R.R.R.R..", "...............",
-                    "..............." },
-            { ".H.....H.....H.", "SSSSSSSSSSSSSSS", ".AAAAAAAAAAAAA.", ".A...........A.", ".A...........A.",
-                    ".A...........A.", ".A...........A.", ".AAAAAAAAAAAAA.", "...............", "...............",
-                    "..............." },
-            { "...............", "YSYSYSYSYSYSYSY", "..AAAAAAAAAAA..", "..VVVVA@AVVVV..", "..VVVVVVVVVVV..",
-                    "..VVVVVVVVVVV..", "..OOOOOOOOOOO..", "..AAAAAAAAAAA..", "...............", "...............",
-                    "..............." },
-    };
 }

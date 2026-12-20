@@ -121,6 +121,7 @@ public final class TypeOmegaMod {
             var ignoredDispatch = com.typeomega.core.mega.typezero.NationalDispatchCenterRenderer.TYPE;
             var ignoredTokamak = com.typeomega.core.mega.typezero.TokamakRenderer.TYPE;
             var ignoredFurnace = com.typeomega.core.processing.client.LargeFurnaceRenderer.TYPE;
+            var ignoredWorkshops = com.typeomega.core.processing.client.PlusWorkshopRenderer.TYPE;
             net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                     net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
                     com.typeomega.core.mega.common.client.MegaRenderConfig.SPEC, "typeomega-mega-client.toml");

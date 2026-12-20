@@ -1,0 +1,13 @@
+{"facings": {"@": "north", "e": "south", "f": "east", "i": "east", "m": "south", "o": "north", "r": "south", "u": "north"},
+ "aisles": [
+  ["SSSS.............", "YAAY.............", "KA@A.............", ".................", ".................", ".................", ".................", ".................", ".................", ".................", "................."],
+  ["SSSS...........SS", "AAAA.So.S..u..SYA", "AAAA.R..R..R..R..", "..R..R..R..R.AA..", "..R..R..AAAAAA...", "..R..AAAA........", "..AAAA...........", ".................", ".................", ".................", "................."],
+  ["SSSS.SSS..SSSSSSS", "AAAASYAASSAAYAAAA", "AAAA.AAA..AAAAAAA", ".AR.........h.RA.", ".AR......hhhh.RA.", ".AR..hhhhhhhhhA..", ".ARhhhhhhhhh.....", ".ARhhhhh.........", "S.S.h............", "AAA..............", "SSS.............."],
+  ["SSSS.SSS..SSSSSSS", "AAA..AAA..AAAAAAA", "i....AAA..AAAAAAA", "M...hhhhhhhhh.AG.", "M.....hhhhhhh.GA.", ".A.hhhhhhhhhhhA..", ".GAhhhhhhhhhhh...", ".AGhhhhhhhhh.....", "AAA.hhhh.........", "A.A..............", "T.S.............."],
+  ["SSSS.SSS..SSSSSSS", "AAA..AAA..AAAAAAA", "M....AAA..AAAAAAA", "M...hhhhhhhhh.TTT", "M....hhhhhhhhhGA.", ".A.hhhhhhhhhhhA..", ".GAhhhhhhhhhhh...", ".AGhhhhhhhhh.....", "AAA.hhhh.........", "A.A..............", "T.S.............."],
+  ["SSSS.SSS..SSSSSSS", "AAA..AAA..AAAAAAA", "fAA..AAA..AAAAAAA", "MAA.hhhhhhhhh.AG.", "M.....hhhhhhh.GA.", ".A.hhhhhhhhhhhA..", ".GAhhhhhhhhhhh...", ".AGhhhhhhhhh.....", "AAA.hhhh.........", "A.A..............", "T.S.............."],
+  ["SSSS.SSS..SSSSSSS", "AAASSSSSSSSSSmArY", "AAA...T....T.AAKA", "AAA.........h.RA.", ".AR......hhhh.RA.", ".AR..hhhhhhhhhA..", ".ARhhhhhhhhh.....", ".ARhhhhh.........", "S.S.h............", "AAA..............", "SSS.............."],
+  ["SSS..............", "YeA..S..S..S..S..", "AAA..R..R..R..R..", "AAA..R..R..R.AA..", "..R..R..AAAAAA...", "..R..AAAA........", "..AAAA...........", ".................", ".................", ".................", "................."],
+  [".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", "................."]
+ ]
+}

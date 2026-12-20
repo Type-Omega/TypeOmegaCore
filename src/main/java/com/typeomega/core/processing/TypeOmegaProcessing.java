@@ -15,7 +15,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -23,15 +22,14 @@ import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.data.TypeOmegaRecipeTypes;
 import com.typeomega.core.data.TypeOmegaTooltips;
 import com.typeomega.core.processing.client.LargeFurnaceRenderer;
-
-import java.util.function.Supplier;
+import com.typeomega.core.processing.client.PlusWorkshopRenderer;
 
 import static com.gregtechceu.gtceu.api.pattern.Predicates.blocks;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
 /**
  * Massive processing from LV (D-357, D-365 to D-369): Large Furnace (LV), Ore Processing Plant (MV) and the four
- * Plus factories (MV), with GTL Enhanced's parallels and the shapes approved on the F3 artifact.
+ * Plus factories (MV), with their R01 workshop layouts and the existing parallels.
  */
 public final class TypeOmegaProcessing {
 
@@ -90,52 +88,42 @@ public final class TypeOmegaProcessing {
             .register();
 
     public static final MultiblockMachineDefinition PROCESSING_PLUS = plus("processing_plus", "Processing Factory Plus",
-            GTBlocks.CASING_STEEL_GEARBOX::get, DyeColor.ORANGE, BENDER_RECIPES, COMPRESSOR_RECIPES,
+            BENDER_RECIPES, COMPRESSOR_RECIPES,
             FORGE_HAMMER_RECIPES, CUTTER_RECIPES, EXTRUDER_RECIPES, LATHE_RECIPES, WIREMILL_RECIPES,
             FORMING_PRESS_RECIPES, POLARIZER_RECIPES, LASER_ENGRAVER_RECIPES, FLUID_SOLIDFICATION_RECIPES);
     public static final MultiblockMachineDefinition ASSEMBLING_PLUS = plus("assembling_plus", "Assembling Factory Plus",
-            GTBlocks.CASING_GRATE::get, DyeColor.CYAN, ASSEMBLER_RECIPES, CIRCUIT_ASSEMBLER_RECIPES);
+            ASSEMBLER_RECIPES, CIRCUIT_ASSEMBLER_RECIPES);
     public static final MultiblockMachineDefinition SEPARATING_PLUS = plus("separating_plus", "Separating Factory Plus",
-            GTBlocks.CASING_STEEL_TURBINE::get, DyeColor.LIME, CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES,
+            CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES,
             ELECTROLYZER_RECIPES, SIFTER_RECIPES, MACERATOR_RECIPES, EXTRACTOR_RECIPES);
     // EN: Mixing Plus keeps the chemical reactor and bath at MV: explicit exception to D-335 (D-367).
     // PT: A Mixing Plus mantém reator e banho químico no MV: exceção explícita à D-335 (D-367).
     // ZH: 混合工厂 Plus 在 MV 保留化学反应釜与化学浸洗：D-335 的明确例外（D-367）。
     public static final MultiblockMachineDefinition MIXING_PLUS = plus("mixing_plus", "Mixing Factory Plus",
-            GTBlocks.CASING_PTFE_INERT::get, DyeColor.PURPLE, CHEMICAL_RECIPES, MIXER_RECIPES, CHEMICAL_BATH_RECIPES,
+            CHEMICAL_RECIPES, MIXER_RECIPES, CHEMICAL_BATH_RECIPES,
             ORE_WASHER_RECIPES);
 
     public static final MultiblockMachineDefinition[] PLUS = { PROCESSING_PLUS, ASSEMBLING_PLUS, SEPARATING_PLUS,
             MIXING_PLUS };
 
-    private static MultiblockMachineDefinition plus(String id, String name, Supplier<Block> module, DyeColor lamp,
-                                                    GTRecipeType... types) {
+    private static MultiblockMachineDefinition plus(String id, String name, GTRecipeType... types) {
+        var layout = PlusFactoryStructure.read(id);
         return TypeOmegaMod.REGISTRATE
                 .multiblock(id, WorkableElectricMultiblockMachine::new)
                 .langValue(name)
                 .rotationState(RotationState.NON_Y_AXIS)
+                .allowFlip(false)
+                .allowExtendedFacing(false)
                 .recipeTypes(types)
                 .recipeModifiers(TierParallel.of(TierParallel::plus), GTRecipeModifiers.OC_NON_PERFECT_SUBTICK)
                 .appearanceBlock(GTBlocks.CASING_ALUMINIUM_FROSTPROOF)
-                .pattern(def -> {
-                    var b = FactoryBlockPattern.start();
-                    for (String[] a : ProcessingShapes.PLUS_HALL) b.aisle(a);
-                    return b.where('@', Predicates.controller(blocks(def.getBlock())))
-                            .where('A', casing(def, GTBlocks.CASING_ALUMINIUM_FROSTPROOF.get(), 60))
-                            .where('S', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
-                            .where('Q', blocks(module.get()))
-                            .where('M', blocks(GTBlocks.MACHINE_CASING_MV.get()))
-                            .where('V', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()))
-                            .where('T', blocks(GTBlocks.CASING_STEEL_PIPE.get()))
-                            .where('R', Predicates.frames(GTMaterials.Aluminium))
-                            .where('Y', blocks(GTBlocks.YELLOW_STRIPES_BLOCK_A.get()))
-                            .where('O', blocks(GTBlocks.LAMPS.get(lamp).get()))
-                            .where('H', blocks(GTBlocks.STEEL_HULL.get()))
-                            .where('.', Predicates.any())
-                            .build();
-                })
-                .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_frost_proof"),
+                .pattern(def -> layout.pattern(def, casing(def, GTBlocks.CASING_ALUMINIUM_FROSTPROOF.get(), 60)))
+                .shapeInfo(layout::preview)
+                .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+                .model(GTMachineModels.createWorkableCasingMachineModel(
+                        GTCEu.id("block/casings/solid/machine_casing_frost_proof"),
                         GTCEu.id("block/multiblock/large_chemical_reactor"))
+                        .andThen(builder -> builder.addDynamicRenderer(PlusWorkshopRenderer::new)))
                 .tooltipBuilder(TypeOmegaTooltips.lazy(id))
                 .register();
     }
