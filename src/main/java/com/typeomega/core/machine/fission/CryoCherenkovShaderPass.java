@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -19,7 +20,6 @@ import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.client.render.mesh.SculptedObjMesh;
 import com.typeomega.lib.client.render.RenderStateGuard;
 import com.typeomega.lib.client.render.ShaderPackBridge;
-import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -35,6 +35,10 @@ public final class CryoCherenkovShaderPass extends RenderType {
     private static ShaderInstance meshShader;
 
     private static final ResourceLocation VESSEL = TypeOmegaMod.id("models/obj/cryo_v2_vessel.obj");
+    // EN: Leave 1/32 block between the raised rod caps and the vessel ceiling.
+    // PT: Reserve 1/32 de bloco entre as hastes erguidas e o teto do vaso.
+    // ZH: 升至顶端的控制棒与容器顶面之间保留 1/32 格间隙。
+    private static final float ROD_TRAVEL = 5.5F - 1F / 32F;
     private static final ResourceLocation RODS = TypeOmegaMod.id("models/obj/cryo_v2_rods.obj");
     private static final ResourceLocation RING = TypeOmegaMod.id("models/obj/cryo_v2_ring.obj");
     private static final float[] RING_HEIGHTS = { -8.5F, -5, 2, 7.5F };
@@ -75,6 +79,7 @@ public final class CryoCherenkovShaderPass extends RenderType {
     };
 
     private static final Vector3f P = new Vector3f();
+
     private CryoCherenkovShaderPass() {
         super("typeomega_cryo_unused", DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 256,
                 false, false, () -> {}, () -> {});
@@ -146,7 +151,7 @@ public final class CryoCherenkovShaderPass extends RenderType {
                 meshShader.safeGetUniform("ThermalLoad").set(load);
                 meshShader.safeGetUniform("Active").set(visibility);
                 SculptedObjMesh.get(VESSEL).draw(new Matrix4f(), new Matrix3f(), MESH_PASS);
-                SculptedObjMesh.get(RODS).draw(new Matrix4f().translation(0, 5.5F * visibility, 0),
+                SculptedObjMesh.get(RODS).draw(new Matrix4f().translation(0, ROD_TRAVEL * visibility, 0),
                         new Matrix3f(), MESH_PASS);
                 for (int i = 0; i < RING_HEIGHTS.length; i++) {
                     float angle = (i % 2 == 0 ? -1 : 1) * (i + 2) * 0.09F * seconds * visibility;

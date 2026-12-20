@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Blocks;
@@ -52,6 +53,29 @@ public final class Block4FissionGameTests {
             h.assertTrue(GTRegistries.BEDROCK_ORE_DEFINITIONS.containKey(new ResourceLocation(vein)),
                     vein + " bedrock vein must be registered");
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "qa_empty_5x5", batch = "cryo_thermal")
+    public static void cryoTemperatureSurvivesSaveAndBelongsToClientFields(GameTestHelper h) {
+        var a = new BlockPos(1, 1, 1);
+        var b = new BlockPos(3, 1, 1);
+        var controller = CryoFissileReactor.CRYO_FISSILE_REACTOR.getBlock().defaultBlockState();
+        h.setBlock(a, controller);
+        h.setBlock(b, controller);
+        var hotHolder = (IMachineBlockEntity) h.getBlockEntity(a);
+        var freshHolder = (IMachineBlockEntity) h.getBlockEntity(b);
+        var hot = (CryoFissileReactorMachine) hotHolder.getMetaMachine();
+        var fresh = (CryoFissileReactorMachine) freshHolder.getMetaMachine();
+        for (int i = 0; i < 125; i++) hot.onWorking();
+        h.assertTrue(hot.getCoreTemp() == 550 && fresh.getCoreTemp() == 300, "Expected hot and cold controls");
+        var saved = new CompoundTag();
+        hotHolder.saveManagedPersistentData(saved, false);
+        freshHolder.loadManagedPersistentData(saved);
+        h.assertTrue(fresh.getCoreTemp() == 550 && fresh.getRedstoneSignal() == hot.getRedstoneSignal(),
+                "Fresh controller must restore the saved temperature and comparator level");
+        var key = hot.getFieldHolder().getSyncedFieldIndex("coreTemp");
+        h.assertTrue(key != null && key.isDestSync(), "Initial and incremental client sync must include coreTemp");
         h.succeed();
     }
 
@@ -97,9 +121,12 @@ public final class Block4FissionGameTests {
                 GTMachines.ENERGY_OUTPUT_HATCH[GTValues.IV].getBlock().defaultBlockState());
         h.setBlock(new BlockPos(22, yOff + 2, 38),
                 GTMachines.ENERGY_OUTPUT_HATCH[GTValues.IV].getBlock().defaultBlockState());
-        h.setBlock(new BlockPos(17, yOff + 2, 38), GTMachines.ITEM_IMPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
-        h.setBlock(new BlockPos(18, yOff + 2, 38), GTMachines.FLUID_EXPORT_HATCH[GTValues.EV].getBlock().defaultBlockState());
-        h.setBlock(new BlockPos(19, yOff + 2, 38), GTMachines.ITEM_EXPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(17, yOff + 2, 38),
+                GTMachines.ITEM_IMPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(18, yOff + 2, 38),
+                GTMachines.FLUID_EXPORT_HATCH[GTValues.EV].getBlock().defaultBlockState());
+        h.setBlock(new BlockPos(19, yOff + 2, 38),
+                GTMachines.ITEM_EXPORT_BUS[GTValues.EV].getBlock().defaultBlockState());
         h.setBlock(new BlockPos(21, yOff + 2, 38), GTMachines.MAINTENANCE_HATCH.getBlock().defaultBlockState());
 
         var be = h.getBlockEntity(ctrlPos);

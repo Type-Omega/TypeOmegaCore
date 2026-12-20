@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
+import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
 import net.minecraft.network.chat.Component;
 
@@ -19,12 +20,20 @@ import java.util.List;
  */
 public class CryoFissileReactorMachine extends WorkableElectricMultiblockMachine {
 
+    private static final ManagedFieldHolder FIELDS = new ManagedFieldHolder(CryoFissileReactorMachine.class,
+            WorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER);
+
     @Persisted
     @DescSynced
     private int coreTemp = 300;
 
     public CryoFissileReactorMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
+    }
+
+    @Override
+    public ManagedFieldHolder getFieldHolder() {
+        return FIELDS;
     }
 
     public int getCoreTemp() {
