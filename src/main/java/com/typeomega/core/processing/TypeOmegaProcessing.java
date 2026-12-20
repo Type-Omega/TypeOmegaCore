@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
+import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
@@ -11,6 +13,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
@@ -19,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import com.typeomega.core.TypeOmegaMod;
 import com.typeomega.core.data.TypeOmegaRecipeTypes;
 import com.typeomega.core.data.TypeOmegaTooltips;
+import com.typeomega.core.processing.client.LargeFurnaceRenderer;
 
 import java.util.function.Supplier;
 
@@ -43,26 +47,15 @@ public final class TypeOmegaProcessing {
             .langValue("Large Furnace")
             .rotationState(RotationState.NON_Y_AXIS)
             .recipeType(FURNACE_RECIPES)
-            .recipeModifiers(TierParallel.of(TierParallel::largeFurnace), GTRecipeModifiers.OC_NON_PERFECT_SUBTICK)
+            .recipeModifiers(TierParallel.forLargeFurnace(), GTRecipeModifiers.OC_NON_PERFECT_SUBTICK)
             .appearanceBlock(GTBlocks.CASING_STEEL_SOLID)
-            .pattern(def -> {
-                var b = FactoryBlockPattern.start();
-                for (String[] a : ProcessingShapes.LARGE_FURNACE) b.aisle(a);
-                return b.where('@', Predicates.controller(blocks(def.getBlock())))
-                        .where('A', casing(def, GTBlocks.CASING_STEEL_SOLID.get(), 30))
-                        .where('E', blocks(GTBlocks.CASING_PRIMITIVE_BRICKS.get()))
-                        .where('H', blocks(Blocks.LAVA))
-                        .where('V', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()))
-                        .where('P', blocks(GTBlocks.CASING_STEEL_PIPE.get()))
-                        .where('K', blocks(GTBlocks.CASING_COKE_BRICKS.get()))
-                        .where('I', blocks(Blocks.IRON_BARS))
-                        .where('F', Predicates.frames(GTMaterials.Steel))
-                        .where('O', blocks(GTBlocks.LAMPS.get(DyeColor.ORANGE).get()))
-                        .where('.', Predicates.any())
-                        .build();
-            })
-            .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
+            .pattern(def -> TunnelFurnaceStructure.pattern(def, casing(def, GTBlocks.CASING_STEEL_SOLID.get(), 30)))
+            .shapeInfo(TunnelFurnaceStructure::preview)
+            .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+            .model(GTMachineModels.createWorkableCasingMachineModel(
+                    GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
                     GTCEu.id("block/multiblock/electric_blast_furnace"))
+                    .andThen(builder -> builder.addDynamicRenderer(LargeFurnaceRenderer::new)))
             .tooltipBuilder(TypeOmegaTooltips.lazy("large_furnace"))
             .register();
 

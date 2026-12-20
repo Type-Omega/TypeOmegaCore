@@ -1,6 +1,7 @@
 package com.typeomega.core.processing;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
@@ -10,6 +11,7 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 
+import java.util.List;
 import java.util.function.IntUnaryOperator;
 
 /**
@@ -38,15 +40,36 @@ public final class TierParallel {
     }
 
     public static RecipeModifier of(IntUnaryOperator byTier) {
+        return of(byTier, false);
+    }
+
+    static RecipeModifier forLargeFurnace() {
+        return of(TierParallel::largeFurnace, true);
+    }
+
+    private static RecipeModifier of(IntUnaryOperator byTier, boolean sharedFurnaceHeat) {
         return (MetaMachine machine, GTRecipe recipe) -> {
             if (!(machine instanceof WorkableElectricMultiblockMachine m) || !m.isFormed())
                 return ModifierFunction.IDENTITY;
             int limit = byTier.applyAsInt(m.getTier());
             if (machine instanceof IMultiController c)
                 limit += c.getParallelHatch().map(h -> h.getCurrentParallel()).orElse(0);
-            int p = ParallelLogic.getParallelAmount(machine, recipe, limit);
+            int p = sharedFurnaceHeat ? furnaceAmount(m, recipe, limit) :
+                    ParallelLogic.getParallelAmount(machine, recipe, limit);
             if (p <= 1) return p == 0 ? ModifierFunction.NULL : ModifierFunction.IDENTITY;
             return ModifierFunction.builder().modifyAllContents(ContentModifier.multiplier(p)).parallels(p).build();
         };
+    }
+
+    private static int furnaceAmount(WorkableElectricMultiblockMachine furnace, GTRecipe recipe, int limit) {
+        // EN: One heater powers the whole batch. Check voltage once, then limit parallels by real inputs and outputs.
+        // PT: Um aquecedor atende o lote inteiro. Confira a tensão uma vez; entradas e saídas limitam os paralelos.
+        // ZH: 整批共用一套加热器；检查一次电压，再按实际输入与输出空间限制并行数。
+        if (recipe.getInputEUt().getTotalEU() > furnace.getOverclockVoltage()) return 0;
+        if (recipe.inputs.containsKey(EURecipeCapability.CAP))
+            return ParallelLogic.getParallelAmount(furnace, recipe, limit);
+        int inputs = ParallelLogic.getMaxByInput(furnace, recipe, limit, List.of(EURecipeCapability.CAP));
+        return inputs == 0 ? 0 :
+                ParallelLogic.limitByOutputMerging(furnace, recipe, inputs, furnace::canVoidRecipeOutputs, List.of());
     }
 }

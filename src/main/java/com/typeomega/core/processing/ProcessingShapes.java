@@ -9,31 +9,6 @@ final class ProcessingShapes {
     private ProcessingShapes() {}
 
     /**
-     * Large Furnace twin-chamber blast furnace (9x11x9): A solid steel casing (hatches), E firebricks, H lava,
-     * V tempered glass, P steel pipe, K coke oven bricks (rear chimney), I iron bars, F steel frame, O orange lamp.
-     */
-    static final String[][] LARGE_FURNACE = {
-            { "FAAAFAAAF", "AAAAAAAAA", "...AAA...", "...AAA...", "...AAA...", "....K....", "....K....", "....K....",
-                    ".........", ".........", "........." },
-            { "AAAAAAAAA", "AAAAAAAAA", "...AAA...", "...AAA...", "...AAA...", "...KKK...", "...KKK...", "...KKK...",
-                    "....K....", "....K....", "....I...." },
-            { "AAAAAAAAA", "AAAAAAAAA", "F..AAA..F", "F..AAA..F", "F..AAA..F", "F...K...F", "F...K...F", "....K....",
-                    ".........", ".........", "........." },
-            { "AAAAAAAAA", "AAAAAAAAA", ".EEE.EEE.", ".EEE.EEE.", ".EEE.EEE.", ".EEE.EEE.", ".AAA.AAA.", "....P....",
-                    ".........", ".........", "........." },
-            { "AAAAAAAAA", "AAAAAAAAA", ".EHE.EHE.", ".EHE.EHE.", ".EHE.EHE.", ".E.E.E.E.", ".AAA.AAA.", "....P....",
-                    ".........", ".........", "........." },
-            { "AAAAAAAAA", "AAAAAAAAA", ".EHE.EHE.", ".EHE.EHE.", ".EHE.EHE.", ".E.E.E.E.", ".AAA.AAA.", "..PPPPP..",
-                    ".........", ".........", "........." },
-            { "AAAAAAAAA", "AAAAAAAAA", ".EHE.EHE.", ".EHE.EHE.", ".EHE.EHE.", ".E.E.E.E.", ".AAA.AAA.", ".........",
-                    ".........", ".........", "........." },
-            { "AAAAAAAAA", "AAAAAAAAA", ".EOE.EOE.", ".EVE.EVE.", ".EVE.EVE.", ".EEE.EEE.", ".AAA.AAA.", ".........",
-                    ".........", ".........", "........." },
-            { "FAAAFAAAF", "AAAAAAAAA", "F..A@A..F", "F...F...F", "F...F...F", "F...F...F", "FFFFFFFFF", ".........",
-                    ".........", ".........", "........." },
-    };
-
-    /**
      * Ore Processing Plant "beneficiation line": A frostproof aluminium casing (hatches), S clean stainless casing,
      * G steel gearbox, W water, V tempered glass, T steel pipe, R aluminium frame, M MV casing, Y yellow stripes.
      */

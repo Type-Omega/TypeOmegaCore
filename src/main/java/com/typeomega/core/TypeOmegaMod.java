@@ -117,6 +117,7 @@ public final class TypeOmegaMod {
             // PT: Registra o DynamicRenderType do Reator Criofíssil antes de assar os modelos de máquina.
             // ZH: 在机器模型烘焙前注册低温裂变反应堆的 DynamicRenderType。
             var ignoredCryo = com.typeomega.core.machine.fission.CryoCherenkovRenderer.TYPE;
+            var ignoredFurnace = com.typeomega.core.processing.client.LargeFurnaceRenderer.TYPE;
             net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                     net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
                     com.typeomega.core.mega.common.client.MegaRenderConfig.SPEC, "typeomega-mega-client.toml");
