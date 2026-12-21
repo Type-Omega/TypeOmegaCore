@@ -10,7 +10,8 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fluids.FluidStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -56,29 +57,53 @@ public final class Block1ChemAndBoostGameTests {
     @GameTest(template = "qa_empty_5x5", batch = "block1")
     public static void kardashevBoostMassConservation(GameTestHelper h) {
         var rm = h.getLevel().getRecipeManager();
-        GTRecipe loopRecipe = (GTRecipe) rm
-                .byKey(new ResourceLocation("typeomega:chemical_reactor/fluorine/optical_silica_loop")).orElseThrow();
-        // Add HF to inputs to simulate a closed-loop recipe where HF is both input and output
-        GTRecipe sim = loopRecipe.copy();
-        var fluidInputs = new java.util.ArrayList<>(sim.inputs.get(FluidRecipeCapability.CAP));
-        fluidInputs.add(new com.gregtechceu.gtceu.api.recipe.content.Content(
-                FluidIngredient.of(new FluidStack(GTMaterials.HydrofluoricAcid.getFluid(), 4000)), 10000, 10000, 0));
-        sim.inputs.put(FluidRecipeCapability.CAP, fluidInputs);
-
-        GTRecipe boosted = KardashevBoostHatchMachine.applyBoost(sim, 1.5);
-        var euContent = boosted.tickInputs.get(EURecipeCapability.CAP).get(0).content;
-        long eu = euContent instanceof com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack es ? es.voltage() :
-                (Long) euContent;
-        h.assertTrue(eu == Math.ceil(480 * 1.5 * 1.15), "EU/t must scale by 1.5 * 1.15, got " + eu);
-
-        var itemOut = (net.minecraft.world.item.crafting.Ingredient) boosted.outputs.get(ItemRecipeCapability.CAP)
-                .get(0).content;
-        h.assertTrue(itemOut.getItems()[0].getCount() == 3,
-                "Optical Silica output (2) must scale to 3 at 1.5x, got " + itemOut.getItems()[0].getCount());
-
-        var hfOut = (FluidIngredient) boosted.outputs.get(FluidRecipeCapability.CAP).get(0).content;
-        h.assertTrue(hfOut.getAmount() == 3800,
-                "Loop HF output must stay 3800 mB (<=99% mass conservation), got " + hfOut.getAmount());
+        for (String type : new String[] { "chemical_reactor", "large_chemical_reactor" }) {
+            String prefix = "typeomega:" + type + "/fluorine/";
+            var start = (GTRecipe) rm.byKey(new ResourceLocation(prefix + "sif4_from_silica")).orElseThrow();
+            var end = (GTRecipe) rm.byKey(new ResourceLocation(prefix + "optical_silica_loop")).orElseThrow();
+            var fresh = (GTRecipe) rm.byKey(new ResourceLocation(prefix + "hf_from_fluorite")).orElseThrow();
+            var hf = GTMaterials.HydrofluoricAcid.getFluid();
+            var water = GTMaterials.Water.getFluid();
+            var carrier = com.typeomega.core.chem.FluorineAndFuelMaterials.SILICON_TETRAFLUORIDE.getFluid();
+            int[] returns = new int[4];
+            for (int mask = 0; mask < 4; mask++) {
+                var a = (mask & 2) != 0 ? KardashevBoostHatchMachine.applyBoost(start, 1.5) : start;
+                var b = (mask & 1) != 0 ? KardashevBoostHatchMachine.applyBoost(end, 1.5) : end;
+                int doses = 8000 / fluidAmount(a, true, hf);
+                int carrierMb = doses * fluidAmount(a, false, carrier);
+                int waterMb = doses * fluidAmount(a, false, water);
+                int batches = Math.min(carrierMb / fluidAmount(b, true, carrier), waterMb / fluidAmount(b, true, water));
+                returns[mask] = batches * fluidAmount(b, false, hf);
+                h.assertTrue(carrierMb == batches * fluidAmount(b, true, carrier) &&
+                        waterMb == batches * fluidAmount(b, true, water), "unaccounted intermediate in " + type);
+                Ingredient product = (Ingredient) b.outputs.get(ItemRecipeCapability.CAP).get(0).content;
+                h.assertTrue(product.getItems()[0].getCount() == ((mask & 1) == 0 ? 2 : 3), "product yield");
+                var euContent = b.tickInputs.get(EURecipeCapability.CAP).get(0).content;
+                long eu = euContent instanceof com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack es ?
+                        es.voltage() : (Long) euContent;
+                h.assertTrue(eu == ((mask & 1) == 0 ? 480 : Math.ceil(480 * 1.5 * 1.15)), "energy cost");
+            }
+            h.assertTrue(java.util.Arrays.equals(returns, new int[] { 7600, 7600, 7600, 7600 }),
+                    type + ": 2 batches must return 7600 mB in each case; got " + java.util.Arrays.toString(returns));
+            var untagged = fresh.copy();
+            untagged.data = null;
+            h.assertTrue(fluidAmount(KardashevBoostHatchMachine.applyBoost(untagged, 1.5), false, hf) == 3000,
+                    "untagged third-party output remains a product");
+            var sameStep = end.copy();
+            sameStep.data = null;
+            sameStep.inputs.put(FluidRecipeCapability.CAP, new java.util.ArrayList<>(start.inputs.get(FluidRecipeCapability.CAP)));
+            h.assertTrue(fluidAmount(KardashevBoostHatchMachine.applyBoost(sameStep, 1.5), false, hf) == 3800,
+                    "same-step recirculation stays fixed even without metadata");
+            h.assertTrue(fluidAmount(KardashevBoostHatchMachine.applyBoost(fresh, 1.5), false, hf) == 3000,
+                    "fresh material is a product, not recirculated fluid");
+        }
         h.succeed();
+    }
+
+    private static int fluidAmount(GTRecipe recipe, boolean input, Fluid fluid) {
+        return (input ? recipe.inputs : recipe.outputs).get(FluidRecipeCapability.CAP).stream()
+                .map(c -> (FluidIngredient) c.content)
+                .filter(i -> java.util.Arrays.stream(i.getStacks()).anyMatch(s -> s.getFluid() == fluid))
+                .mapToInt(FluidIngredient::getAmount).sum();
     }
 }

@@ -12,6 +12,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import com.typeomega.core.TypeOmegaMod;
+import com.typeomega.core.machine.boost.KardashevBoostHatchMachine;
 
 import java.util.function.Consumer;
 
@@ -48,6 +49,7 @@ public final class FluorineAndFuelRecipes {
 
         // SiO2 + 4 HF -> SiF4 + 2 H2O
         GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("fluorine/sif4_from_silica"))
+                .addData(KardashevBoostHatchMachine.FIXED_FLUID_RETURNS, true)
                 .inputItems(TagPrefix.dust, GTMaterials.SiliconDioxide)
                 .inputFluids(GTMaterials.HydrofluoricAcid.getFluid(4000))
                 .outputFluids(SILICON_TETRAFLUORIDE.getFluid(1000), GTMaterials.Water.getFluid(2000))
@@ -57,6 +59,7 @@ public final class FluorineAndFuelRecipes {
         // PT: Hidrólise devolve 3800 mB de HF (perda fixa de 5% contra 4000 mB de entrada), evitando loop infinito.
         // ZH: 水解返还 3800 mB HF（相比 4000 mB 输入有 5% 固定损耗），防止无限循环。
         GTRecipeTypes.CHEMICAL_RECIPES.recipeBuilder(TypeOmegaMod.id("fluorine/optical_silica_loop"))
+                .addData(KardashevBoostHatchMachine.FIXED_FLUID_RETURNS, true)
                 .inputFluids(SILICON_TETRAFLUORIDE.getFluid(1000), GTMaterials.Water.getFluid(2000))
                 .outputItems(TagPrefix.dust, OPTICAL_SILICA, 2)
                 .outputFluids(GTMaterials.HydrofluoricAcid.getFluid(3800))

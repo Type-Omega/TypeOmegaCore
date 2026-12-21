@@ -43,6 +43,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class KardashevBoostHatchMachine extends MultiblockPartMachine implements ITieredMachine {
 
+    public static final String FIXED_FLUID_RETURNS = "typeomega_fixed_fluid_returns";
+
     private final int eraIndex;
     private final int tier;
     private final double multiplier;
@@ -142,7 +144,10 @@ public class KardashevBoostHatchMachine extends MultiblockPartMachine implements
 
         // Scale non-loop fluid outputs
         List<Content> fluidOut = copy.outputs.get(FluidRecipeCapability.CAP);
-        if (fluidOut != null && !fluidOut.isEmpty()) {
+        // EN: A multi-step loop may return a fluid absent from the inputs of this step.
+        // PT: Um ciclo com várias etapas pode devolver um fluido ausente nas entradas desta etapa.
+        // ZH: 多步骤循环可能返还本步骤没有输入的流体。
+        if (fluidOut != null && !fluidOut.isEmpty() && (recipe.data == null || !recipe.data.getBoolean(FIXED_FLUID_RETURNS))) {
             List<Content> scaledFluids = new ArrayList<>(fluidOut.size());
             for (Content c : fluidOut) {
                 if (c.content instanceof FluidIngredient fing && !isLoopFluid(fing, inputFluids)) {
