@@ -1,24 +1,34 @@
 package com.typeomega.core.mixin.kardashev;
 
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.common.machine.multiblock.steam.LargeBoilerMachine;
 
+import net.minecraftforge.fml.ModList;
+
+import com.raishxn.gtna.common.machine.multiblock.part.steam.WirelessSteamOutputHatch;
 import com.typeomega.core.kardashev.KardashevLedger;
 import com.typeomega.core.kardashev.KardashevSource;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
+
 /**
- * EN: GTCEu large boilers export steam through normal hatches, outside the wireless network; the meter counts the
- * steam they make. Target: the second write of steamGenerated (the first one only zeroes it below 100 °C).
- * PT: As caldeiras grandes do GTCEu exportam vapor por hatches comuns, fora da rede sem fio; o medidor conta o
- * vapor que elas produzem. Alvo: a segunda escrita de steamGenerated (a primeira só zera abaixo de 100 °C).
- * ZH: GTCEu 大型锅炉通过普通仓输出蒸汽，不经过无线网络；计量器统计其产出的蒸汽。
- * 目标：steamGenerated 的第二次写入（第一次只在低于 100 °C 时归零）。
+ * EN: Wireless ingress already meters its accepted steam; reserve that share until dispatch. Leave the boiler's
+ * existing gross credit for all other steam (including unmatched output) unchanged.
+ * PT: A rede já mede o vapor aceito na entrada; reserva essa parcela até o envio. O crédito bruto da caldeira
+ * para o restante (inclusive a saída recusada) não muda.
+ * ZH: 无线网络在入网时计量；已排入无线仓的部分留待发送，其余蒸汽保留锅炉原有毛计量（包括未接收的输出）。
  */
 @Mixin(value = LargeBoilerMachine.class, remap = false)
 public abstract class LargeBoilerMachineMixin {
@@ -26,15 +36,44 @@ public abstract class LargeBoilerMachineMixin {
     @Shadow
     private int steamGenerated;
 
+    @Unique
+    private int typeomega$unmeteredSteam;
+
+    @Inject(method = "updateCurrentTemperature", at = @At("HEAD"))
+    private void typeomega$startPulse(CallbackInfo ci) {
+        typeomega$unmeteredSteam = 0;
+    }
+
     @Inject(method = "updateCurrentTemperature",
             at = @At(value = "FIELD",
                      target = "Lcom/gregtechceu/gtceu/common/machine/multiblock/steam/LargeBoilerMachine;steamGenerated:I",
                      opcode = Opcodes.PUTFIELD,
                      ordinal = 1,
                      shift = At.Shift.AFTER))
-    private void typeomega$countSteam(CallbackInfo ci) {
-        if (steamGenerated > 0) {
-            KardashevLedger.recordSteam(((MetaMachine) (Object) this).getOwnerUUID(), steamGenerated,
+    private void typeomega$capturePulse(CallbackInfo ci) {
+        typeomega$unmeteredSteam = steamGenerated;
+    }
+
+    @Redirect(method = "updateCurrentTemperature",
+              at = @At(value = "INVOKE",
+                       target = "Lcom/gregtechceu/gtceu/api/capability/recipe/IRecipeHandler;handleRecipe(Lcom/gregtechceu/gtceu/api/capability/recipe/IO;Lcom/gregtechceu/gtceu/api/recipe/GTRecipe;Ljava/util/List;Z)Ljava/util/List;",
+                       ordinal = 1))
+    private List<?> typeomega$queueOutput(IRecipeHandler<?> handler, IO io, GTRecipe recipe, List<?> left,
+                                          boolean simulate) {
+        if (!simulate && io == IO.OUT && handler instanceof NotifiableFluidTank tank && ModList.get().isLoaded("gtna") &&
+                tank.getMachine() instanceof WirelessSteamOutputHatch) {
+            int before = tank.getFluidInTank(0).getAmount();
+            var remainder = handler.handleRecipe(io, recipe, left, false);
+            typeomega$unmeteredSteam -= tank.getFluidInTank(0).getAmount() - before;
+            return remainder;
+        }
+        return handler.handleRecipe(io, recipe, left, simulate);
+    }
+
+    @Inject(method = "updateCurrentTemperature", at = @At("RETURN"))
+    private void typeomega$finishPulse(CallbackInfo ci) {
+        if (typeomega$unmeteredSteam > 0) {
+            KardashevLedger.recordSteam(((MetaMachine) (Object) this).getOwnerUUID(), typeomega$unmeteredSteam,
                     KardashevSource.BOILER);
         }
     }
