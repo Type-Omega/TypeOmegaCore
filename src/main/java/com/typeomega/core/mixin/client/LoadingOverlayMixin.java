@@ -88,13 +88,16 @@ public abstract class LoadingOverlayMixin {
         }
 
         if (this.fadeOutStart == -1L && this.reload.isDone() && (!this.fadeIn || fadeInFrac >= 2.0F)) {
+            // EN: Quick Play may render this overlay again inside the completion callback.
+            // PT: O jogo rápido pode renderizar este overlay de novo dentro do callback de conclusão.
+            // ZH: 快速游玩可能在完成回调中再次渲染此加载界面。
+            this.fadeOutStart = Util.getMillis();
             try {
                 this.reload.checkExceptions();
                 this.onFinish.accept(Optional.empty());
             } catch (Throwable t) {
                 this.onFinish.accept(Optional.of(t));
             }
-            this.fadeOutStart = Util.getMillis();
             if (this.minecraft.screen != null) {
                 this.minecraft.screen.init(this.minecraft, w, h);
             }
