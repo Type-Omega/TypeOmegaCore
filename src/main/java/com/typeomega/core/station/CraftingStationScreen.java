@@ -37,6 +37,7 @@ public class CraftingStationScreen extends AbstractContainerScreen<CraftingStati
         this.imageWidth = StationLayout.CRAFT_WIDTH;
         this.imageHeight = StationLayout.CRAFT_HEIGHT;
         this.titleLabelX = 29;
+        this.titleLabelY = 4;
         this.inventoryLabelX = 8;
         this.inventoryLabelY = imageHeight - 94;
     }

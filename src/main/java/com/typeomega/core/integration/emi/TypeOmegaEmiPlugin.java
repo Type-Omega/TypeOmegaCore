@@ -26,6 +26,8 @@ public class TypeOmegaEmiPlugin implements EmiPlugin {
     public void register(EmiRegistry registry) {
         registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(TypeOmegaStation.BLOCK.get()));
         registry.addRecipeHandler(TypeOmegaStation.MENU.get(), new StationHandler());
+        registry.removeEmiStacks(stack -> stack.getKey() instanceof net.minecraft.world.item.Item &&
+                com.typeomega.core.data.rocket.AdAstraTagUnifier.hiddenInEmi(stack.getId()));
         bees(registry);
         for (var entry : com.typeomega.core.mega.common.MegaDefinition.WORKSTATIONS.entrySet()) {
             var stack = EmiStack.of(entry.getKey().asStack());
